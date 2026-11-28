@@ -131,6 +131,8 @@ Breweries, coffee shops and bars that only post on Instagram are what the inbox 
 
 The **Publish website** workflow runs `ingest/build_pages.py`, which writes `show/<id>.html` for every show from the last 30 days onward, `venue/<slug>.html` for every venue in the directory, and `sitemap.xml`. Upcoming shows with a venue street address carry Google event data; add a missing address in `ingest/config/venues.yaml`. The pages are not committed. Publishing runs after every scrape and inbox read as well as on code changes, so a new, approved or hidden show catches up within about an hour (or run the workflow by hand). Until a new show has its page, Share uses its calendar address. The build reads with the public key, so canceled shows, which visitors can't read, lose their pages. If fewer than 20 upcoming shows come back, nothing is published and the last good site stays up.
 
+Google Search Console: `https://musicinslc.com/` is set up under musicinslc@gmail.com with the sitemap submitted (2026-11-28). Ownership is verified by the `google-site-verification` tag in `web/index.html`; keep that tag.
+
 ## Flyers and band links
 
 **Flyers.** Every source that publishes a show image keeps it: venue calendars and 24tix event pages (usually the flyer), Ticketsauce, Soundwell's listing cards, and the Hog Wallow's band photos. Ticketmaster and SeatGeek supply artist press photos, which a flyer from any other source replaces. After each scrape, the **flyers** job reads the event page of up to 60 upcoming shows that still have no image and keeps the page's preview image (`og:image`) or event-data image. Each page is read once. An image that turns up for three or more different bands is a venue logo and is ignored.
