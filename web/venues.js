@@ -74,7 +74,7 @@
     return `<article class="vcard">
       <div class="vpic">${picture(v)}${v.capacity ? `<span class="vsize">${S.esc(sizeWord(v.capacity))}</span>` : ""}</div>
       <div class="vbody">
-        <h2 class="vname">${S.esc(v.name)}</h2>
+        <h2 class="vname"><a href="venue/${encodeURIComponent(v.slug)}.html">${S.esc(v.name)}</a></h2>
         <p class="vfacts">${facts.map(S.esc).join(" · ")}</p>
         ${where ? `<p class="vwhere">${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">${S.esc(where)}</a>` : S.esc(where)}</p>` : ""}
         ${nextLine(v)}

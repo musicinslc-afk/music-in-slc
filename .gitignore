@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+# written at publish time by ingest/build_pages.py
+web/show/
+web/venue/
+web/sitemap.xml

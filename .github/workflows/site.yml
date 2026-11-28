@@ -3,15 +3,22 @@ name: Publish website
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/site.yml"]
+    paths: ["web/**", "ingest/build_pages.py", "ingest/tests/test_pages.py", ".github/workflows/site.yml"]
   workflow_dispatch:
+  # Show and venue pages are written at publish time, so publish again whenever shows may have changed.
+  # The inbox job runs hourly, which also picks up what an admin approved or hid in between.
+  workflow_run:
+    workflows: ["Scrape venues", "Read musicinslc inbox"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency: { group: pages, cancel-in-progress: true }
+# A running publish is left to finish; the newest one waiting goes next
+concurrency: { group: pages, cancel-in-progress: false }
 
 jobs:
   deploy:
@@ -28,6 +35,13 @@ jobs:
           sed -i "s#fetch(\"genres.json\")#fetch(\"genres.json?v=$v\")#" web/data.js
           # A new service worker version per deploy, so installed apps pick up the new files
           sed -i "s#const VERSION = \"dev\";#const VERSION = \"$v\";#" web/sw.js
+      # A page for every show and venue, plus sitemap.xml. If the shows can't be read this stops the
+      # publish, and the last good site stays up
+      - name: Build show and venue pages
+        run: |
+          python3 -m unittest discover -s ingest/tests -p "test_pages.py"
+          python3 ingest/build_pages.py --web web --version "$GITHUB_SHA" | tee pages.log
+          echo "::notice title=pages::$(cat pages.log)"
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }
       # GitHub sometimes takes a few seconds to list a fresh upload; deploying right away then finds nothing

@@ -987,3 +987,26 @@ body {
   margin-left: 10px; padding: 4px 10px; border: 0; background: var(--bg); color: var(--ink); font-weight: 700; cursor: pointer;
   box-shadow: -2px 0 0 var(--magenta), 2px 0 0 var(--cyan);
 }
+
+/* ---------- show and venue pages ---------- */
+.sp-back { margin: 18px 0 12px; font-size: 14px; font-weight: 600; }
+.sp-back a { color: var(--accent); text-decoration: none; }
+.showpage { background: var(--surface); border: 1px solid var(--line); }
+.showpage .sd-art { align-self: stretch; }
+.showpage .sd-title, .sp-venue .sd-title { margin: 0; }
+.showpage .sd-when { padding-right: 0; }
+.showpage .sd-where a { text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.sp-plans:empty { display: none; }
+.sp-address { padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 14px; }
+.sp-address .sd-map-addr { white-space: normal; }
+.sp-notice { margin: 0; padding: 10px 12px; border: 1px solid var(--warn); color: var(--warn); font-size: 14px; }
+.sp-more { margin-top: 28px; }
+.sp-venue { display: grid; gap: 12px; padding-block: 8px 12px; }
+.sp-venue p { margin: 0; }
+.sp-venue-pic { display: block; width: 100%; max-height: 340px; object-fit: cover; }
+.vname a { text-decoration: none; }
+.vname a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .showpage .sd-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .showpage .sd-art img.sd-img { max-height: 70vh; }
+}
