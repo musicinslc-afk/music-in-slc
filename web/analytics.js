@@ -31,6 +31,8 @@
   window.gtag = function () { window.dataLayer.push(arguments); };
   const installed = matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
   gtag("js", new Date());
+  // The privacy page says ad personalization is off. It is also off in the Analytics property settings.
+  gtag("set", "allow_ad_personalization_signals", false);
   gtag("config", id, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
