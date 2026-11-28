@@ -188,7 +188,7 @@ The scraper identifies itself with your site and contact email, obeys `robots.tx
 ```bash
 cd ingest
 pip install -r requirements.txt
-python -m unittest discover -s tests              # 63 tests, no network needed
+python -m unittest discover -s tests              # tests, no network needed
 DRY_RUN=1 python run_scrapers.py --only kilby-court   # print shows without writing
 ```
 
@@ -210,7 +210,7 @@ ingest/run_approvals.py      Tuesday email listing shows waiting for approval
 ingest/diagnose.py           source diagnostics for the Diagnose sources workflow
 ingest/slclive/              parsing, normalizing, dedupe, AI reader, Last.fm genres,
                              flyer finder (flyers.py), band links (links.py, musicbrainz.py)
-web/                         the site (no build step)
+web/                         the site (show and venue pages are added at publish time)
 web/details.js               the show detail view: flyer, band links, share, add to calendar
 web/me.html, me.js           the Me page: your Going and Maybe shows, then settings
 web/share.js                 branded share cards (one show, or your plans) and the share sheet
