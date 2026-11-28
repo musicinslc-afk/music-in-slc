@@ -400,8 +400,21 @@
   const dateWords = (e) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "long", month: "long", day: "numeric" }).format(new Date(e.starts_at));
 
   // Share one show. status is "going", "maybe" or empty.
-  function show(e, status) {
-    const url = new URL(`index.html#show-${encodeURIComponent(e.id)}`, location.href).href;
+  let pagesPromise;
+  function showPages() {
+    pagesPromise ||= fetch("show/index.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : [])).then((ids) => new Set(ids)).catch(() => new Set());
+    return pagesPromise;
+  }
+  // A show added since the last publish has no page yet, so it shares its calendar address
+  async function showUrl(e) {
+    const pages = await Promise.race([showPages(), new Promise((r) => setTimeout(() => r(new Set()), 2500))]);
+    const path = pages.has(String(e.id)) ? `show/${encodeURIComponent(e.id)}.html` : `index.html#show-${encodeURIComponent(e.id)}`;
+    return new URL(path, document.baseURI).href;
+  }
+
+  async function show(e, status) {
+    const url = await showUrl(e);
     const lead = status === "going" ? "I'm going to" : status === "maybe" ? "Thinking about" : "Check out";
     const text = `${lead} ${e.title} at ${e.venue_name}, ${dateWords(e)}. Found on Music in SLC.`;
     return open({ title: status === "going" ? "Tell your friends" : "Share this show", text, url,
@@ -414,7 +427,7 @@
     const text = going
       ? `Where I'll be: ${going} show${going === 1 ? "" : "s"} coming up. See my plans on Music in SLC.`
       : "Shows I'm thinking about. Come along? See my plans on Music in SLC.";
-    return open({ title: "Share your plans", text, url: url || new URL("index.html", location.href).href,
+    return open({ title: "Share your plans", text, url: url || new URL("index.html", document.baseURI).href,
       file: "musicinslc-my-shows.png", draw: () => plansCard(rows, name) });
   }
 

@@ -39,7 +39,7 @@
 
   // Events that show how people use the calendar.
   const showName = (el) => {
-    const card = el.closest("article.show, dialog");
+    const card = el.closest("article.show, article.showpage, dialog");
     const h = card && card.querySelector(".title, .sd-title");
     return h ? h.textContent.trim().slice(0, 100) : "";
   };

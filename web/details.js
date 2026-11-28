@@ -64,6 +64,30 @@
     </div>`;
   }
 
+  // The calendar address of one show: works for every show, including ones added minutes ago
+  const showAddress = (e) => new URL(`index.html#show-${encodeURIComponent(e.id)}`, document.baseURI).href;
+
+  function downloadIcs(e) {
+    const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const txt = (s) => String(s || "").replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
+    const start = new Date(e.starts_at);
+    const end = new Date(start.getTime() + 3 * 3600e3);
+    const lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Music in SLC//EN", "BEGIN:VEVENT",
+      `UID:${e.id}@musicinslc`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+      `SUMMARY:${txt(e.title)}`, `LOCATION:${txt([e.venue_name, e.city].filter(Boolean).join(", "))}`,
+      `DESCRIPTION:${txt([(e.artists || []).join(", "), S.safeUrl(e.ticket_url) || ""].filter(Boolean).join("\n"))}`,
+      `URL:${showAddress(e)}`, "END:VEVENT", "END:VCALENDAR",
+    ];
+    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "show"}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
   function create({ find, artists }) {
     const dlg = document.createElement("dialog");
     dlg.className = "show-dialog";
@@ -173,29 +197,8 @@
       }
     }
 
-    function downloadIcs(e) {
-      const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-      const txt = (s) => String(s || "").replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
-      const start = new Date(e.starts_at);
-      const end = new Date(start.getTime() + 3 * 3600e3);
-      const lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Music in SLC//EN", "BEGIN:VEVENT",
-        `UID:${e.id}@musicinslc`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-        `SUMMARY:${txt(e.title)}`, `LOCATION:${txt([e.venue_name, e.city].filter(Boolean).join(", "))}`,
-        `DESCRIPTION:${txt([(e.artists || []).join(", "), S.safeUrl(e.ticket_url) || ""].filter(Boolean).join("\n"))}`,
-        `URL:${link(e)}`, "END:VEVENT", "END:VCALENDAR",
-      ];
-      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "show"}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    }
-
     return { open, fromHash, close: () => dlg.close() };
   }
 
-  window.SLCDetails = { create, art, cardLinks };
+  window.SLCDetails = { create, art, cardLinks, downloadIcs };
 })();

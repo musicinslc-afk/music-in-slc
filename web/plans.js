@@ -323,7 +323,7 @@
   // ---------- account ----------
   async function signIn(email) {
     if (!sb) return { error: { message: "Sign-in needs the database." } };
-    const back = new URL("me.html", location.href);
+    const back = new URL("me.html", document.baseURI);
     return sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back.href } });
   }
   async function signOut() { if (sb) await sb.auth.signOut(); }
@@ -346,7 +346,7 @@
   }
 
   function shareUrl(handle = st.profile?.handle) {
-    const u = new URL("me.html", location.href);
+    const u = new URL("me.html", document.baseURI);
     u.searchParams.set("u", handle);
     return u.href;
   }
