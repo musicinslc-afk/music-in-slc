@@ -1,6 +1,16 @@
 // Google Analytics 4. Loads only when SLC_CONFIG.gaMeasurementId is set, and never on the admin page
 // or on localhost, so your own review work and local testing stay out of the numbers.
 (function () {
+  // Keep profile handles out of Google Analytics: take ?u=handle off the address before Analytics can
+  // read it (as the page address or, later, the referrer). plans.js opens the profile from this value.
+  const here = new URL(location.href);
+  const handle = here.searchParams.get("u");
+  if (handle !== null) {
+    window.SLC_PROFILE = handle;
+    here.searchParams.delete("u");
+    history.replaceState(history.state, "", here);
+  }
+
   const id = (window.SLC_CONFIG || {}).gaMeasurementId;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if (!id || local || /admin\.html$/.test(location.pathname)) return;
@@ -8,7 +18,14 @@
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(s);
+  // A sign-in link lands with login details (including the email) in the address. Wait until the sign-in
+  // library has cleared them before loading Analytics, and skip Analytics on this page if it never does.
+  const signingIn = () => /(access_token|refresh_token)=/.test(location.hash);
+  let tries = 0;
+  (function load() {
+    if (!signingIn()) document.head.appendChild(s);
+    else if (tries++ < 75) setTimeout(load, 200);
+  })();
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };

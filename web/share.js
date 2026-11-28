@@ -314,6 +314,8 @@
 
   async function open({ title, text, url, file, draw }) {
     const d = sheet();
+    // A profile link holds a handle. Buttons keep it out of the outbound link clicks that Analytics records.
+    const personal = new URL(url, location.href).searchParams.has("u");
     d.innerHTML = `<form method="dialog" class="sd-close-row"><button class="sd-close" aria-label="Close">×</button></form>
       <div class="ss-grid">
         <div class="ss-preview" aria-busy="true"><span class="ss-making">Making your card…</span></div>
@@ -328,7 +330,9 @@
           <p class="ss-hint" data-ss-hint hidden>For an Instagram or Facebook story, save the image, then add it to your story from your photos.</p>
           <div class="ss-social" aria-label="Post to">
             <button class="ss-net ss-instagram" type="button" data-ss="instagram" disabled>Instagram</button>
-            ${SOCIAL.map(([k, label, href]) => `<a class="ss-net ss-${k}" href="${S.esc(href(text, url))}" target="_blank" rel="noopener">${label}</a>`).join("")}
+            ${SOCIAL.map(([k, label, href]) => personal
+              ? `<button class="ss-net ss-${k}" type="button" data-post="${k}">${label}</button>`
+              : `<a class="ss-net ss-${k}" href="${S.esc(href(text, url))}" target="_blank" rel="noopener">${label}</a>`).join("")}
           </div>
           <p class="ss-note" aria-live="polite"></p>
         </div>
@@ -336,6 +340,9 @@
     if (!d.open) d.showModal();
     const note = d.querySelector(".ss-note");
     const $ = (k) => d.querySelector(`[data-ss="${k}"]`);
+    d.querySelectorAll("[data-post]").forEach((b) => {
+      b.onclick = () => window.open(SOCIAL.find(([k]) => k === b.dataset.post)[2](text, url), "_blank", "noopener");
+    });
 
     $("copy").onclick = async () => {
       try { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; }

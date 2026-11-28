@@ -163,7 +163,7 @@
     st.ready = true;
     refreshAll();
     emit();
-    const h = new URLSearchParams(location.search).get("u");
+    const h = window.SLC_PROFILE || new URLSearchParams(location.search).get("u");
     if (h) openProfile(h);
   }
 
@@ -387,10 +387,6 @@
     dlg.setAttribute("aria-labelledby", "pd-title");
     document.body.appendChild(dlg);
     dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", () => {
-      const u = new URL(location.href);
-      if (u.searchParams.has("u")) { u.searchParams.delete("u"); history.replaceState(history.state, "", u); }
-    });
     return dlg;
   }
 
@@ -398,8 +394,6 @@
     const d = dialog();
     d.innerHTML = `<form method="dialog" class="sd-close-row"><button class="sd-close" aria-label="Close">×</button></form><div class="pd"><p class="plans-hint">Loading…</p></div>`;
     if (!d.open) d.showModal();
-    const u = new URL(location.href);
-    if (u.searchParams.get("u") !== handle) { u.searchParams.set("u", handle); history.replaceState(history.state, "", u); }
     await renderProfile(handle);
   }
 
