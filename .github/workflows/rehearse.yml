@@ -1,0 +1,33 @@
+name: Rehearse show pages
+on: { push: { branches: [show-pages] } }
+permissions: { contents: read }
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m unittest discover -s ingest/tests -p "test_pages.py"
+          echo "::notice title=build::$(python3 ingest/build_pages.py --web web --version "$GITHUB_SHA")"
+          python3 - <<'PY'
+          import glob, json, re, os, collections
+          problems=collections.Counter(); samples={}; n=0; no_digit=set()
+          for f in glob.glob('web/show/*.html'):
+              h=open(f).read(); m=re.search(r'<script type="application/ld\+json">(.*?)</script>',h,re.S)
+              if not m: continue
+              d=json.loads(m.group(1)); n+=1
+              a=d['location']['address']
+              for k in ('name','startDate'):
+                  if not d.get(k): problems['missing '+k]+=1
+              if not a.get('addressLocality'): problems['missing city']+=1
+              if not re.search(r'\d',a['streetAddress']): no_digit.add(d['location']['name']+' = '+a['streetAddress'])
+              if not re.search(r'[+-]0[67]:00$',d['startDate']): problems['bad offset']+=1
+              if 'offers' in d and 'price' in d['offers'] and not isinstance(d['offers']['price'],(int,float)): problems['bad price']+=1
+              if not samples or ('offers' in d and 'image' in d and 'offers' not in samples): samples=d
+          size=sum(os.path.getsize(f) for f in glob.glob('web/show/*'))
+          print(f"::notice title=check::pages_with_data={n} problems={dict(problems)} show_folder_kb={size//1024} addresses_without_number={sorted(no_digit)[:12]}")
+          print("::notice title=sample::"+json.dumps(samples)[:1800])
+          largest=max(glob.glob('web/show/*.html'),key=os.path.getsize)
+          print(f"::notice title=largest::{largest} {os.path.getsize(largest)} bytes")
+          PY
