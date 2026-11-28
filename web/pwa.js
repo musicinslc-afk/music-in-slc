@@ -119,7 +119,7 @@
         if (choice?.outcome === "accepted") card.hidden = true; else renderCard();
       };
     } else {
-      body.innerHTML = `<p>Open Music in SLC from your home screen like any other app. On iPhone, adding it is also what lets it send you a weekly pick of shows.</p>
+      body.innerHTML = `<p>Open Music in SLC from your home screen like any other app.</p>
         <ol class="install-steps">
           <li>Tap the Share button ${SHARE_ICON} at the bottom of Safari.</li>
           <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>

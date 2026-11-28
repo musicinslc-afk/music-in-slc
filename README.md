@@ -32,7 +32,7 @@ Every source produces the same show record. Each show gets a fingerprint (venue,
 - Supabase project **musicinslc** created (organization musicinslc, free plan, East US). Project URL: `https://bamrbmxakgdhczzcprzt.supabase.co`.
 - `supabase/schema.sql` has been run; all tables have row-level security on. A public visitor can read published shows but cannot publish a show directly.
 - `web/config.js` has the project URL and public anon key filled in.
-- GitHub repository **musicinslc-afk/music-in-slc** created (public) with all files; GitHub Pages is on and the site is live at https://musicinslc-afk.github.io/music-in-slc/.
+- GitHub repository **musicinslc-afk/music-in-slc** created (public) with all files; GitHub Pages is on and the site is live at https://musicinslc.com.
 - Repository secrets SUPABASE_URL and SUPABASE_SERVICE_KEY and variables SITE_URL and CONTACT_EMAIL are set. Supabase sign-in URLs point at the live site.
 - The 24tix calendar feed supplies Kilby Court, Urban Lounge, Metro Music Hall, International Bar, The DLC and The Pearl on Main.
 - The State Room Presents calendar supplies The State Room, The Commonwealth Room and Live at the Eccles shows (the shows sold on AXS, which blocks automated access itself). Eccles shows wait for review unless Ticketmaster confirms them, since that series mixes in comedy and talks.
@@ -45,7 +45,7 @@ Every source produces the same show record. Each show gets a fingerprint (venue,
 - Mato (ma.to), where many small rooms post, is read every run: its Salt Lake live-music listing, the general listings (titles that say music only) and the Mato pages of listed venues.
 - The coverage watchdog flags any watched venue with no published show in its window, as a red `coverage:<venue>` row in Source health. The weekly digest goes to musicinslc@gmail.com on Monday mornings, and the weekly approval email, listing every show waiting for review by night, goes out Tuesday mornings.
 - Flyers and band links are live: `supabase/migrations/002_flyers_and_artist_links.sql` has been run. After the first run, 306 of 567 upcoming shows had an image and 222 bands had links.
-- The You section (Maybe and Going, friends, visibility) is live on the site. It needs `supabase/migrations/003_you_plans_and_friends.sql` run and the sign-in redirect URL added; until then picks stay in each browser.
+- The You section (Maybe and Going, friends, visibility) is live on the site. `supabase/migrations/003_you_plans_and_friends.sql` has been run and Supabase allows sign-in redirects to `https://musicinslc.com/**` (both checked 2026-11-28).
 - The site lives at https://musicinslc.com (moved from the github.io address, which redirects). It is an installable app: `web/manifest.webmanifest`, icons in `web/icons/`, and `web/sw.js`, which keeps the pages and the last loaded shows so the app opens offline. `web/pwa.js` registers it, copies saved settings into IndexedDB for the weekly push, shows an offline bar, and offers an Add to home screen card on the You page from the second visit.
 - Review reasons, notes and the sports filter are live in the code. Reasons need `supabase/migrations/004_review_reasons.sql` run.
 - Last.fm key is set (genre tags and similar-artist recommendations). Still to do: optional SeatGeek client ID (backstop for touring shows).
@@ -163,7 +163,7 @@ Profiles are stored only in the visitor's browser. Nothing about a visitor's lis
 - **Friends** are two-way. Each person has a page at `me.html?u=<handle>`. Opening someone's page and tapping **Add friend** sends a request; they see it under Me and tap **Add back**. Friends' names then show on the shows they picked.
 - The rules live in the database (`supabase/migrations/003_you_plans_and_friends.sql`), so a visitor can only read plans the owner allows, whatever the page code does.
 
-Setup: run migration 003 in the Supabase SQL editor, and under **Authentication → URL Configuration → Redirect URLs** add `https://musicinslc-afk.github.io/music-in-slc/**` so sign-in links return to the site.
+Setup: run migration 003 in the Supabase SQL editor, and under **Authentication → URL Configuration → Redirect URLs** add `https://musicinslc.com/**` (your site address) so sign-in links return to the site.
 
 ## Review reasons and the sports filter
 
