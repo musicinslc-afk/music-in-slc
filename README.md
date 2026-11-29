@@ -127,6 +127,14 @@ When a source misbehaves, **Actions → Diagnose sources → Run workflow** with
 
 Breweries, coffee shops and bars that only post on Instagram are what the inbox and the submit form are for. Ask them to email flyers to musicinslc@gmail.com.
 
+## Update timing
+
+GitHub's scheduler often runs hours late. `supabase/migrations/008_job_schedule.sql` has Supabase start the inbox read (hourly) and the scrape (every 6 hours) on time; the file's comments give the setup. The GitHub schedules stay on as a backup. The GitHub token it uses expires, so replace it before then.
+
+## Genres
+
+A show takes the source's genres first, then the headliner's Last.fm tags, then the venue's `default_genres`. A stored venue default is replaced once the source or the artist gives something better. When you change a venue's default, list the old one under `former_default_genres`.
+
 ## Show and venue pages
 
 The **Publish website** workflow runs `ingest/build_pages.py`, which writes `show/<id>.html` for every show from the last 30 days onward, `venue/<slug>.html` for every venue in the directory, and `sitemap.xml`. Upcoming shows with a venue street address carry Google event data; add a missing address in `ingest/config/venues.yaml`. The pages are not committed. Publishing runs after every scrape and inbox read as well as on code changes, so a new, approved or hidden show catches up within about an hour (or run the workflow by hand). Until a new show has its page, Share uses its calendar address. The build reads with the public key, so canceled shows, which visitors can't read, lose their pages. If fewer than 20 upcoming shows come back, nothing is published and the last good site stays up.

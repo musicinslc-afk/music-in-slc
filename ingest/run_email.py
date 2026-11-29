@@ -154,14 +154,15 @@ def main() -> int:
                 continue
             show.submitter_email = sender
             show.submitter_notes = f"From email: {subject}"[:500]
-            enrich.fill_genres(show)
+            venue = next((v for v in venues if v.slug == show.venue_slug), None)
+            enrich.fill_genres(show, venue)
             attach_flyer(db, show, images)
             keep_band_links(db, show, trusted)
             kept += 1
             if db.dry_run:
                 print(json.dumps({k: v for k, v in show.to_row().items() if v not in (None, [], "")}, default=str))
             else:
-                db.upsert_show(show)
+                db.upsert_show(show, venue)
         db.mark_email(message_id, subject, sender, kept)
         total += kept
         print(f"ok   {subject[:60]!r} from {sender}: {kept} shows{' (trusted)' if trusted else ''}", file=sys.stderr)

@@ -1010,3 +1010,10 @@ body {
   .showpage .sd-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .showpage .sd-art img.sd-img { max-height: 70vh; }
 }
+
+/* ---------- quick filters ---------- */
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 560px; padding-top: 18px; }
+.quick .chip { display: flex; align-items: center; justify-content: center; min-height: 46px; }
+@media (max-width: 640px) {
+  .quick .chip { padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0; }
+}

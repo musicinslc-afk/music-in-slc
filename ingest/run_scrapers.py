@@ -37,6 +37,7 @@ def drop_shared_images(shows) -> None:
 def store(db: DB, shows, venues, source: str, dry_run: bool, review_unknown_venues: bool = False) -> tuple[int, int, int]:
     found = inserted = updated = 0
     shows = list(shows)
+    by_slug = {v.slug: v for v in venues}
     drop_shared_images(shows)
     for raw in shows:
         if music_filter.is_sports(raw.title):
@@ -47,14 +48,15 @@ def store(db: DB, shows, venues, source: str, dry_run: bool, review_unknown_venu
         if review_unknown_venues and not show.venue_slug:
             show.status = "pending"  # a venue we don't list yet, possibly outside the county
         found += 1
-        enrich.fill_genres(show)
+        venue = by_slug.get(show.venue_slug)
+        enrich.fill_genres(show, venue, lookup=not db.has_own_genres(show, venue))
         for name, links in show.artist_links.items():
             if not dry_run:
                 db.save_artist(name, links, source.split(":")[0])
         if dry_run:
             print(json.dumps({k: v for k, v in show.to_row().items() if v not in (None, [], "")}, default=str))
             continue
-        outcome = db.upsert_show(show)
+        outcome = db.upsert_show(show, venue)
         inserted += outcome == "inserted"
         updated += outcome == "updated"
     return found, inserted, updated

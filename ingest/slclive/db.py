@@ -11,6 +11,7 @@ from typing import Iterable, Optional
 import requests
 
 from . import settings
+from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
 from .normalize import TZ, Venue, headliner_key, load_venues, match_venue, similar
@@ -77,6 +78,24 @@ def _night(fingerprint: str) -> str:
 
 def _truncated(text: Optional[str]) -> bool:
     return bool(text) and text.rstrip().endswith(("...", "\u2026"))
+
+
+def is_venue_default(row: dict, venue: Optional[Venue]) -> bool:
+    """Stored genres that came from the venue's default: they match one, and nothing a source or the
+    artist said maps to a genre."""
+    if not venue or map_genres(row.get("raw_genres")):
+        return False
+    defaults = [venue.default_genres, *venue.former_default_genres]
+    return set(row.get("genres") or []) in [set(d) for d in defaults if d]
+
+
+def replaces_default(show: Show, match: dict, venue: Optional[Venue]) -> bool:
+    if not is_venue_default(match, venue) or set(show.genres) == set(match.get("genres") or []):
+        return False
+    if show.genre_from in ("source", "artist"):
+        return True
+    # A default that has since changed in venues.yaml is brought up to date
+    return set(match.get("genres") or []) in [set(d) for d in venue.former_default_genres]
 
 
 class DB:
@@ -318,7 +337,15 @@ class DB:
                 cleared += 1
         return cleared
 
-    def upsert_show(self, show: Show) -> str:
+    def has_own_genres(self, show: Show, venue: Optional[Venue]) -> bool:
+        """True when the stored listing already has genres that aren't just a venue default, so the
+        artist doesn't need looking up again."""
+        if self.dry_run:
+            return False
+        match = self._find_match(show)
+        return bool(match and match.get("genres") and not is_venue_default(match, venue))
+
+    def upsert_show(self, show: Show, venue: Optional[Venue] = None) -> str:
         """Insert or merge one show. Returns 'inserted', 'updated' or 'unchanged'."""
         match = self._find_match(show)
         row = show.to_row()
@@ -348,7 +375,9 @@ class DB:
                 not match.get("image_url") or (row.get("image_kind") == "flyer" and match.get("image_kind") != "flyer")):
             changes["image_url"] = row["image_url"]
             changes["image_kind"] = row.get("image_kind")
-        if row.get("genres") and not match.get("genres"):
+        if row.get("genres") and (not match.get("genres") or (
+                not (row["status"] == "pending" and match.get("status") == "published")
+                and replaces_default(show, match, venue))):
             changes["genres"] = row["genres"]
         if row.get("artists") and len(row["artists"]) > len(match.get("artists") or []):
             changes["artists"] = row["artists"]

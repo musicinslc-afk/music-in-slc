@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
@@ -12,6 +13,8 @@ os.environ.setdefault("DRY_RUN", "1")
 
 from slclive.db import DB, same_show  # noqa: E402
 from slclive.genres import map_genres  # noqa: E402
+from slclive import enrich  # noqa: E402
+from slclive.db import replaces_default  # noqa: E402
 from slclive.models import Show  # noqa: E402
 from slclive.normalize import TZ, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
 import json  # noqa: E402
@@ -599,6 +602,49 @@ class TestVenueDirectory(unittest.TestCase):
             self.assertTrue(v.kind, f"{v.slug} needs a kind for the Venues page")
             if v.capacity is not None:
                 self.assertIsInstance(v.capacity, int)
+
+
+class GenreOrderTests(unittest.TestCase):
+    """Source first, then the artist, then the venue's default."""
+
+    def show(self, **kw):
+        kw = {"title": "Moss Lantern", "starts_at": parse_dt("2026-12-02 20:00"),
+              "venue_name": "Kilby Court", "source": "x", **kw}
+        return resolve(Show(**kw), load_venues())
+
+    def kilby(self):
+        return next(v for v in load_venues() if v.slug == "kilby-court")
+
+    def test_artist_beats_venue_default(self):
+        s = self.show()
+        with mock.patch.object(enrich, "artist_tags", return_value=("folk",)):
+            enrich.fill_genres(s, self.kilby())
+        self.assertEqual((s.genres, s.genre_from), (["folk"], "artist"))
+
+    def test_venue_default_is_the_fallback(self):
+        s = self.show()
+        with mock.patch.object(enrich, "artist_tags", return_value=()):
+            enrich.fill_genres(s, self.kilby())
+        self.assertEqual((s.genres, s.genre_from), (["indie"], "venue"))
+
+    def test_event_names_are_not_looked_up(self):
+        s = self.show(title="Open Mic")
+        with mock.patch.object(enrich, "artist_tags") as tags:
+            enrich.fill_genres(s, self.kilby())
+        tags.assert_not_called()
+
+    def test_which_stored_genres_get_replaced(self):
+        artist = self.show()
+        artist.genres, artist.genre_from = ["folk"], "artist"
+        old = {"genres": ["indie", "local"], "raw_genres": []}
+        self.assertTrue(replaces_default(artist, old, self.kilby()))
+        from_source = {"genres": ["indie"], "raw_genres": ["indie rock"]}
+        self.assertFalse(replaces_default(artist, from_source, self.kilby()))
+        edited = {"genres": ["punk"], "raw_genres": []}
+        self.assertFalse(replaces_default(artist, edited, self.kilby()))
+        fallback = self.show()
+        fallback.genres, fallback.genre_from = ["indie"], "venue"
+        self.assertTrue(replaces_default(fallback, old, self.kilby()))
 
 
 if __name__ == "__main__":

@@ -73,6 +73,12 @@
 <main class="wrap">
   <p class="demo-note" id="demo-note" hidden>These are sample listings with made-up band names at real venues. Connect the database in <span class="mono">config.js</span> to show real shows.</p>
 
+  <div class="quick" id="quick" role="group" aria-label="Quick filters">
+    <button class="chip" type="button" data-when="tonight" aria-pressed="false">Tonight</button>
+    <button class="chip" type="button" data-when="weekend" aria-pressed="false">This weekend</button>
+    <button class="chip" type="button" id="f-free" aria-pressed="false">Free</button>
+  </div>
+
   <section class="tonight" id="tonight" aria-labelledby="tonight-title" hidden>
     <h2 class="section-title" id="tonight-title">Tonight</h2>
     <div id="tonight-list"></div>
@@ -104,7 +110,6 @@
     <div class="filter-row">
       <span class="filter-label">Show</span>
       <button class="chip" type="button" id="f-allages" aria-pressed="false">All ages</button>
-      <button class="chip" type="button" id="f-free" aria-pressed="false">Free</button>
       <button class="chip lake" type="button" id="only-matches" aria-pressed="false" hidden>My matches</button>
       <button class="chip plan-chip" type="button" id="only-plans" aria-pressed="false" hidden>My plans</button>
       <button class="chip" type="button" id="f-clear">Clear filters</button>

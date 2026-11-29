@@ -14,7 +14,7 @@ concurrency: { group: ingest-scrape, cancel-in-progress: false }
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     defaults: { run: { working-directory: ingest } }
     steps:
       - uses: actions/checkout@v4

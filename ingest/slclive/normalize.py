@@ -111,6 +111,7 @@ class Venue:
     address: Optional[str] = None
     age_policy: Optional[str] = None
     default_genres: list[str] = field(default_factory=list)
+    former_default_genres: list[list[str]] = field(default_factory=list)   # earlier defaults still stored on shows
     aliases: list[str] = field(default_factory=list)
     calendar_urls: list[str] = field(default_factory=list)
     ics_url: Optional[str] = None
@@ -223,8 +224,9 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
 
     if not show.genres:
         show.genres = map_genres(show.raw_genres)
-    if not show.genres and venue and venue.default_genres:
-        show.genres = list(venue.default_genres)
+    if show.genres:
+        show.genre_from = "source"
+    # With none from the source, enrich.fill_genres tries the artist, then the venue's default
 
     if show.price_min == 0 and not show.price_max:
         show.is_free = True

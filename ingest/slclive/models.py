@@ -21,6 +21,7 @@ class Show:
     age_restriction: Optional[str] = None    # all_ages | 18_plus | 21_plus
     raw_genres: list[str] = field(default_factory=list)
     genres: list[str] = field(default_factory=list)
+    genre_from: Optional[str] = None         # source | artist | venue (the venue's default)
     description: Optional[str] = None
     ticket_url: Optional[str] = None
     image_url: Optional[str] = None
@@ -45,6 +46,6 @@ class Show:
         d["doors_at"] = self.doors_at.isoformat() if self.doors_at else None
         d["status"] = "cancelled" if self.cancelled else self.status
         d["sources"] = [self.source]
-        for k in ("cancelled", "venue_slug", "artist_links", "flyer_index"):
+        for k in ("cancelled", "venue_slug", "artist_links", "flyer_index", "genre_from"):
             d.pop(k)
         return d

@@ -8,7 +8,7 @@
     { q: "", venue: "", when: "all", genres: [], allAges: false, free: false, onlyMatches: false, onlyPlans: false },
     S.store.get(PREFS, {}),
   );
-  if (state.when === "tonight") state.when = "all"; // tonight has its own section above the calendar
+  if (state.when === "tonight") state.when = "all"; // a new visit starts from the whole calendar
   // A saved date range that has already ended is dropped
   if (state.when === "range" && !(state.to && state.to >= S.dayKey(Date.now()))) state.when = "all";
   let events = [];
@@ -22,13 +22,13 @@
 
   // ---------- date ranges in Salt Lake time ----------
   const WHEN = [
-    ["weekend", "This weekend"], ["week", "Next 7 days"], ["month", "Next 30 days"], ["all", "Everything"], ["range", "Pick dates"],
+    ["week", "Next 7 days"], ["month", "Next 30 days"], ["all", "Everything"], ["range", "Pick dates"],
   ];
   function inRange(e) {
     const today = S.dayKey(Date.now());
     const k = S.dayKey(e.starts_at);
-    if (k === today) return false; // tonight's shows are listed in their own section
     switch (state.when) {
+      case "tonight": return k === today;
       case "week": return k <= S.addDays(today, 6);
       case "month": return k <= S.addDays(today, 29);
       case "range": return (!state.from || k >= state.from) && (!state.to || k <= state.to);
@@ -41,6 +41,13 @@
       }
       default: return true;
     }
+  }
+
+  // With no filters on, tonight's shows sit in their own section above the calendar. With any filter
+  // on, that section is hidden and the one list below includes tonight.
+  function filtering() {
+    return state.when !== "all" || state.genres.length > 0 || Boolean(state.q || state.venue || state.allAges ||
+      state.free || (state.onlyMatches && T.profile) || state.onlyPlans);
   }
 
   function matches(e) {
@@ -62,17 +69,20 @@
   const { showHtml, dayHtml } = window.SLCCards;
   window.SLCCards.setArtists(artists);
 
-  function renderTonight() {
+  function renderTonight(split) {
     const today = S.dayKey(Date.now());
-    const shows = events.filter((e) => S.dayKey(e.starts_at) === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    const shows = split ? events.filter((e) => S.dayKey(e.starts_at) === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : [];
     $("tonight").hidden = !shows.length;
     $("tonight-list").innerHTML = shows.length ? dayHtml(today, shows) : "";
   }
 
   function render() {
     for (const e of events) e._match = T.score(e);
-    renderTonight();
-    let list = events.filter(matches);
+    const split = !filtering();
+    renderTonight(split);
+    $("calendar-title").textContent = state.when === "tonight" ? "Tonight" : state.when === "weekend" ? "This weekend" : "Coming up";
+    const today = S.dayKey(Date.now());
+    let list = events.filter((e) => matches(e) && !(split && S.dayKey(e.starts_at) === today));
     const n = list.length;
     $("count").textContent = `${n} show${n === 1 ? "" : "s"}`;
     if (!n) {
@@ -109,6 +119,12 @@
     $("only-matches").setAttribute("aria-pressed", String(state.onlyMatches));
     $("only-plans").setAttribute("aria-pressed", String(state.onlyPlans));
   }
+
+  // Tonight and This weekend switch off when tapped again
+  document.querySelectorAll("#quick [data-when]").forEach((b) => b.onclick = () => {
+    state.when = state.when === b.dataset.when ? "all" : b.dataset.when;
+    update();
+  });
 
   const whenRow = $("when-row");
   for (const [id, label] of WHEN) {

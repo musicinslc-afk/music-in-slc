@@ -42,7 +42,8 @@ venues:
     address: 741 S Kilby Ct
     city: Salt Lake City
     age_policy: all_ages
-    default_genres: [indie, local]
+    default_genres: [indie]
+    former_default_genres: [[indie, local]]
     calendar_urls: [https://kilbycourt.com/]
     strategy: feeds_only   # shows come from the 24tix feed
     expect_shows_within_days: 14
