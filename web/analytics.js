@@ -4,10 +4,14 @@
   // Keep profile handles out of Google Analytics: take ?u=handle off the address before Analytics can
   // read it (as the page address or, later, the referrer). plans.js opens the profile from this value.
   const here = new URL(location.href);
+  // An invite link (?invite=handle) holds a handle too; plans.js reads it from here the same way.
   const handle = here.searchParams.get("u");
-  if (handle !== null) {
-    window.SLC_PROFILE = handle;
+  const invite = here.searchParams.get("invite");
+  if (handle !== null) window.SLC_PROFILE = handle;
+  if (invite !== null) window.SLC_INVITE = invite;
+  if (handle !== null || invite !== null) {
     here.searchParams.delete("u");
+    here.searchParams.delete("invite");
     history.replaceState(history.state, "", here);
   }
 

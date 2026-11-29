@@ -21,6 +21,8 @@
     const age = S.AGE[e.age_restriction] ? `<span class="tag age">${S.AGE[e.age_restriction]}</span>` : "";
     const cancelled = e.status === "cancelled";
     const id = S.esc(e.id);
+    const local = S.utahActs(e, artists);
+    const confirmed = S.confirmedLabel(e);
     return `<article class="show${e._match ? " matched" : ""}${cancelled ? " cancelled" : ""}${P() ? P().cardClass(e) : ""}" data-card="${id}">
       <div class="time">${S.esc(S.timeLabel(e.starts_at))}${e.doors_at ? `<small>doors ${S.esc(S.timeLabel(e.doors_at))}</small>` : ""}</div>
       <a class="thumb" href="#show-${id}" data-show="${id}" tabindex="-1" aria-hidden="true">${D.art(e, "thumb-img")}</a>
@@ -29,8 +31,9 @@
         ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
         <div class="where">${S.esc(e.venue_name)}${e.city && e.city !== "Salt Lake City" ? ` <span>· ${S.esc(e.city)}</span>` : ""}</div>
         ${D.cardLinks(e, artists)}
-        <div class="tags">${cancelled ? '<span class="tag status">Cancelled</span>' : ""}${age}${tags}</div>
+        <div class="tags">${local.length ? S.utahBadge(local) : ""}${cancelled ? '<span class="tag status">Cancelled</span>' : ""}${age}${tags}</div>
         ${e._match ? `<div class="match">${S.esc(e._match.reason)}</div>` : ""}
+        ${confirmed ? `<div class="confirmed">${S.esc(confirmed)}</div>` : ""}
         ${P() ? P().html(e, "card") : ""}
       </div>
       <div class="show-side">

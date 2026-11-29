@@ -173,7 +173,16 @@
 
   function showTasteError(msg) { $("taste-error").textContent = msg; $("taste-error").hidden = !msg; }
 
+  function renderVenues() {
+    const list = P.followedVenues();
+    $("my-venues").innerHTML = list.length
+      ? `<ul class="you-people">${list.map((v) => `<li><a href="index.html?venue=${encodeURIComponent(v.name)}">${S.esc(v.name)}</a>
+          <span class="you-row-actions">${P.venueButton(v.slug)}</span></li>`).join("")}</ul>`
+      : `<p class="hint">Follow your favorite rooms on the <a href="venues.html">Venues page</a>. Their shows get their own My venues filter on the calendar.</p>`;
+  }
+
   function syncSettings() {
+    renderVenues();
     const on = Boolean(T.profile);
     const open = isOpen();
     $("you").dataset.active = String(on || Boolean(P.user));

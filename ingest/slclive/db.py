@@ -138,6 +138,14 @@ class DB:
         if r.status_code >= 400:
             raise RuntimeError(f"{table} update failed: {r.status_code} {r.text[:300]}")
 
+    def _patch_where(self, table: str, filters: dict, values: dict) -> None:
+        """Like _patch, with the PostgREST filters written out."""
+        if self.dry_run:
+            return
+        r = self.s.patch(f"{self.base}/{table}", params=filters, json=values, timeout=60)
+        if r.status_code >= 400:
+            raise RuntimeError(f"{table} update failed: {r.status_code} {r.text[:300]}")
+
     # -- venues ------------------------------------------------------------
     def sync_venues(self, venues: Iterable[Venue]) -> None:
         venues = list(venues)
@@ -153,6 +161,30 @@ class DB:
                                           "content_hash": "not.is.null", "order": "ran_at.desc", "limit": 1,
                                           "select": "content_hash"})
         return rows[0]["content_hash"] if rows else None
+
+    def confirm_unchanged(self, source: str, content_hash: str) -> None:
+        """An unchanged page still lists what it listed when it was last read, so those shows count as
+        seen again. Shows the last read didn't include keep their older date."""
+        if self.dry_run:
+            return
+        # The run that actually read this version of the page (skipped runs record nothing found)
+        read = self._get("source_runs", {"source": f"eq.{source}", "ok": "eq.true", "found": "gt.0",
+                                         "content_hash": f"eq.{content_hash}",
+                                         "order": "ran_at.desc", "limit": 1, "select": "ran_at"})
+        if not read:
+            return
+        since = datetime.fromisoformat(read[0]["ran_at"].replace("Z", "+00:00")) - timedelta(hours=1)
+        now = datetime.now(TZ)
+        self._patch_where("events", {
+            "sources": f'cs.{{"{source}"}}', "last_seen_at": f"gte.{since.isoformat(timespec='seconds')}",
+            "starts_at": f"gt.{now.isoformat(timespec='seconds')}",
+        }, {"last_seen_at": now.isoformat(timespec="seconds")})
+
+    def open_report_count(self) -> int:
+        try:
+            return len(self._get("show_reports", {"select": "id", "status": "eq.open", "limit": 1000}))
+        except Exception:
+            return 0    # reports table not set up yet
 
     def log_run(self, source: str, ok: bool, found: int = 0, inserted: int = 0, updated: int = 0,
                 error: str | None = None, content_hash: str | None = None) -> None:

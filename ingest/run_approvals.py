@@ -46,7 +46,7 @@ REQUEST_LABELS = {"show_list": "List of shows", "venue": "Venue", "special_event
 
 
 def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | None = None,
-          requests: list[dict] | None = None) -> tuple[str, str]:
+          requests: list[dict] | None = None, reports: int = 0) -> tuple[str, str]:
     now = now or datetime.now(timezone.utc)
     upcoming = sorted((r for r in rows if _when(r["starts_at"]) >= now), key=lambda r: r["starts_at"])
     past = len(rows) - len(upcoming)
@@ -82,6 +82,10 @@ def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | 
     if past:
         lines.append(f"{past} pending show{'s have' if past != 1 else ' has'} already passed and can be rejected.")
         lines.append("")
+    if reports:
+        lines.append(f"PROBLEM REPORTS ({reports} open)")
+        lines.append(f"Check them here: {admin}")
+        lines.append("")
     if requests:
         lines.append(f"MESSAGES AND REQUESTS ({len(requests)} open)")
         for r in requests:
@@ -98,6 +102,8 @@ def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | 
                else "Music in SLC: no shows to approve this week")
     if requests:
         subject += f", {len(requests)} message{'s' if len(requests) != 1 else ''} open"
+    if reports:
+        subject += f", {reports} problem report{'s' if reports != 1 else ''}"
     return subject, "\n".join(lines)
 
 
@@ -126,7 +132,7 @@ def main() -> int:
     except Exception as e:  # before migration 005 the table doesn't exist yet
         print(f"requests skipped: {type(e).__name__}: {e}", file=sys.stderr)
         requests = []
-    subject, body = build(rows, reviewed=reviewed, requests=requests)
+    subject, body = build(rows, reviewed=reviewed, requests=requests, reports=reader.open_report_count())
     if settings.DRY_RUN or not settings.INBOX_APP_PASSWORD:
         print(subject + "\n\n" + body)
         return 0

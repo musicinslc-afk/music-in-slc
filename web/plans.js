@@ -5,6 +5,7 @@
   const S = window.SLC;
   const LOCAL = "slc.plans.v1";
   const PENDING_FRIEND = "slc.addfriend.v1";
+  const VENUES = "slc.venuefollows.v1"; // followed venues while signed out: [slug]
   const QUEUE = "slc.plans.queue.v1"; // signed-in changes made offline: event id -> status or null
   const sb = S.live && window.supabase ? window.supabase.createClient(S.cfg.supabaseUrl, S.cfg.supabaseAnonKey) : null;
   const esc = S.esc;
@@ -20,6 +21,10 @@
     names: new Map(),    // user id -> { user_id, handle, display_name, visibility }
     social: Boolean(sb), // false when the database doesn't have these tables yet
     ready: false,
+    venues: new Set(S.store.get(VENUES, [])), // followed venue slugs
+    venueSync: false,    // true when followed venues are saved to the account
+    directory: null,     // the venue directory, for matching a show's venue name
+    invite: null,        // { handle, eventId, user_id, name, done } from an invite link
   };
   let find = () => null;
   const listeners = new Set();
@@ -67,6 +72,126 @@
     if (ids.length) {
       const { data: ps } = await sb.from("profiles").select("user_id,handle,display_name,visibility").in("user_id", ids);
       for (const p of ps || []) st.names.set(p.user_id, p);
+    }
+  }
+
+  // ---------- followed venues ----------
+  // Follows made before signing in move to the account. If the table isn't there yet they stay in the browser.
+  async function loadVenueFollows() {
+    st.venueSync = false;
+    const local = S.store.get(VENUES, []);
+    const got = await sb.from("venue_follows").select("venue_slug").eq("user_id", st.user.id);
+    if (got.error) { st.venues = new Set(local); return; }
+    const saved = new Set((got.data || []).map((r) => r.venue_slug));
+    const extra = local.filter((slug) => !saved.has(slug));
+    if (extra.length) {
+      const { error } = await sb.from("venue_follows").insert(extra.map((venue_slug) => ({ user_id: st.user.id, venue_slug })));
+      if (error) { st.venues = new Set([...saved, ...local]); return; }
+      extra.forEach((slug) => saved.add(slug));
+    }
+    st.venueSync = true;
+    st.venues = saved;
+    S.store.remove(VENUES);
+  }
+
+  function venueButton(slug) {
+    const v = st.directory?.bySlug.get(slug);
+    if (!v) return "";
+    const on = st.venues.has(slug);
+    return `<button type="button" class="btn follow" data-venue="${esc(slug)}" aria-pressed="${on}" aria-label="${on ? "Unfollow" : "Follow"} ${esc(v.name)}">${on ? "Following venue" : "Follow venue"}</button>`;
+  }
+  function refreshVenues() {
+    document.querySelectorAll("[data-venue]").forEach((b) => {
+      const on = st.venues.has(b.dataset.venue);
+      const name = st.directory?.bySlug.get(b.dataset.venue)?.name || "venue";
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", `${on ? "Unfollow" : "Follow"} ${name}`);
+      b.textContent = on ? "Following venue" : "Follow venue";
+    });
+    document.querySelectorAll("[data-venue-slot]").forEach((el) => {
+      if (!el.firstElementChild) el.innerHTML = venueButton(el.dataset.venueSlot);
+    });
+  }
+  async function toggleVenue(slug) {
+    const on = !st.venues.has(slug);
+    const apply = (yes) => { if (yes) st.venues.add(slug); else st.venues.delete(slug); refreshVenues(); emit(); };
+    apply(on);
+    if (st.user && st.profile && st.venueSync) {
+      const { error } = on
+        ? await sb.from("venue_follows").insert({ user_id: st.user.id, venue_slug: slug })
+        : await sb.from("venue_follows").delete().eq("user_id", st.user.id).eq("venue_slug", slug);
+      if (error && error.code !== "23505") { apply(!on); toast("That didn't save. Check your connection and try again."); }
+    } else {
+      S.store.set(VENUES, [...st.venues]);
+    }
+  }
+  // Whether a show is at a followed venue, whichever of the venue's names it is listed under
+  function atFollowed(e) {
+    const v = st.directory?.find(e.venue_name);
+    return Boolean(v && st.venues.has(v.slug));
+  }
+
+  // ---------- invites (?invite=handle on a show) ----------
+  function inviteShowId() {
+    const m = location.pathname.match(/\/show\/([A-Za-z0-9-]+)\.html$/) || location.hash.match(/^#show-([A-Za-z0-9-]+)$/);
+    return m ? m[1] : null;
+  }
+  async function loadInvite(handle, eventId) {
+    if (!sb || !st.social || !eventId || !/^[a-z0-9_]{3,24}$/.test(handle || "")) return;
+    const { data } = await sb.rpc("profile_by_handle", { h: handle });
+    const p = data && data[0];
+    if (p) st.invite = { handle: p.handle, eventId, user_id: p.user_id, name: p.display_name, done: false };
+  }
+
+  function inviteBox(id, cancelled) {
+    const v = st.invite;
+    if (!v || v.eventId !== id || cancelled || (st.user && st.user.id === v.user_id)) return "";
+    const name = esc(v.name), first = esc(v.name.split(" ")[0]);
+    if (v.done) {
+      const next = !st.user ? `<a href="me.html">Sign in on this device</a> to send ${first} a friend request.`
+        : isFriend(v.user_id) ? `You and ${first} are friends.`
+        : st.out.has(v.user_id) ? `${first} has your friend request.`
+        : `The friend request didn't send. <a href="?u=${encodeURIComponent(v.handle)}" data-profile="${esc(v.handle)}">Add ${first} here</a>.`;
+      return `<div class="invite-box" role="status"><strong>You're going.</strong> ${next}</div>`;
+    }
+    const what = !st.user ? `Tap to mark Going, then sign in to send ${first} a friend request.`
+      : isFriend(v.user_id) || st.out.has(v.user_id) ? "Tap to mark yourself Going."
+      : `This marks you Going and sends ${first} a friend request.`;
+    return `<div class="invite-box"><p><strong>${name}</strong> invited you to this show.</p>
+      <button type="button" class="btn primary" data-accept-invite>I'm going</button><p class="plans-hint">${what}</p></div>`;
+  }
+
+  async function acceptInvite() {
+    const v = st.invite;
+    if (!v || v.done) return;
+    if (status(v.eventId) !== "going") await set(v.eventId, "going");
+    if (status(v.eventId) !== "going") return; // it didn't save
+    if (st.user && st.profile) {
+      if (!st.out.has(v.user_id)) await follow(v.user_id);
+    } else if (!st.user) {
+      S.store.set(PENDING_FRIEND, v.handle); // sent once they sign in
+    }
+    v.done = true;
+    refresh(v.eventId);
+  }
+
+  async function invite(id) {
+    const e = find(id);
+    if (!e) return;
+    if (!st.user || !st.profile) {
+      toast("Sign in to invite friends.", { label: "Sign in", run: openYou });
+      return;
+    }
+    const url = new URL(window.SLCShare ? await window.SLCShare.showUrl(e) : `index.html#show-${encodeURIComponent(id)}`, document.baseURI);
+    url.searchParams.set("invite", st.profile.handle);
+    const data = { title: `Come to ${e.title}`, text: `Come with me to ${e.title} at ${e.venue_name}, ${S.fmtLong(e.starts_at)}.`, url: url.href };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(url.href);
+      toast("Invite link copied.");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      prompt("Copy your invite link", url.href);
     }
   }
 
@@ -136,18 +261,25 @@
         await flushQueue().catch(() => null);
         await loadMine();
         await loadFollows();
+        await loadVenueFollows();
         const pending = S.store.get(PENDING_FRIEND, null);
         if (pending) { S.store.remove(PENDING_FRIEND); await addFriendByHandle(pending); }
       }
     } else {
       st.mine = new Map(Object.entries(S.store.get(LOCAL, {})));
       st.out = new Set(); st.in = new Set();
+      st.venueSync = false;
+      st.venues = new Set(S.store.get(VENUES, []));
     }
     await loadSocial();
   }
 
   async function start(opts = {}) {
     if (opts.find) find = opts.find;
+    // Read before anything changes the address
+    const invitedBy = window.SLC_INVITE || new URLSearchParams(location.search).get("invite");
+    const invitedTo = inviteShowId();
+    st.directory = await S.loadVenueDirectory();
     if (sb) {
       try {
         const { data: { session } } = await sb.auth.getSession();
@@ -156,13 +288,17 @@
       sb.auth.onAuthStateChange((event, session) => {
         const id = session?.user?.id || null;
         if ((event === "SIGNED_IN" || event === "SIGNED_OUT") && id !== (st.user?.id || null)) {
-          setUser(session?.user).then(() => { refreshAll(); emit(); });
+          setUser(session?.user).then(() => { refreshAll(); refreshVenues(); emit(); });
         }
       });
     }
+    if (invitedBy) await loadInvite(invitedBy, invitedTo).catch((err) => console.error(err));
     st.ready = true;
     refreshAll();
+    refreshVenues();
     emit();
+    // An invitation sits below the bill, so bring it into view
+    if (st.invite) document.querySelector(".invite-box")?.scrollIntoView({ block: "center" });
     const h = window.SLC_PROFILE || new URLSearchParams(location.search).get("u");
     if (h) openProfile(h);
   }
@@ -273,8 +409,15 @@
     const hint = !st.user && sb && st.social
       ? `<p class="plans-hint">Saved in this browser. <a href="me.html">Sign in on your page</a> to keep plans on every device and share them with friends.</p>`
       : st.profile ? `<p class="plans-hint">${visibilityNote()} <a href="me.html">Change</a></p>` : "";
-    return `<h3 class="sd-label">Your plans</h3>
+    const v = st.directory?.find(e.venue_name);
+    const over = Date.parse(e.starts_at) < Date.now() - 6 * 3600e3;
+    const extras = [
+      !cancelled && !over && sb && st.social ? `<button type="button" class="btn" data-invite="${esc(id)}">Invite a friend</button>` : "",
+      v ? venueButton(v.slug) : "",
+    ].join("");
+    return `${inviteBox(id, cancelled || over)}<h3 class="sd-label">Your plans</h3>
       ${cancelled && !mine ? '<p class="plans-hint">This show was cancelled.</p>' : buttons(e, id, mine)}
+      ${extras ? `<div class="plans-extras">${extras}</div>` : ""}
       ${group("going", "Going")}${group("maybe", "Maybe")}
       ${mine ? hint : ""}`;
   }
@@ -316,6 +459,11 @@
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-rsvp]");
     if (b) { ev.preventDefault(); ev.stopPropagation(); set(b.dataset.id, b.dataset.rsvp); return; }
+    const follower = ev.target.closest("[data-venue]");
+    if (follower) { ev.preventDefault(); ev.stopPropagation(); toggleVenue(follower.dataset.venue); return; }
+    const inviter = ev.target.closest("[data-invite]");
+    if (inviter) { ev.preventDefault(); invite(inviter.dataset.invite); return; }
+    if (ev.target.closest("[data-accept-invite]")) { ev.preventDefault(); acceptInvite(); return; }
     const p = ev.target.closest("[data-profile]");
     if (p && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); openProfile(p.dataset.profile); }
   }, true);
@@ -500,7 +648,9 @@
   }
 
   window.SLCPlans = {
-    start, html, status, set, cardClass, refreshAll,
+    start, html, status, set, cardClass, refreshAll, venueButton, refreshVenues, toggleVenue, atFollowed,
+    followedVenues: () => [...st.venues].map((slug) => st.directory?.bySlug.get(slug)).filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name)),
     onChange: (f) => listeners.add(f),
     get user() { return st.user; }, get profile() { return st.profile; },
     get social() { return Boolean(sb) && st.social; }, get ready() { return st.ready; },

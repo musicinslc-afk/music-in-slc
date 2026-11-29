@@ -128,6 +128,8 @@ def main() -> int:
             # A parser or Ticketsauce read is the venue's complete list, so shows only this source
             # reported that it no longer lists (removed, or superseded duplicates) are removed
             retired = db.retire_unseen(source, started) if found and method.startswith(COMPLETE_METHODS) else 0
+            if method.startswith("ai (page unchanged"):
+                db.confirm_unchanged(source, content_hash)
             db.log_run(source, True, found, inserted, updated, content_hash=content_hash)
             print(f"ok   {source:38} {method:28} found={found} new={inserted} updated={updated}"
                   + (f" removed={retired}" if retired else ""), file=sys.stderr)

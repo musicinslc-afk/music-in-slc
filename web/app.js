@@ -5,7 +5,7 @@
   const PREFS = "slc.filters.v1";
 
   const state = Object.assign(
-    { q: "", venue: "", when: "all", genres: [], allAges: false, free: false, onlyMatches: false, onlyPlans: false },
+    { q: "", venue: "", when: "all", genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false },
     S.store.get(PREFS, {}),
   );
   if (state.when === "tonight") state.when = "all"; // a new visit starts from the whole calendar
@@ -43,11 +43,13 @@
     }
   }
 
+  let hasLocal = false; // the Utah bands filter appears once a band on the calendar is marked
+
   // With no filters on, tonight's shows sit in their own section above the calendar. With any filter
   // on, that section is hidden and the one list below includes tonight.
   function filtering() {
     return state.when !== "all" || state.genres.length > 0 || Boolean(state.q || state.venue || state.allAges ||
-      state.free || (state.onlyMatches && T.profile) || state.onlyPlans);
+      state.free || (state.local && hasLocal) || state.onlyVenues || (state.onlyMatches && T.profile) || state.onlyPlans);
   }
 
   function matches(e) {
@@ -62,6 +64,8 @@
     }
     if (state.onlyMatches && T.profile && !e._match) return false;
     if (state.onlyPlans && !P.status(e.id)) return false;
+    if (state.local && hasLocal && !S.utahActs(e, artists).length) return false;
+    if (state.onlyVenues && !P.atFollowed(e)) return false;
     return true;
   }
 
@@ -102,7 +106,7 @@
     $("list").innerHTML = html;
   }
 
-  function persist() { S.store.set(PREFS, { when: state.when, from: state.from, to: state.to, genres: state.genres, allAges: state.allAges, free: state.free }); }
+  function persist() { S.store.set(PREFS, { when: state.when, from: state.from, to: state.to, genres: state.genres, allAges: state.allAges, free: state.free, local: state.local }); }
   function update() { persist(); syncControls(); render(); }
 
   // ---------- controls ----------
@@ -118,6 +122,8 @@
     $("f-free").setAttribute("aria-pressed", String(state.free));
     $("only-matches").setAttribute("aria-pressed", String(state.onlyMatches));
     $("only-plans").setAttribute("aria-pressed", String(state.onlyPlans));
+    $("only-venues").setAttribute("aria-pressed", String(state.onlyVenues));
+    $("f-local").setAttribute("aria-pressed", String(state.local));
   }
 
   // Tonight and This weekend switch off when tapped again
@@ -158,11 +164,13 @@
   $("f-allages").onclick = () => { state.allAges = !state.allAges; update(); };
   $("f-free").onclick = () => { state.free = !state.free; update(); };
   $("f-clear").onclick = () => {
-    Object.assign(state, { q: "", venue: "", when: "all", from: "", to: "", genres: [], allAges: false, free: false, onlyMatches: false, onlyPlans: false });
+    Object.assign(state, { q: "", venue: "", when: "all", from: "", to: "", genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false });
     $("q").value = ""; $("venue").value = ""; update();
   };
   $("only-matches").onclick = () => { state.onlyMatches = !state.onlyMatches; update(); };
   $("only-plans").onclick = () => { state.onlyPlans = !state.onlyPlans; update(); };
+  $("only-venues").onclick = () => { state.onlyVenues = !state.onlyVenues; update(); };
+  $("f-local").onclick = () => { state.local = !state.local; update(); };
 
   // The calendar always opens at the top. The browser's own scroll restoration would put a reload back where the
   // visitor was and then keep it pinned there while the listings above it load. It has to be switched off on the
@@ -185,8 +193,10 @@
     $("only-matches").hidden = !T.profile;
     $("only-plans").hidden = !planned && !state.onlyPlans;
     $("only-plans").textContent = planned ? `My plans (${planned})` : "My plans";
+    $("only-venues").hidden = !P.followedVenues().length && !state.onlyVenues;
+    $("f-local").hidden = !hasLocal;
   }
-  P.onChange(() => { syncChips(); if (state.onlyPlans) render(); });
+  P.onChange(() => { syncChips(); if (state.onlyPlans || state.onlyVenues) render(); });
 
   // ---------- load ----------
   try {
@@ -203,6 +213,7 @@
     const artistsLoad = S.loadArtists();
     events = await S.loadEvents();
     for (const [k, v] of await artistsLoad) artists.set(k, v);
+    hasLocal = events.some((e) => S.utahActs(e, artists).length);
     // Alphabetize without a leading "The", so The Union Event Center sits under U
     const sortKey = (v) => v.replace(/^the\s+/i, "");
     const venues = [...new Set(events.map((e) => e.venue_name))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));

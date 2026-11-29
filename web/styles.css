@@ -431,7 +431,7 @@ td.err { white-space: normal; color: var(--danger); min-width: 240px; }
   .sd-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .sd-art img.sd-img { max-height: 58dvh; }
   .sd-art img.sd-img.is-photo { aspect-ratio: 16 / 9; height: auto; }
-  .sd-art .tile.sd-img { min-height: 180px; aspect-ratio: 16 / 9; height: auto; font-size: 88px; }
+  .sd-art .tile.sd-img { min-height: 0; max-width: 100%; aspect-ratio: 16 / 9; height: auto; font-size: 88px; }
   .sd-info { padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
   .sd-map-slot { min-height: 0; }
   .sd-map-frame { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
@@ -1017,3 +1017,33 @@ body {
 @media (max-width: 640px) {
   .quick .chip { padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0; }
 }
+
+/* ---------- Utah bands: an outline of the state that says LOCAL ---------- */
+.tags:has(.utah-badge) { align-items: center; }
+.utah-badge { width: 42px; height: 53px; flex: none; align-self: center; overflow: visible; }
+.utah-badge path { fill: var(--surface); stroke: var(--cyan); stroke-width: 3; stroke-linejoin: miter; }
+.utah-badge text { fill: var(--ink); font: 800 15px var(--font-display); letter-spacing: 0; }
+.sd-acts .utah-badge { width: 36px; height: 46px; justify-self: start; }
+.wshow .utah-badge { align-self: flex-start; }
+
+/* ---------- last confirmed, problem reports, follows and invites ---------- */
+.confirmed { margin: 0; font-size: 12px; color: var(--muted); }
+.report .linkish { min-height: 40px; font-size: 13px; }
+.report-panel { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); background: var(--surface); }
+.report-panel[hidden] { display: none; }
+.report-panel fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.report-panel legend { font-weight: 600; margin-bottom: 4px; }
+.report-panel fieldset label { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.report-note { display: grid; gap: 4px; font-size: 13px; }
+.report-note input { width: 100%; font-size: 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); }
+.report-panel .btn { justify-self: start; min-height: 44px; }
+.report-msg { margin: 0; font-size: 13px; }
+.report-msg:empty { display: none; }
+.report-done { margin: 0; font-size: 13px; color: var(--cyan); }
+.btn.follow { min-height: 40px; }
+.btn.follow[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); }
+.plans-extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.plans-extras .btn { min-height: 44px; }
+.invite-box { display: grid; gap: 8px; justify-items: start; padding: 12px; margin-bottom: 12px; border: 2px solid var(--magenta); background: var(--surface); }
+.invite-box p { margin: 0; }
+.invite-box .btn { min-height: 44px; }

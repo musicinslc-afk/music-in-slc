@@ -7,6 +7,8 @@
   const past = Date.parse(e.starts_at) < Date.now() - 6 * 3600e3;
   const slot = document.querySelector(".sp-plans");
   if (slot && window.SLCPlans && !past) slot.innerHTML = window.SLCPlans.html(e, "detail");
+  const report = document.querySelector(".sp-report");
+  if (report && window.SLCReport && !past) report.innerHTML = window.SLCReport.html(e);
 
   document.querySelector('[data-act="ics"]')?.addEventListener("click", () => window.SLCDetails.downloadIcs(e));
   document.querySelector('[data-act="share"]')?.addEventListener("click",

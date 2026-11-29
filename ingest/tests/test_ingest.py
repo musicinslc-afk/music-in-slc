@@ -647,6 +647,32 @@ class GenreOrderTests(unittest.TestCase):
         self.assertTrue(replaces_default(fallback, old, self.kilby()))
 
 
+class ConfirmUnchangedTests(unittest.TestCase):
+    def make(self, runs):
+        from slclive.db import DB
+        db = DB.__new__(DB)
+        db.dry_run = False
+        db.asked, db.patched = [], []
+        db._get = lambda table, params: db.asked.append((table, params)) or runs
+        db._patch_where = lambda table, filters, values: db.patched.append((table, filters, values))
+        return db
+
+    def test_shows_from_the_last_read_count_as_seen_again(self):
+        db = self.make([{"ran_at": "2026-11-20T12:00:00+00:00"}])
+        db.confirm_unchanged("venue:kilby-court", "abc")
+        self.assertEqual(db.asked[0][1]["content_hash"], "eq.abc")
+        table, filters, values = db.patched[0]
+        self.assertEqual(table, "events")
+        self.assertEqual(filters["sources"], 'cs.{"venue:kilby-court"}')
+        self.assertEqual(filters["last_seen_at"], "gte.2026-11-20T11:00:00+00:00")
+        self.assertEqual(set(values), {"last_seen_at"})
+
+    def test_a_page_that_listed_nothing_confirms_nothing(self):
+        db = self.make([])
+        db.confirm_unchanged("venue:kilby-court", "abc")
+        self.assertEqual(db.patched, [])
+
+
 if __name__ == "__main__":
     unittest.main()
 

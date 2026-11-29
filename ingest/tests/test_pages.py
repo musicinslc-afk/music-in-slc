@@ -159,6 +159,22 @@ class TestPages(unittest.TestCase):
         self.build([e])
         self.assertNotIn("offers", block(self.page(e), "application/ld+json")[0])
 
+    def test_utah_badge_and_last_confirmed(self):
+        local = event(1, last_seen_at="2026-11-27T10:00:00+00:00", sources=["venue:kilby-court"])
+        form = event(2, artists=["Away Band"], title="Away Band",
+                     last_seen_at="2026-11-27T10:00:00+00:00", sources=["submission"])
+        self.build([local, form], artists=[{"key": bp.artist_key("Band 1"), "homepage": None, "links": {}, "utah": True}])
+        self.assertEqual(self.page(local).count('class="utah-badge"'), 1)
+        self.assertIn(">LOCAL</text>", self.page(local))
+        self.assertIn("Last confirmed Nov 27", self.page(local))
+        self.assertIn('class="sp-report"', self.page(local))
+        self.assertIn('src="report.js?v=abc12345"', self.page(local))
+        self.assertNotIn("utah-badge", self.page(form))
+        self.assertNotIn("Last confirmed", self.page(form))
+        venue = (self.web / "venue" / "kilby-court.html").read_text()
+        self.assertIn('data-venue-slot="kilby-court"', venue)
+        self.assertIn('src="venuepage.js?v=abc12345"', venue)
+
     def test_labels_match_the_site(self):
         self.assertEqual(bp.price_label({"price_min": 0}), "Free")
         self.assertEqual(bp.price_label({"price_min": 25, "price_max": 35}), "$25–35")

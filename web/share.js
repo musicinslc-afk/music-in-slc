@@ -431,5 +431,5 @@
       file: "musicinslc-my-shows.png", draw: () => plansCard(rows, name) });
   }
 
-  window.SLCShare = { show, plans, showCard, plansCard };
+  window.SLCShare = { show, showUrl, plans, showCard, plansCard };
 })();

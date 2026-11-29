@@ -3,7 +3,7 @@
   const S = window.SLC;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.week.v1";
-  const state = Object.assign({ allAges: false, free: false }, S.store.get(PREFS, {}));
+  const state = Object.assign({ allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
   const artists = new Map();
   const D = window.SLCDetails, P = window.SLCPlans;
@@ -34,8 +34,11 @@
   function keep(e) {
     if (state.allAges && e.age_restriction !== "all_ages") return false;
     if (state.free && !(e.is_free || e.price_min === 0)) return false;
+    if (state.local && hasLocal && !S.utahActs(e, artists).length) return false;
     return true;
   }
+
+  let hasLocal = false; // the Utah bands filter appears once a band on the calendar is marked
 
   function showHtml(e) {
     const url = S.safeUrl(e.ticket_url);
@@ -52,8 +55,10 @@
       <h3 class="wtitle">${title}</h3>
       ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
       <div class="wwhere">${S.esc(e.venue_name)}</div>
+      ${S.utahActs(e, artists).length ? S.utahBadge(S.utahActs(e, artists)) : ""}
       ${D.cardLinks(e, artists)}
       ${price || age ? `<div class="wmeta">${price ? `<span class="${price === "Free" ? "free" : ""}">${S.esc(price)}</span>` : ""}${price && age ? "<span>·</span>" : ""}${age ? `<span>${S.esc(age)}</span>` : ""}</div>` : ""}
+      ${S.confirmedLabel(e) ? `<div class="confirmed">${S.esc(S.confirmedLabel(e))}</div>` : ""}
       ${P.html(e, "card")}
     </article>`;
   }
@@ -69,6 +74,8 @@
     $("this-week").hidden = offset === 0;
     $("f-allages").setAttribute("aria-pressed", String(state.allAges));
     $("f-free").setAttribute("aria-pressed", String(state.free));
+    $("f-local").hidden = !hasLocal;
+    $("f-local").setAttribute("aria-pressed", String(state.local));
 
     const byDay = new Map();
     for (let i = 0; i < 7; i++) byDay.set(S.addDays(start, i), []);
@@ -94,6 +101,7 @@
   function toggle(key) { state[key] = !state[key]; S.store.set(PREFS, state); render(); }
   $("f-allages").onclick = () => toggle("allAges");
   $("f-free").onclick = () => toggle("free");
+  $("f-local").onclick = () => toggle("local");
   $("prev-week").onclick = () => setOffset(offset - 1);
   $("next-week").onclick = () => setOffset(offset + 1);
   $("this-week").onclick = () => setOffset(0);
@@ -102,6 +110,7 @@
     const artistsLoad = S.loadArtists();
     events = await S.loadEvents();
     for (const [k, v] of await artistsLoad) artists.set(k, v);
+    hasLocal = events.some((e) => S.utahActs(e, artists).length);
     render();
     details.fromHash();
     P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });

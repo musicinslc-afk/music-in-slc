@@ -63,6 +63,7 @@
   <div class="filter-row" style="padding-block: 6px 16px">
     <button class="chip" type="button" id="v-allages" aria-pressed="false">All ages</button>
     <button class="chip" type="button" id="v-active" aria-pressed="false">Shows this week</button>
+    <button class="chip lake" type="button" id="v-following" aria-pressed="false" hidden>Following</button>
     <span class="count" id="vcount" aria-live="polite"></span>
   </div>
   <section class="venue-grid" id="venues" aria-label="Venues"><p class="empty">Loading venues…</p></section>
@@ -76,10 +77,12 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="analytics.js"></script>
 <script src="data.js"></script>
 <script src="pwa.js"></script>
+<script src="plans.js"></script>
 <script src="venues.js"></script>
 </body>
 </html>

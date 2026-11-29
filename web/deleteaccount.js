@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   // Everything this site keeps in the browser that belongs to a person
   const PERSONAL = ["slc.plans.v1", "slc.plans.queue.v1", "slc.addfriend.v1", "slc.taste.v1",
-    "slc.similar.v1", "slc.you.v1", "slc.you.tab.v1"];
+    "slc.venuefollows.v1", "slc.similar.v1", "slc.you.v1", "slc.you.tab.v1"];
   const sb = S.live && window.supabase ? window.supabase.createClient(S.cfg.supabaseUrl, S.cfg.supabaseAnonKey) : null;
   let deleted = false;
 

@@ -44,7 +44,8 @@
     $("admin").hidden = false;
     venues = (await sb.from("venues").select("id,slug,name,aliases,city")).data || [];
     await loadArtistRows();
-    await Promise.all([loadQueue(), loadRequests(), loadHealth(), loadRecent(), loadBandNames()]);
+    await Promise.all([loadQueue(), loadReports(), loadRequests(), loadHealth(), loadRecent(), loadBandNames()]);
+    listUtah();
   }
 
   // ---------- queue ----------
@@ -56,9 +57,25 @@
   };
 
   let artistRows = new Map();
+  let utahReady = false; // false until migration 009 adds the column
   async function loadArtistRows() {
-    const { data } = await sb.from("artists").select("key,name,homepage,links,source,locked").limit(10000);
-    artistRows = new Map((data || []).map((a) => [a.key, a]));
+    // The API returns at most 1,000 rows at a time
+    let cols = "key,name,homepage,links,source,locked,utah";
+    const rows = [];
+    utahReady = true;
+    for (let from = 0; from < 20000; from += 1000) {
+      const page = () => sb.from("artists").select(cols).order("key").range(from, from + 999);
+      let { data, error } = await page();
+      if (error && utahReady) {
+        utahReady = false;
+        cols = "key,name,homepage,links,source,locked";
+        ({ data, error } = await page());
+      }
+      if (error || !data) break;
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    artistRows = new Map(rows.map((a) => [a.key, a]));
   }
   function mainLink(name) {
     const a = artistRows.get(S.artistKey(name));
@@ -70,14 +87,14 @@
   async function saveBandLink(name, url) {
     const key = S.artistKey(name);
     if (!key || !url) return null;
-    const cur = artistRows.get(key) || { key, name, homepage: null, links: {} };
+    const { utah, ...cur } = artistRows.get(key) || { key, name, homepage: null, links: {} };
     const kind = S.linkKind(url);
     if (!kind) return "That link doesn't look like a web address.";
     const row = { key, name: cur.name || name, homepage: cur.homepage, links: { ...(cur.links || {}) }, source: "admin", locked: true };
     if (kind === "homepage") row.homepage = url; else row.links[kind] = url;
     const { error } = await sb.from("artists").upsert(row);
     if (error) return error.message;
-    artistRows.set(key, row);
+    artistRows.set(key, { ...row, utah });
     return null;
   }
 
@@ -267,6 +284,70 @@
     });
   }
 
+  // ---------- problem reports ----------
+  const REPORT_KINDS = { wrong_time: "Wrong time", cancelled: "Canceled", sold_out: "Sold out" };
+
+  async function loadReports() {
+    const { data, error } = await sb.from("show_reports")
+      .select("id,event_id,kind,note,created_at,events(title,venue_name,starts_at,status,ticket_url)")
+      .eq("status", "open").order("created_at").limit(200);
+    if (error) {
+      $("report-summary").textContent = /show_reports/.test(error.message)
+        ? "Run supabase/migrations/009_reports_venue_follows_utah.sql to turn this on." : error.message;
+      return;
+    }
+    // Several people reporting the same thing is one item to check
+    const groups = new Map();
+    for (const r of data) {
+      const k = `${r.event_id}|${r.kind}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    const count = (n) => (n ? `${n} to check.` : "Nothing reported.");
+    $("report-summary").textContent = count(groups.size);
+    $("reports").innerHTML = [...groups.values()].map((rows) => {
+      const r = rows[0], e = r.events || {};
+      const ticket = S.safeUrl(e.ticket_url);
+      const notes = rows.map((x) => x.note).filter(Boolean);
+      return `<div class="card queue-item" data-ids="${rows.map((x) => x.id).join(",")}" data-event="${S.esc(r.event_id)}" data-start="${S.esc(e.starts_at || "")}">
+        <header><strong>${S.esc(REPORT_KINDS[r.kind] || r.kind)}: ${S.esc(e.title || "Show")}</strong>
+          <span class="meta">${e.starts_at ? `${S.esc(S.fmtLong(e.starts_at))}, ${S.esc(S.timeLabel(e.starts_at))} · ` : ""}${S.esc(e.venue_name || "")} · ${rows.length} report${rows.length === 1 ? "" : "s"}</span></header>
+        ${notes.map((n) => `<p style="overflow-wrap:anywhere">${S.esc(n)}</p>`).join("")}
+        ${r.kind === "wrong_time" && e.starts_at ? `<div class="field"><label>Correct time (same day) <input type="time" value="${localInput(e.starts_at).t}"></label></div>
+          <p class="hint">If the source still shows a time more than 90 minutes off, a second listing can appear. Hide that one.</p>` : ""}
+        <div class="notice err" hidden></div>
+        <div class="form-actions">
+          ${ticket ? `<a class="btn" href="${S.esc(ticket)}" target="_blank" rel="noopener noreferrer">Check source</a>` : ""}
+          ${r.kind === "wrong_time" ? '<button class="btn primary" type="button" data-do="time">Save time</button>' : ""}
+          ${r.kind === "cancelled" ? '<button class="btn primary" type="button" data-do="hide">Hide show</button>' : ""}
+          <button class="btn" type="button" data-do="done">Mark done</button>
+        </div>
+      </div>`;
+    }).join("");
+    $("reports").querySelectorAll("[data-do]").forEach((b) => b.onclick = async () => {
+      const el = b.closest("[data-ids]");
+      const fail = (m) => { const n = el.querySelector(".notice"); n.hidden = false; n.textContent = m; b.disabled = false; };
+      b.disabled = true;
+      let change = null;
+      if (b.dataset.do === "hide") change = { status: "rejected", review_notes: "Hidden after a canceled report" };
+      if (b.dataset.do === "time") {
+        const value = el.querySelector('input[type="time"]').value;
+        if (!value) return fail("Enter the correct time.");
+        const [hh, mm] = value.split(":").map(Number);
+        change = { starts_at: S.mountainTime(S.dayKey(el.dataset.start), hh, mm).toISOString() };
+      }
+      if (change) {
+        const { error: err } = await sb.from("events").update(change).eq("id", el.dataset.event);
+        if (err) return fail(err.message);
+      }
+      const { error: err } = await sb.from("show_reports").update({ status: "done" }).in("id", el.dataset.ids.split(","));
+      if (err) return fail(err.message);
+      el.remove();
+      $("report-summary").textContent = count($("reports").children.length);
+      if (b.dataset.do === "hide") loadRecent();
+    });
+  }
+
   // ---------- band links ----------
   const KIND_HINT = { homepage: "https://band.com", bandcamp: "https://band.bandcamp.com", instagram: "https://www.instagram.com/band",
     spotify: "https://open.spotify.com/artist/...", youtube: "https://www.youtube.com/@band", soundcloud: "https://soundcloud.com/band",
@@ -295,7 +376,26 @@
     $("band-unlock").hidden = !(a && a.locked);
     $("band-msg").hidden = true;
     $("band-fields").hidden = false;
+    $("band-utah-row").hidden = !utahReady;
+    $("band-utah").checked = Boolean(a?.utah);
   }
+
+  function listUtah() {
+    if (!utahReady) { $("utah-list").textContent = "Run supabase/migrations/009_reports_venue_follows_utah.sql to mark Utah bands."; return; }
+    const names = [...artistRows.values()].filter((a) => a.utah).map((a) => a.name).sort((a, b) => a.localeCompare(b));
+    $("utah-list").textContent = names.length ? `Marked as Utah bands (${names.length}): ${names.join(", ")}` : "No Utah bands marked yet.";
+  }
+  // Only the name and the mark are sent, so this never changes or locks a band's links
+  $("band-utah").onchange = async (ev) => {
+    const name = $("band-name").value.trim(), key = S.artistKey(name), utah = ev.target.checked;
+    if (!key) return;
+    const cur = artistRows.get(key);
+    const { error } = await sb.from("artists").upsert({ key, name: cur?.name || name, utah });
+    if (error) { ev.target.checked = !utah; return bandMsg(error.message, true); }
+    artistRows.set(key, { homepage: null, links: {}, ...cur, key, name: cur?.name || name, utah });
+    bandMsg(utah ? "Marked as a Utah band." : "Utah mark removed.", false);
+    listUtah();
+  };
   $("band-load").onclick = showBand;
   $("band-name").addEventListener("change", showBand);
   $("band-form").onsubmit = async (ev) => {
@@ -311,7 +411,7 @@
     }
     const { error } = await sb.from("artists").upsert(row);
     if (error) return bandMsg(error.message, true);
-    artistRows.set(bandKey, row);
+    artistRows.set(bandKey, { ...row, utah: artistRows.get(bandKey)?.utah });
     bandMsg(Object.keys(row.links).length || row.homepage ? "Saved." : "Saved with no links, so none will show.", false);
     $("band-unlock").hidden = false;
   };

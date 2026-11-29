@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -39,7 +40,8 @@ LINK_LABELS = {
 }
 TILE_COLORS = ["#6A2BD9", "#A3127A", "#0B6F80", "#3B1E8A", "#8A1FB0", "#1D4FA8"]
 EVENT_COLS = ("id,title,artists,venue_id,venue_name,city,starts_at,doors_at,price_min,price_max,"
-              "is_free,age_restriction,genres,ticket_url,image_url,image_kind,status,description,updated_at")
+              "is_free,age_restriction,genres,ticket_url,image_url,image_kind,status,description,updated_at,"
+              "last_seen_at,sources")
 
 
 # ---------------------------------------------------------------------------
@@ -74,9 +76,20 @@ def load_live(web: Path, now: datetime) -> dict:
         "events": fetch_all(base, key, f"events?select={EVENT_COLS}&status=in.(published,cancelled)"
                                        f"&starts_at=gte.{since}&order=starts_at.asc,id.asc"),
         "venues": fetch_all(base, key, "venues?select=id,name,address,city&order=id.asc"),
-        "artists": fetch_all(base, key, "artists?select=key,homepage,links"
-                                        "&or=(homepage.not.is.null,links.neq.{})&order=key.asc"),
+        "artists": load_artists(base, key),
     }
+
+
+def load_artists(base: str, key: str) -> list[dict]:
+    try:
+        return fetch_all(base, key, "artists?select=key,homepage,links,utah"
+                                    "&or=(homepage.not.is.null,links.neq.{},utah.is.true)&order=key.asc")
+    except urllib.error.HTTPError as err:
+        if err.code != 400:
+            raise
+        # The Utah column isn't there until migration 009 has run
+        return fetch_all(base, key, "artists?select=key,homepage,links"
+                                    "&or=(homepage.not.is.null,links.neq.{})&order=key.asc")
 
 
 # ---------------------------------------------------------------------------
@@ -166,13 +179,30 @@ def clip(text: str, limit: int = 160) -> str:
     return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
 
 
+def utah_badge(name: str) -> str:
+    """Matches utahBadge() in web/data.js."""
+    label = esc(f"Local Utah band: {name}")
+    return (f'<svg class="utah-badge" viewBox="0 0 44 56" role="img" aria-label="{label}"><title>{label}</title>'
+            '<path d="M2 2H28V13H42V54H2Z"/><text x="22" y="38" text-anchor="middle" textLength="35" '
+            'lengthAdjust="spacingAndGlyphs">LOCAL</text></svg>')
+
+
+def confirmed_label(e: dict) -> str:
+    """Matches confirmedLabel() in web/data.js, with the date spelled out since the page is saved."""
+    if not e.get("last_seen_at") or not any(s != "submission" for s in e.get("sources") or []):
+        return ""
+    seen = when(e["last_seen_at"])
+    return f"Last confirmed {seen:%b} {seen.day}"
+
+
 # ---------------------------------------------------------------------------
 # Page frame
 # ---------------------------------------------------------------------------
 SCRIPTS_BASE = ["config.js", "analytics.js", "data.js", "pwa.js"]
-SCRIPTS_SHOW = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
-                "config.js", "analytics.js", "data.js", "pwa.js", "details.js", "share.js",
-                "plans.js", "showpage.js"]
+SUPABASE_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+SCRIPTS_SHOW = [SUPABASE_LIB, "config.js", "analytics.js", "data.js", "pwa.js", "report.js", "details.js",
+                "share.js", "plans.js", "showpage.js"]
+SCRIPTS_VENUE = [SUPABASE_LIB, *SCRIPTS_BASE, "plans.js", "venuepage.js"]
 
 
 def frame(*, title: str, description: str, path: str, main: str, version: str, scripts: list[str],
@@ -372,6 +402,7 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
             f'<a class="blink blink-{k}" href="{esc(safe_url(links[k]))}" target="_blank" rel="noopener">{label}</a>'
             for k, label in LINK_LABELS.items() if safe_url(links.get(k)))
         act_rows.append(f'<li><span class="sd-act{" head" if i == 0 else ""}">{esc(name)}</span>'
+                        + (utah_badge(name) if entry.get("utah") else "")
                         + (f'<span class="blinks">{chips}</span>' if chips else "") + "</li>")
 
     tags = []
@@ -428,6 +459,8 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
       {f'<p class="sd-desc">{esc(e["description"])}</p>' if e.get("description") else ""}
       <div class="sp-plans"></div>
       <div class="sd-actions">{"".join(actions)}</div>
+      {f'<p class="confirmed">{esc(confirmed_label(e))}</p>' if confirmed_label(e) else ""}
+      <div class="sp-report"></div>
       <div class="sd-map-text sp-address">
         <span class="sd-map-addr">{esc(shown_address)}</span>
         <a class="sd-map-dirs" href="https://www.google.com/maps/dir/?api=1&amp;destination={query}" target="_blank" rel="noopener">Directions</a>
@@ -439,7 +472,7 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
 
     page_data = {k: e.get(k) for k in ("id", "title", "artists", "venue_name", "city", "starts_at", "doors_at",
                                        "price_min", "price_max", "is_free", "age_restriction", "genres",
-                                       "ticket_url", "image_url", "image_kind", "status")}
+                                       "ticket_url", "image_url", "image_kind", "status", "last_seen_at", "sources")}
     head = ""
     structured = None if past else event_data(e, places)
     if structured:
@@ -485,7 +518,7 @@ def venue_page(v: dict, shows: list[dict], version: str) -> str:
   <h1 class="sd-title">{esc(v["name"])}</h1>
   <p class="vfacts">{esc(" · ".join(facts))}</p>
   {f'<p class="vwhere">{esc(where)}</p>' if where else ""}
-  <div class="sd-actions">{"".join(links)}</div>
+  <div class="sd-actions">{"".join(links)}<span data-venue-slot="{v["slug"]}"></span></div>
   {art}
 </div>
 <h2 class="section-title">Upcoming shows</h2>
@@ -499,7 +532,7 @@ def venue_page(v: dict, shows: list[dict], version: str) -> str:
     return frame(
         title=f"{v['name']}: upcoming shows · Music in SLC",
         description=clip(f"{count} at {v['name']}{f', {where}' if where else ''}. Dates, times and tickets."),
-        path=f"/venue/{v['slug']}.html", main=main, version=version, scripts=SCRIPTS_BASE,
+        path=f"/venue/{v['slug']}.html", main=main, version=version, scripts=SCRIPTS_VENUE,
         image=picture, large_image=bool(picture), current="venues.html",
         head=f'<script type="application/ld+json">{json_in_html(data)}</script>\n')
 

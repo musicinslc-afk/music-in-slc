@@ -37,7 +37,7 @@
     if (!live) return sampleEvents();
     const since = new Date(Date.now() - 6 * 3600e3).toISOString();
     let cols = "id,title,artists,venue_name,city,starts_at,doors_at,price_min,price_max,is_free," +
-      "age_restriction,genres,ticket_url,image_url,image_kind,status,description";
+      "age_restriction,genres,ticket_url,image_url,image_kind,status,description,last_seen_at,sources";
     const all = [];
     for (let offset = 0; offset < 6000; offset += 1000) {
       const get = () => rest(`events?select=${cols}&status=in.(published,cancelled)&starts_at=gte.${since}` +
@@ -84,9 +84,14 @@
     artistsPromise ||= (async () => {
       if (!live) return sampleArtists();
       const map = new Map();
+      let query = "artists?select=key,name,homepage,links,utah&or=(homepage.not.is.null,links.neq.{},utah.is.true)";
       for (let offset = 0; offset < 20000; offset += 1000) {
-        const r = await rest(`artists?select=key,name,homepage,links&or=(homepage.not.is.null,links.neq.{})` +
-          `&order=key.asc&limit=1000&offset=${offset}`);
+        const page_ = () => rest(`${query}&order=key.asc&limit=1000&offset=${offset}`);
+        let r = await page_();
+        if (r.status === 400 && query.includes("utah")) {
+          query = "artists?select=key,name,homepage,links&or=(homepage.not.is.null,links.neq.{})"; // database not migrated yet
+          r = await page_();
+        }
         if (!r.ok) break; // no artists table yet: shows simply have no band links
         const page = await r.json();
         for (const a of page) map.set(a.key, a);
@@ -103,6 +108,45 @@
     if (!a) return [];
     const all = { ...(a.links || {}), ...(a.homepage ? { homepage: a.homepage } : {}) };
     return LINK_ORDER.filter((k) => all[k] && safeUrl(all[k])).map((k) => ({ kind: k, label: LINK_LABELS[k], url: safeUrl(all[k]) }));
+  }
+
+  // ---------- Utah bands (marked by an admin) ----------
+  // The acts on a show's bill that are from Utah
+  function utahActs(e, artists) {
+    const names = e.artists && e.artists.length ? e.artists : [e.title];
+    return names.filter((n) => artists && artists.get(artistKey(n))?.utah);
+  }
+  // An outline of Utah, with its notched northeast corner, that says LOCAL
+  function utahBadge(names) {
+    const label = `Local Utah band${names && names.length ? `: ${names.join(", ")}` : ""}`;
+    return `<svg class="utah-badge" viewBox="0 0 44 56" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>` +
+      `<path d="M2 2H28V13H42V54H2Z"/><text x="22" y="38" text-anchor="middle" textLength="35" lengthAdjust="spacingAndGlyphs">LOCAL</text></svg>`;
+  }
+
+  // ---------- last confirmed: the last time a source still listed the show ----------
+  function confirmedLabel(e) {
+    // A show only ever sent through the form hasn't been seen by a source since
+    const sources = e.sources || [];
+    if (!e.last_seen_at || !sources.some((s) => s !== "submission")) return "";
+    const day = dayKey(e.last_seen_at), today = dayKey(Date.now());
+    const when = day === today ? "today" : day === addDays(today, -1) ? "yesterday"
+      : `${monFmt.format(new Date(e.last_seen_at))} ${numFmt.format(new Date(e.last_seen_at))}`;
+    return `Last confirmed ${when}`;
+  }
+
+  // ---------- the venue directory, for following a venue under any of its names ----------
+  const venueNorm = (s) => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "");
+  let directoryPromise;
+  function loadVenueDirectory() {
+    directoryPromise ||= fetch("venues.json").then((r) => (r.ok ? r.json() : { venues: [] })).then((d) => {
+      const byName = new Map(), bySlug = new Map();
+      for (const v of d.venues || []) {
+        bySlug.set(v.slug, v);
+        for (const n of [v.name, ...(v.aliases || [])]) if (!byName.has(venueNorm(n))) byName.set(venueNorm(n), v);
+      }
+      return { bySlug, find: (name) => byName.get(venueNorm(name)) || null };
+    }).catch(() => ({ bySlug: new Map(), find: () => null }));
+    return directoryPromise;
   }
 
   // A stand-in tile for shows without a flyer: the headliner's initials on a color picked from the name
@@ -229,6 +273,7 @@
         id: `sample-${i}`, title, artists: [title.split(":")[0], ...support], venue_name: venue, city,
         starts_at: starts.toISOString(), doors_at: new Date(starts - 3600e3).toISOString(),
         price_min: lo, price_max: hi, is_free: lo === 0, age_restriction: age, genres,
+        last_seen_at: new Date().toISOString(), sources: ["sample"],
         ticket_url: null, status: "published", sample: true,
         ...(i % 3 !== 2 ? { image_url: samplePoster(title, venue, day, i), image_kind: "flyer" } : {}),
       };
@@ -261,7 +306,7 @@
     const map = new Map();
     for (const name of ["Sun Valley Static", "Rhea Vance", "Marrow Saints", "Lo Velo", "Copper Cathedral", "Bonneville Drift"]) {
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
-      map.set(artistKey(name), { key: artistKey(name), name, homepage: `https://example.com/${slug}`,
+      map.set(artistKey(name), { key: artistKey(name), name, utah: name === "Sun Valley Static" || name === "Lo Velo", homepage: `https://example.com/${slug}`,
         links: { bandcamp: `https://example.com/${slug}/music`, instagram: `https://example.com/${slug}/photos` } });
     }
     return map;
@@ -269,7 +314,7 @@
 
   window.SLC = {
     cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, loadVenues, submitShow, submitRequest,
-    loadArtists, artistKey, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
+    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
     fmtNum: (d) => numFmt.format(new Date(d)), fmtLong: (d) => longFmt.format(new Date(d)),

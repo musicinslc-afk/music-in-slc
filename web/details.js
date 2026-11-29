@@ -112,7 +112,8 @@
       const credit = S.safeUrl(e.image_url) && ticket ? `<figcaption class="sd-credit">${e.image_kind === "photo" ? "Photo" : "Flyer"} via <a href="${S.esc(ticket)}" target="_blank" rel="noopener">${S.esc(host(ticket))}</a></figcaption>` : "";
       const actRows = acts.map((a, i) => {
         const links = S.bandLinks(artists, a);
-        return `<li><span class="sd-act${i === 0 ? " head" : ""}">${S.esc(a)}</span>${links.length ? `<span class="blinks">${chips(links)}</span>` : ""}</li>`;
+        const local = artists.get(S.artistKey(a))?.utah ? S.utahBadge([a]) : "";
+        return `<li><span class="sd-act${i === 0 ? " head" : ""}">${S.esc(a)}</span>${local}${links.length ? `<span class="blinks">${chips(links)}</span>` : ""}</li>`;
       }).join("");
       dlg.innerHTML = `<form method="dialog" class="sd-close-row"><button class="sd-close" aria-label="Close">×</button></form>
       <div class="sd-grid">
@@ -131,6 +132,8 @@
             <button class="btn" type="button" data-act="share">Share</button>
           </div>
           <p class="sd-note" aria-live="polite"></p>
+          ${S.confirmedLabel(e) ? `<p class="confirmed">${S.esc(S.confirmedLabel(e))}</p>` : ""}
+          ${window.SLCReport && Date.parse(e.starts_at) > Date.now() - 6 * 3600e3 ? window.SLCReport.html(e) : ""}
           <div class="sd-map-slot">${mapBlock(e, venueCache)}</div>
         </div>
       </div>`;

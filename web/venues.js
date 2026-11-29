@@ -1,10 +1,12 @@
 // Venues: a directory of every room on the calendar, with what's coming up at each.
 (async function () {
-  const S = window.SLC;
+  const S = window.SLC, P = window.SLCPlans;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.venues.v1";
   const state = Object.assign({ q: "", kind: "", sort: "name", allAges: false, active: false }, S.store.get(PREFS, {}));
   let venues = [];
+  let onlyFollowing = false;
+  const followedSlugs = () => new Set(P.followedVenues().map((v) => v.slug));
   const upcoming = new Map();   // venue name -> shows from now on, soonest first
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
@@ -35,6 +37,7 @@
 
   function keep(v) {
     if (state.kind && groupOf(v.kind) !== state.kind) return false;
+    if (onlyFollowing && !followedSlugs().has(v.slug)) return false;
     if (state.allAges && v.age_policy !== "all_ages") return false;
     if (state.active && !v.shows.some((e) => S.dayKey(e.starts_at) <= weekEnd)) return false;
     if (state.q) {
@@ -78,6 +81,7 @@
         <p class="vfacts">${facts.map(S.esc).join(" · ")}</p>
         ${where ? `<p class="vwhere">${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">${S.esc(where)}</a>` : S.esc(where)}</p>` : ""}
         ${nextLine(v)}
+        <div data-venue-slot="${S.esc(v.slug)}">${P.venueButton(v.slug)}</div>
         <div class="vlinks">
           ${site ? `<a href="${S.esc(site)}" target="_blank" rel="noopener">Website</a>` : ""}
           ${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">Map</a>` : ""}
@@ -91,6 +95,8 @@
     document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === state.kind)));
     $("v-allages").setAttribute("aria-pressed", String(state.allAges));
     $("v-active").setAttribute("aria-pressed", String(state.active));
+    $("v-following").hidden = !followedSlugs().size && !onlyFollowing;
+    $("v-following").setAttribute("aria-pressed", String(onlyFollowing));
     const list = venues.filter(keep).sort(sorters[state.sort] || sorters.name);
     $("vcount").textContent = `${list.length} venue${list.length === 1 ? "" : "s"}`;
     $("venues").innerHTML = list.length ? list.map(card).join("")
@@ -108,6 +114,11 @@
   $("vsort").addEventListener("change", (ev) => { state.sort = ev.target.value; render(); });
   $("v-allages").onclick = () => { state.allAges = !state.allAges; render(); };
   $("v-active").onclick = () => { state.active = !state.active; render(); };
+  $("v-following").onclick = () => { onlyFollowing = !onlyFollowing; render(); };
+  P.onChange(() => {
+    // Redraw only when the filtered list changes, so the button just tapped keeps its focus
+    if (onlyFollowing) render(); else $("v-following").hidden = !followedSlugs().size;
+  });
 
   try {
     const [data, events] = await Promise.all([
@@ -127,6 +138,8 @@
     document.querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { state.kind = b.dataset.kind; render(); });
     const total = venues.reduce((n, v) => n + v.shows.length, 0);
     $("venue-sub").textContent = `${venues.length} rooms in Salt Lake County · ${total.toLocaleString("en-US")} shows coming up`;
+    render();
+    await P.start().catch((err) => console.error(err));
     render();
   } catch (err) {
     $("venues").innerHTML = `<div class="empty"><strong>Venues didn't load</strong>${S.esc(err.message)}</div>`;

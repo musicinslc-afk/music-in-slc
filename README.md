@@ -235,3 +235,13 @@ web/genres.json              genre list shared by the site and the ingest jobs
 - GitHub pauses scheduled workflows in repositories with no commits for 60 days. Commit something (a venue update counts) at least every couple of months, or re-enable the workflows when GitHub emails you.
 - Supabase pauses free projects after a week without activity; the scheduled jobs keep it active.
 - The weekly digest lists venues with no upcoming shows and sources that failed. A venue that keeps failing usually changed its website.
+
+## Reports, followed venues, invites and Utah bands
+
+Run `supabase/migrations/009_reports_venue_follows_utah.sql` in the Supabase SQL editor before publishing this code. Without it, problem reports don't send, followed venues stay in the browser and no band can be marked as local.
+
+- **Report a problem:** each show takes Wrong time, Canceled or Sold out, with an optional note and no sign-in. Open reports are on the admin page (fix the time, hide the show or mark done) and counted in the Tuesday approval email.
+- **Last confirmed:** the last day a source still listed the show (`last_seen_at`). An unchanged venue page counts as confirming the shows from its last read. Shows that only came through the form have no date until a source lists them.
+- **Follow venues:** from a show, the Venues page or a venue's own page. Follows power the My venues filter and are listed on the Me page. They're ready for the weekly picks, which aren't built yet.
+- **Invite a friend:** the link is the show's address with `?invite=handle`. The person opening it can mark Going, which also sends the inviter a friend request. The inviter adds them back to become friends.
+- **Utah bands:** tick Utah band under Band links on the admin page, only after checking. The Utah-shaped LOCAL badge and the Utah bands filter appear once a marked band has an upcoming show.
