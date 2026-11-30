@@ -41,7 +41,7 @@
     </div>
   </div>
 
-  <p>Music in SLC is a free calendar of live music in Salt Lake County, on the web at musicinslc.com and as an app. This page explains what it collects, why, and how to remove it. The short version: browsing needs no account, there are no ads, nothing is sold, and the only tracking is Google Analytics, which measures visits and how people use the site so we can see what's working.</p>
+  <p>Music in SLC is a free calendar of live music in Salt Lake County, on the web at musicinslc.com and as an app. This page explains what it collects, why, and how to remove it. The short version: browsing needs no account, there are no ads, nothing is sold, and tracking comes from two services: Google Analytics, which measures visits and how people use the site so we can see what's working, and Impact, which provides tracking for affiliate ticket links.</p>
 
   <h2>Without an account</h2>
   <p>You can browse every show without signing in. Your filters, your Maybe and Going picks, the venues you follow, and any taste you set up (artists you type in or a Last.fm username) are saved only on your device, in your browser's storage. They aren't saved to our database unless you sign in, but Google Analytics records Maybe and Going taps as described under Visit statistics. Clearing the site's data in your browser, or uninstalling the app, removes them.</p>
@@ -49,6 +49,10 @@
 
   <h2>Visit statistics</h2>
   <p>The site and app use Google Analytics to count visits and see how people use them: which pages are viewed, roughly where visitors are (city level), what kind of device and browser they use, how they arrived, and what they tap. This includes ticket links (with the show name and link), Maybe and Going (with the choice and the show's ID, even if you aren't signed in), friend actions, and the type of submission and role chosen on the Submit page. Before Google Analytics loads, we remove profile handles, including those in invite links, from page addresses and wait for sign-in details to be cleared from them. Google Analytics sets cookies in your browser to tell repeat visits apart. The activity we record this way doesn't include your email address, display name, handle or listening history. Google signals and ad personalization are turned off, so this data is not used for advertising. Google's privacy policy covers how it handles the data. You can block it with a browser's tracking protection or Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out add-on</a>, and the site works the same.</p>
+
+  <h2>Ticket affiliate links</h2>
+  <p>We're setting up affiliate ticket links through <a href="https://impact.com/">Impact</a>. If you buy through an affiliate link, Music in SLC may earn money.</p>
+  <p>The main calendar page, on the web and in the app, includes Impact's tracking tag. When that page loads, your browser contacts Impact, which gives Impact your IP address and basic browser details. When the tag runs, it may change ticket links into tracked links, record page views and clicks, collect information such as the page address, and set cookies in your browser that hold an identifier. The steps that keep profile and invite handles away from Google Analytics may not apply to Impact, so a page address it receives could include a handle. <a href="https://impact.com/privacy-policy/">Impact's privacy policy</a> covers how it handles data. You can block the tag with a browser's tracking protection, and the calendar still works.</p>
 
   <h2>With an account</h2>
   <p>Signing in is optional. It lets your plans follow you between devices and lets friends see where you're going. When you sign in we store:</p>
@@ -74,9 +78,10 @@
     <li><strong>Supabase</strong> hosts the database and sends sign-in emails.</li>
     <li><strong>GitHub Pages</strong> serves the website and app files.</li>
     <li><strong>Google Analytics</strong> measures visits and how people use the site and app.</li>
+    <li><strong>Impact</strong> provides tracking for affiliate ticket links.</li>
     <li><strong>Anthropic</strong> reads emailed flyers and show announcements to turn them into listings. Account data is not sent to it.</li>
   </ul>
-  <p>Data is sent over encrypted connections. We don't sell or share personal data with anyone else, and we don't use it for advertising.</p>
+  <p>Data is sent over encrypted connections. We don't sell personal data, and we don't share it beyond what this page describes. We don't use your account information for advertising.</p>
 
   <h2 id="delete">Delete your account</h2>
   <p>Go to <a href="delete-account.html">Delete your account</a>, also linked under Settings on the Me page. After you sign in and confirm, your email, name, handle, plans and friend connections are deleted right away. Messages and requests you sent through the Submit page with the same email are deleted too. Shows you submitted stay on the calendar, but your name, email and submission notes are removed from them. Email already in our inbox isn't removed automatically; ask and we'll delete it within 30 days.</p>
