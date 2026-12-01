@@ -109,7 +109,7 @@
       $("my-shows").innerHTML = `<div class="empty you-empty">
         <strong>${none ? "No plans yet" : tab === "going" ? "Nothing marked Going" : "Nothing marked Maybe"}</strong>
         ${none ? "Tap Maybe or Going on any show and it lands here." : "Switch to All to see the rest of your shows."}
-        ${none ? `<p><a class="btn primary" href="index.html">Browse the calendar</a> <a class="btn" href="week.html">This week</a></p>` : ""}
+        ${none ? `<p><a class="btn primary" href="./">Browse the calendar</a> <a class="btn" href="week.html">This week</a></p>` : ""}
       </div>`;
       return;
     }
@@ -176,7 +176,7 @@
   function renderVenues() {
     const list = P.followedVenues();
     $("my-venues").innerHTML = list.length
-      ? `<ul class="you-people">${list.map((v) => `<li><a href="index.html?venue=${encodeURIComponent(v.name)}">${S.esc(v.name)}</a>
+      ? `<ul class="you-people">${list.map((v) => `<li><a href="./?venue=${encodeURIComponent(v.name)}">${S.esc(v.name)}</a>
           <span class="you-row-actions">${P.venueButton(v.slug)}</span></li>`).join("")}</ul>`
       : `<p class="hint">Follow your favorite rooms on the <a href="venues.html">Venues page</a>. Their shows get their own My venues filter on the calendar.</p>`;
   }
@@ -219,7 +219,7 @@
       const s = T.summary();
       const hits = events.filter((e) => T.score(e)).length;
       $("taste-summary").innerHTML = `<strong>${hits} show${hits === 1 ? "" : "s"}</strong> match ${S.esc(s.label)}` +
-        (s.text ? ` (${S.esc(s.text)})` : "") + `. <a href="index.html">See them on the calendar</a>`;
+        (s.text ? ` (${S.esc(s.text)})` : "") + `. <a href="./">See them on the calendar</a>`;
     }
   }
 

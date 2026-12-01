@@ -66,7 +66,7 @@
     const e = v.shows[0];
     const n = v.shows.length;
     return `<p class="vnext"><span class="vnext-label">Next</span> ${S.esc(dateFmt.format(new Date(e.starts_at)))}, ${S.esc(S.timeLabel(e.starts_at))}: ${S.esc(e.title)}</p>
-      <a class="vshows" href="index.html?venue=${encodeURIComponent(e.venue_name)}">${n} upcoming show${n === 1 ? "" : "s"} →</a>`;
+      <a class="vshows" href="./?venue=${encodeURIComponent(e.venue_name)}">${n} upcoming show${n === 1 ? "" : "s"} →</a>`;
   }
 
   function card(v) {

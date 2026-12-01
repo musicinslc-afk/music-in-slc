@@ -409,7 +409,7 @@
   // A show added since the last publish has no page yet, so it shares its calendar address
   async function showUrl(e) {
     const pages = await Promise.race([showPages(), new Promise((r) => setTimeout(() => r(new Set()), 2500))]);
-    const path = pages.has(String(e.id)) ? `show/${encodeURIComponent(e.id)}.html` : `index.html#show-${encodeURIComponent(e.id)}`;
+    const path = pages.has(String(e.id)) ? `show/${encodeURIComponent(e.id)}.html` : `./#show-${encodeURIComponent(e.id)}`;
     return new URL(path, document.baseURI).href;
   }
 
@@ -427,7 +427,7 @@
     const text = going
       ? `Where I'll be: ${going} show${going === 1 ? "" : "s"} coming up. See my plans on Music in SLC.`
       : "Shows I'm thinking about. Come along? See my plans on Music in SLC.";
-    return open({ title: "Share your plans", text, url: url || new URL("index.html", document.baseURI).href,
+    return open({ title: "Share your plans", text, url: url || new URL("./", document.baseURI).href,
       file: "musicinslc-my-shows.png", draw: () => plansCard(rows, name) });
   }
 

@@ -55,7 +55,7 @@ async function page(request) {
     const saved = (await cache.match(name)) || (await cache.match(request, { ignoreSearch: true }));
     if (saved) return saved;
     // Show and venue pages sit in folders, where the calendar's relative links wouldn't work
-    if (name.includes("/")) return Response.redirect(new URL("index.html", self.registration.scope).href);
+    if (name.includes("/")) return Response.redirect(new URL("./", self.registration.scope).href);
     return (await cache.match("index.html")) || Response.error();
   }
 }

@@ -182,7 +182,7 @@
       toast("Sign in to invite friends.", { label: "Sign in", run: openYou });
       return;
     }
-    const url = new URL(window.SLCShare ? await window.SLCShare.showUrl(e) : `index.html#show-${encodeURIComponent(id)}`, document.baseURI);
+    const url = new URL(window.SLCShare ? await window.SLCShare.showUrl(e) : `./#show-${encodeURIComponent(id)}`, document.baseURI);
     url.searchParams.set("invite", st.profile.handle);
     const data = { title: `Come to ${e.title}`, text: `Come with me to ${e.title} at ${e.venue_name}, ${S.fmtLong(e.starts_at)}.`, url: url.href };
     try {

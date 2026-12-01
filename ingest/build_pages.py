@@ -213,7 +213,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
     here = ' aria-current="page"'
     nav = "".join(
         f'<a href="{href}"{here if href == current else ""}>{label}</a>'
-        for href, label in (("index.html", "Calendar"), ("week.html", "This week"),
+        for href, label in (("./", "Calendar"), ("week.html", "This week"),
                             ("venues.html", "Venues"), ("me.html", "Me")))
     tags = "\n".join(f'<script src="{s if s.startswith("https:") else s + v}"></script>' for s in scripts)
     return f"""<!doctype html>
@@ -248,7 +248,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="wordmark" href="index.html" aria-label="Music in SLC, home"><img class="wm-ridge" src="ridge.svg" alt="" width="64" height="29"><span class="wm-in" aria-hidden="true">Music in</span><span class="wm-slc" aria-hidden="true">SLC</span></a>
+    <a class="wordmark" href="./" aria-label="Music in SLC, home"><img class="wm-ridge" src="ridge.svg" alt="" width="64" height="29"><span class="wm-in" aria-hidden="true">Music in</span><span class="wm-slc" aria-hidden="true">SLC</span></a>
     <nav class="nav" aria-label="Site">
       {nav}
       <a class="cta" href="submit.html">Submit a show</a>
@@ -434,7 +434,7 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
 
     status_note = ""
     if past:
-        status_note = '<p class="sp-notice">This show has passed. <a href="index.html">See what\'s coming up.</a></p>'
+        status_note = '<p class="sp-notice">This show has passed. <a href="./">See what\'s coming up.</a></p>'
     elif cancelled:
         status_note = '<p class="sp-notice">This show was cancelled.</p>'
 
@@ -445,7 +445,7 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
         more_html = (f'<section class="sp-more"><h2 class="section-title">More at {esc(e["venue_name"])}</h2>'
                      f'<ul class="pd-list">{"".join(show_row(m) for m in more)}</ul>{all_link}</section>')
 
-    main = f"""<p class="sp-back"><a href="index.html">← All shows</a></p>
+    main = f"""<p class="sp-back"><a href="./">← All shows</a></p>
 <article class="showpage">
   <div class="sd-grid">
     <figure class="sd-art">{art}{credit}</figure>
@@ -503,7 +503,7 @@ def venue_page(v: dict, shows: list[dict], version: str) -> str:
                          VENUE_AGE.get(v.get("age_policy"))) if f]
     links = []
     if shows:
-        links.append(f'<a class="btn primary" href="index.html?venue={urllib.parse.quote(shows[0]["venue_name"])}">'
+        links.append(f'<a class="btn primary" href="./?venue={urllib.parse.quote(shows[0]["venue_name"])}">'
                      "Filter the calendar</a>")
     if site:
         links.append(f'<a class="btn" href="{esc(site)}" target="_blank" rel="noopener">Website</a>')

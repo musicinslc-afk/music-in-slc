@@ -65,7 +65,7 @@
   }
 
   // The calendar address of one show: works for every show, including ones added minutes ago
-  const showAddress = (e) => new URL(`index.html#show-${encodeURIComponent(e.id)}`, document.baseURI).href;
+  const showAddress = (e) => new URL(`./#show-${encodeURIComponent(e.id)}`, document.baseURI).href;
 
   function downloadIcs(e) {
     const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
