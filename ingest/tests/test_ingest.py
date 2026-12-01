@@ -149,6 +149,14 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(s.age_restriction, "21_plus")
         self.assertEqual(s.genres[0], "folk")
 
+    def test_resolve_corrects_known_band_name_typos(self):
+        s = Show(title="Marmalde Chill", starts_at=parse_dt("2026-12-12T21:00:00-07:00"),
+                 venue_name="Lake Effect", source="x")
+        s = resolve(s)
+        self.assertEqual(s.title, "Marmalade Chill")
+        self.assertEqual(s.artists, ["Marmalade Chill"])
+        self.assertTrue(s.fingerprint.endswith("|marmaladechill"))
+
 
 class TestGenres(unittest.TestCase):
     def test_mapping(self):
