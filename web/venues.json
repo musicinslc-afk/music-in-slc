@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T10:20-07:00",
+ "updated": "2026-12-02T10:24-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -88,7 +88,7 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
-   "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
   {
@@ -318,8 +318,8 @@
    "address": "326 S West Temple",
    "city": "Salt Lake City",
    "age_policy": "21_plus",
-   "website": "https://ma.to/venue/graciesbar",
-   "image": "https://mato.s3.us-east-1.amazonaws.com/27604601-original.webp",
+   "website": "https://www.graciesslc.com/",
+   "image": "https://static.wixstatic.com/media/5522da_8aeb7a6936884f78946aab28283f09c8~mv2_d_2300_1533_s_2.jpg/v1/fill/w_2500,h_1666,al_c/5522da_8aeb7a6936884f78946aab28283f09c8~mv2_d_2300_1533_s_2.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Gracie%27s%2C+326+S+West+Temple%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -546,7 +546,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-scaled.png",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
