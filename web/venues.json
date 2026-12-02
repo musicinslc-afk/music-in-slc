@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-25T18:36-07:00",
+ "updated": "2026-12-02T10:20-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -24,7 +24,7 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://utahsymphony.org/",
-   "image": "https://usuo.org/app/uploads/sites/2/2026/11/Black-Friday-Sale-14-scaled.jpg",
+   "image": "https://usuo.org/app/uploads/sites/2/2026/12/GivingTuesdayHomepage_Slider2_Image-1-1024x514.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Abravanel+Hall%2C+123+W+South+Temple%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -61,16 +61,19 @@
    "name": "Boilerroom",
    "aliases": [
     "The Boilerroom",
-    "Boiler Room SLC"
+    "Boiler Room SLC",
+    "The Boiler Room",
+    "Boiler Room",
+    "The Boiler SLC"
    ],
    "kind": "Bar",
    "capacity": null,
-   "address": null,
+   "address": "32 E Exchange Pl",
    "city": "Salt Lake City",
    "age_policy": "21_plus",
-   "website": null,
-   "image": null,
-   "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+Salt+Lake+City%2C+UT"
+   "website": "https://theboilerslc.com/",
+   "image": "https://theboilerslc.com/wp-content/uploads/2025/10/parties.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "the-break-murray",
@@ -306,7 +309,9 @@
    "aliases": [
     "Gracies",
     "Gracie's SLC",
-    "Gracie's Bar"
+    "Gracie's Bar",
+    "Gracie's Gastropub",
+    "Gracie's Gastropub SLC"
    ],
    "kind": "Bar",
    "capacity": 350,
@@ -369,7 +374,8 @@
    "aliases": [
     "HandleBar SLC",
     "Handlebar",
-    "The HandleBar"
+    "The HandleBar",
+    "Handle Bar"
    ],
    "kind": "Bar",
    "capacity": null,
@@ -379,6 +385,25 @@
    "website": "https://www.handlebarslc.com/",
    "image": "https://static1.squarespace.com/static/63f3ce6213c50c06a75af1ae/t/6418931b6c7a2f268ef33d02/1764974078541/My+project-1+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=HandleBar%2C+751+N+300+W%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "heat-nightclub",
+   "name": "Heat Nightclub",
+   "aliases": [
+    "Heat",
+    "Heat SLC",
+    "Heat Nightclub SLC",
+    "The Heat Nightclub",
+    "Heat Night Club"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "32 E Exchange Pl",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": "https://heatslc.com/",
+   "image": "https://heatslc.com/wp-content/uploads/2026/02/Indoor-Night-Club.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Heat+Nightclub%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "hog-wallow",
@@ -437,7 +462,9 @@
     "Junior's",
     "Juniors Tavern",
     "Junior's Bar",
-    "Juniors Bar"
+    "Juniors Bar",
+    "Bobby Junior's",
+    "Bobby Juniors"
    ],
    "kind": "Bar",
    "capacity": null,
