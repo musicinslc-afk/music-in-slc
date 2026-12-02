@@ -12,6 +12,9 @@
 # Use strategy "feeds_only" for venues whose shows come through Ticketmaster, email or submissions (no page to scrape).
 # `ticketsauce_partner` reads a Ticketsauce seller's event list directly (see sources/ticketsauce.py).
 #
+# `schedule_images: true` also sends the page's larger images to the AI page reader, for venues
+# that post the month's lineup as a poster image instead of text.
+#
 # `music_only: true` is for mixed-use rooms: live music publishes, events that are clearly not
 # music (drag shows, screenings, trivia) are dropped, and anything unclear waits for review.
 #
@@ -364,7 +367,10 @@ venues:
     address: 326 S West Temple
     city: Salt Lake City
     age_policy: 21_plus
-    strategy: feeds_only   # bands and DJs Thursday through Saturday; posts on Mato
+    website: https://www.graciesslc.com/
+    calendar_urls: [https://www.graciesslc.com/]   # the month's lineup is a poster image; also posts on Mato
+    strategy: render
+    schedule_images: true
     mato_venue: graciesbar
     music_only: true       # its Mato page also carries non-music events
 
@@ -482,8 +488,9 @@ venues:
     address: 751 N 300 W
     city: Salt Lake City
     age_policy: 21_plus
-    calendar_urls: [https://www.handlebarslc.com/]   # patio shows; also posted on Mato and Instagram
+    calendar_urls: [https://www.handlebarslc.com/live-music-new]   # lineup posted as images; also on Mato and Instagram
     strategy: render
+    schedule_images: true
     mato_venue: handlebarslc
     music_only: true       # its Mato page also carries non-music events
 
@@ -538,6 +545,7 @@ venues:
     age_policy: 21_plus
     calendar_urls: [https://theboilerslc.com/]   # Gold Standard jazz residency and bands; also posted on Mato
     strategy: render
+    schedule_images: true
     music_only: true       # also hosts parties and industry nights
 
   - slug: heat-nightclub
@@ -551,6 +559,7 @@ venues:
     default_genres: [electronic, hiphop]
     calendar_urls: [https://heatslc.com/whats-on/]   # DJs Friday and Saturday; tickets on Tickeri
     strategy: render
+    schedule_images: true
     music_only: true       # also hosts singles mixers and private parties
 
   - slug: sky-slc

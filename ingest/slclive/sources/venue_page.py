@@ -49,6 +49,50 @@ MAX_FOLLOWED_PER_VENUE = 80
 _followed: dict[str, list[Show]] = {}   # event pages already read this run, shared across venues
 
 
+# Schedule images: some bars post the month's lineup only as a poster image.
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+MAX_IMAGE_CANDIDATES = 12
+MAX_SCHEDULE_IMAGES = 4
+MIN_IMAGE_BYTES = 25_000          # logos and icons are smaller than a readable poster
+MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
+_SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
+
+
+def image_urls(html: str, base_url: str) -> list[str]:
+    """Content image addresses on a page, largest srcset candidate first choice."""
+    soup = BeautifulSoup(html, "html.parser")
+    for t in soup(["header", "footer", "nav"]):
+        t.decompose()
+    found: list[str] = []
+    for img in soup.find_all("img"):
+        src = None
+        srcset = img.get("srcset") or img.get("data-srcset")
+        if srcset:
+            src = srcset.split(",")[-1].strip().split(" ")[0]
+        src = src or img.get("data-src") or img.get("src")
+        if not src or src.startswith("data:") or _SKIP_IMAGE.search(src) or _SKIP_IMAGE.search(img.get("alt") or ""):
+            continue
+        url = urljoin(base_url, src)
+        if url not in found:
+            found.append(url)
+    return found[:MAX_IMAGE_CANDIDATES]
+
+
+def schedule_images(html: str, base_url: str) -> list[tuple[str, bytes]]:
+    """Download a page's larger images so the AI reader can read lineup posters."""
+    images: list[tuple[str, bytes]] = []
+    for url in image_urls(html, base_url):
+        try:
+            r = fetch.get(url)
+        except Exception:
+            continue  # one broken image shouldn't sink the venue
+        media_type = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
+        if media_type in IMAGE_TYPES and MIN_IMAGE_BYTES <= len(r.content) <= MAX_IMAGE_BYTES:
+            images.append((media_type, r.content))
+    images.sort(key=lambda im: len(im[1]), reverse=True)
+    return images[:MAX_SCHEDULE_IMAGES]
+
+
 def event_links(html: str, base_url: str) -> list[str]:
     soup = BeautifulSoup(html, "html.parser")
     found: list[str] = []
@@ -95,6 +139,7 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
         if result.shows or not venue.calendar_urls:
             return result
     texts = []
+    images: list[tuple[str, bytes]] = []
     for url in venue.calendar_urls:
         html = render.get_html(url) if venue.strategy == "render" else fetch.get(url).text
         parser = PARSERS.get(venue.parser or "")
@@ -117,6 +162,8 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
             result.method = f"ticket links ({len(links)} pages)"
         else:
             texts.append((url, page_text(html, url)))
+            if venue.schedule_images:
+                images.extend(schedule_images(html, url))
 
     if not result.shows and venue.ics_url:
         result.shows = ics.parse(fetch.get(venue.ics_url).text, source=source, default_venue=venue.name)
@@ -124,16 +171,23 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
 
     if not result.shows and texts:
         combined = "\n\n".join(f"Page: {u}\n{t}" for u, t in texts)
-        result.content_hash = hashlib.sha256(combined.encode()).hexdigest()[:16]
+        digest = hashlib.sha256(combined.encode())
+        for _, data in images:
+            digest.update(data)
+        result.content_hash = digest.hexdigest()[:16]
         if previous_hash(source) == result.content_hash:
             result.skipped_unchanged = True
             result.method = "ai (page unchanged, skipped)"
             return result
         if not ai_extract.available():
             raise RuntimeError("No structured event data on page; set ANTHROPIC_API_KEY to enable the AI page reader")
-        result.shows = ai_extract.extract(
-            combined, source=source, default_venue=venue.name,
-            context=f"This is the events page for {venue.name} in {venue.city or 'Salt Lake County'}, Utah.",
-        )
-        result.method = "ai"
+        context = f"This is the events page for {venue.name} in {venue.city or 'Salt Lake County'}, Utah."
+        if images:
+            context += (" The attached images are from the page; read any lineup or schedule poster in them"
+                        " for dated shows. A poster without a year means the next such date.")
+        shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
+                                   context=context, images=images or None)
+        # A monthly lineup poster is not one show's flyer
+        result.shows = [replace(s, flyer_index=0) for s in shows] if images else shows
+        result.method = f"ai ({len(images)} schedule images)" if images else "ai"
     return result

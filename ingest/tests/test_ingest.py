@@ -87,6 +87,46 @@ class TestMicrodata(unittest.TestCase):
         self.assertIsNone(resolve(s))
 
 
+class TestScheduleImages(unittest.TestCase):
+    PAGE = """<html><body><header><img src="/hdr.jpg"></header>
+      <img src="/media/logo.png"><img src="data:image/png;base64,AA">
+      <img src="/small.jpg" srcset="/a-400.jpg 400w, /a-1200.jpg 1200w" alt="December lineup">
+      <img data-src="/lazy.webp"><img src="/icon-cart.png"></body></html>"""
+
+    def test_image_urls_skip_logos_and_prefer_large_srcset(self):
+        from slclive.sources import venue_page
+        self.assertEqual(venue_page.image_urls(self.PAGE, "https://bar.example/live/"),
+                         ["https://bar.example/a-1200.jpg", "https://bar.example/lazy.webp"])
+
+    def test_schedule_images_keep_large_images_only(self):
+        from slclive.sources import venue_page
+
+        def fake_get(url, **kw):
+            r = mock.Mock()
+            r.headers = {"content-type": "image/jpeg"}
+            r.content = b"x" * (200_000 if "1200" in url else 1_000)
+            return r
+        with mock.patch.object(venue_page.fetch, "get", side_effect=fake_get):
+            images = venue_page.schedule_images(self.PAGE, "https://bar.example/")
+        self.assertEqual([len(d) for _, d in images], [200_000])
+
+    def test_poster_shows_have_no_flyer(self):
+        from slclive.sources import venue_page
+        from slclive.normalize import Venue
+        v = Venue(slug="bar", name="Bar", calendar_urls=["https://bar.example/"], schedule_images=True)
+        show = Show(title="Band", artists=["Band"], starts_at=datetime(2026, 12, 5, 21, tzinfo=TZ),
+                    venue_name="Bar", source="venue:bar", flyer_index=1)
+        page = mock.Mock(text="<html><body><p>Live music this month</p></body></html>")
+        with mock.patch.object(venue_page.fetch, "get", return_value=page), \
+             mock.patch.object(venue_page, "schedule_images", return_value=[("image/jpeg", b"x")]), \
+             mock.patch.object(venue_page.ai_extract, "available", return_value=True), \
+             mock.patch.object(venue_page.ai_extract, "extract", return_value=[show]) as extract:
+            result = venue_page.scrape(v, lambda s: None)
+        self.assertEqual(extract.call_args.kwargs["images"], [("image/jpeg", b"x")])
+        self.assertEqual(result.shows[0].flyer_index, 0)
+        self.assertEqual(result.method, "ai (1 schedule images)")
+
+
 class TestCalendarFeed(unittest.TestCase):
     def setUp(self):
         from slclive.sources import ics
