@@ -360,7 +360,7 @@ venues:
     name: Gracie's
     kind: Bar
     capacity: 350
-    aliases: [Gracies, Gracie's SLC, Gracie's Bar]
+    aliases: [Gracies, Gracie's SLC, Gracie's Bar, Gracie's Gastropub, Gracie's Gastropub SLC]
     address: 326 S West Temple
     city: Salt Lake City
     age_policy: 21_plus
@@ -442,7 +442,7 @@ venues:
   - slug: juniors-tavern
     name: Junior's Tavern
     kind: Bar
-    aliases: [Junior's, Juniors Tavern, Junior's Bar, Juniors Bar]
+    aliases: [Junior's, Juniors Tavern, Junior's Bar, Juniors Bar, Bobby Junior's, Bobby Juniors]
     address: 30 E Broadway
     city: Salt Lake City
     age_policy: 21_plus
@@ -478,11 +478,12 @@ venues:
     name: HandleBar
     kind: Bar
     website: https://www.handlebarslc.com/
-    aliases: [HandleBar SLC, Handlebar, The HandleBar]
+    aliases: [HandleBar SLC, Handlebar, The HandleBar, Handle Bar]
     address: 751 N 300 W
     city: Salt Lake City
     age_policy: 21_plus
-    strategy: feeds_only   # patio shows posted on Mato and Instagram
+    calendar_urls: [https://www.handlebarslc.com/]   # patio shows; also posted on Mato and Instagram
+    strategy: render
     mato_venue: handlebarslc
     music_only: true       # its Mato page also carries non-music events
 
@@ -530,10 +531,27 @@ venues:
   - slug: boilerroom
     name: Boilerroom
     kind: Bar
-    aliases: [The Boilerroom, Boiler Room SLC]
+    website: https://theboilerslc.com/
+    aliases: [The Boilerroom, Boiler Room SLC, The Boiler Room, Boiler Room, The Boiler SLC]
+    address: 32 E Exchange Pl
     city: Salt Lake City
     age_policy: 21_plus
-    strategy: feeds_only   # Gold Standard jazz residency, posted on Mato
+    calendar_urls: [https://theboilerslc.com/]   # Gold Standard jazz residency and bands; also posted on Mato
+    strategy: render
+    music_only: true       # also hosts parties and industry nights
+
+  - slug: heat-nightclub
+    name: Heat Nightclub
+    kind: Club
+    website: https://heatslc.com/
+    aliases: [Heat, Heat SLC, Heat Nightclub SLC, The Heat Nightclub, Heat Night Club]
+    address: 32 E Exchange Pl   # downstairs from the Boiler Room
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic, hiphop]
+    calendar_urls: [https://heatslc.com/whats-on/]   # DJs Friday and Saturday; tickets on Tickeri
+    strategy: render
+    music_only: true       # also hosts singles mixers and private parties
 
   - slug: sky-slc
     name: SKY SLC
