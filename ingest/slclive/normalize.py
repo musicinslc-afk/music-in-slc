@@ -201,9 +201,23 @@ _NOT_A_SHOW = re.compile(
     r"monster trucks?)\b", re.I)
 
 
+# Misspellings a source repeats in a band name, corrected before anything is stored
+TITLE_FIXES = {
+    "Marmalde Chill": "Marmalade Chill",
+    "Haxy Honey": "Hazy Honey",
+}
+
+
+def fix_titles(text: str) -> str:
+    for wrong, right in TITLE_FIXES.items():
+        text = re.sub(rf"\b{re.escape(wrong)}\b", right, text, flags=re.I)
+    return text
+
+
 def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]:
     """Clean a show, attach its venue, fill genres and fingerprint. Returns None to drop it."""
-    show.title = clean(show.title) or ""
+    show.title = fix_titles(clean(show.title) or "")
+    show.artists = [fix_titles(a) for a in (show.artists or [])]
     show.venue_name = clean(show.venue_name) or ""
     if not show.title or not show.starts_at or _NOT_A_SHOW.search(show.title):
         return None
