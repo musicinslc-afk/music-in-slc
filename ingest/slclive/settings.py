@@ -35,8 +35,9 @@ SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", INBOX_ADDRESS)
 USER_AGENT = f"SLCLiveBot/1.0 (+{SITE_URL}; {CONTACT_EMAIL})"
 
-# Salt Lake County, centered on downtown SLC
-GEO_LAT, GEO_LNG, GEO_RADIUS_MILES = 40.66, -111.92, 22
+# Centered on downtown SLC; 30 miles reaches Park City's Main Street, Canyons Village and
+# Deer Valley. Shows the wider circle picks up elsewhere are dropped by the city check.
+GEO_LAT, GEO_LNG, GEO_RADIUS_MILES = 40.66, -111.92, 30
 
 SALT_LAKE_COUNTY_CITIES = {
     "salt lake city", "south salt lake", "west valley city", "west valley", "west jordan",
@@ -45,5 +46,14 @@ SALT_LAKE_COUNTY_CITIES = {
     "kearns", "alta", "brighton", "copperton", "white city", "emigration canyon",
 }
 # Note: North Salt Lake is in Davis County and is intentionally excluded.
+
+# Park City and the neighborhoods around it in Summit County (not Kamas, Oakley or Heber)
+PARK_CITY_AREA_CITIES = {
+    "park city", "snyderville", "kimball junction", "jeremy ranch", "pinebrook", "summit park",
+    "deer valley", "canyons village",
+}
+
+# Everywhere the calendar covers
+COVERED_CITIES = SALT_LAKE_COUNTY_CITIES | PARK_CITY_AREA_CITIES
 
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")

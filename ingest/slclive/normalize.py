@@ -151,6 +151,9 @@ def _venue_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", n)
 
 
+_CITY_KEYS = {re.sub(r"[^a-z0-9]+", "", c) for c in settings.COVERED_CITIES}
+
+
 @lru_cache(maxsize=1)
 def _config() -> dict:
     return yaml.safe_load((settings.CONFIG_DIR / "venues.yaml").read_text())
@@ -173,10 +176,16 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
     for v in venues:
         if key in v.keys:
             return v
-    # Loose match: "The Grand at The Complex SLC - Complex" contains a known alias
+    # Loose match: "The Grand at The Complex SLC - Complex" contains a known alias.
+    # A bare town ("Park City") matches nothing, and a word that only matches an alias once
+    # the town is dropped ("Library" in "Park City Library") belongs to another town's venue.
+    if key in _CITY_KEYS:
+        return None
     best, best_score = None, 0.0
     for v in venues:
         for k in v.keys:
+            if key in k and any(c + key in k or key + c in k for c in _CITY_KEYS):
+                continue
             if len(k) >= 6 and (k in key or key in k):
                 score = len(k) / max(len(key), 1)
                 if score > best_score:
@@ -185,9 +194,10 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
 
 
 def in_salt_lake_county(city: Optional[str]) -> bool:
+    """True for cities the calendar covers: Salt Lake County and the Park City area."""
     if not city:
         return True  # unknown city: keep, venue matching and review will sort it out
-    return clean(city).lower() in settings.SALT_LAKE_COUNTY_CITIES
+    return clean(city).lower() in settings.COVERED_CITIES
 
 
 # ---------------------------------------------------------------------------

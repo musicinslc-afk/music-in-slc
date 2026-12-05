@@ -1,4 +1,4 @@
-# Salt Lake County venues.
+# Salt Lake County and Park City venues.
 #
 # Every entry is synced to the `venues` table on each scraper run.
 # `calendar_urls` are the pages the scraper reads. Strategy "auto" tries, in order:
@@ -650,6 +650,289 @@ venues:
     city: Salt Lake City
     age_policy: varies
     strategy: feeds_only
+
+  - slug: edison-house
+    name: Edison House
+    kind: Club
+    capacity: 115
+    aliases: [The Edison House, Edison House SLC, Edison House Speakeasy, Speakeasy at Edison House, Edison Outside]
+    address: 335 S 200 W
+    city: Salt Lake City
+    age_policy: 21_plus
+    strategy: feeds_only   # members' social club with no public calendar; shows come from Eventbrite links, KRCL, Mato, email and submissions
+    music_only: true       # also hosts book clubs, talks and private events
+
+# Park City (Summit County). Ticketmaster and SeatGeek search far enough east to reach
+# Main Street, Canyons Village and Deer Valley. Many free shows here are booked by Mountain
+# Town Music, whose venue pages list one venue each, so they are read as that venue's calendar.
+
+  - slug: the-marquis-park-city
+    name: The Marquis
+    kind: Club
+    capacity: 1200
+    aliases: [The Marquis Park City, Marquis Park City, Marquis, Park City Live, The Marquis PC]
+    address: 427 Main St
+    city: Park City
+    age_policy: varies
+    strategy: feeds_only   # LNE Presents room sold on Ticketmaster
+    expect_shows_within_days: 21
+
+  - slug: egyptian-theatre-park-city
+    name: Egyptian Theatre
+    kind: Theater
+    capacity: 266
+    website: https://parkcityshows.com/
+    aliases: [Egyptian Theatre Park City, Egyptian Theatre - UT, Egyptian Theater, Egyptian Theatre Co., The Egyptian Theatre, Egyptian Theatre (Park City)]
+    address: 328 Main St
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://parkcityshows.com/shows-ticketing/upcoming-shows/events]
+    strategy: auto
+    music_only: true       # also stages plays, youth musicals and comedy
+    expect_shows_within_days: 30
+
+  - slug: op-rockwell
+    name: O.P. Rockwell
+    kind: Music hall
+    capacity: 350
+    website: https://oprockwell.com/
+    aliases: [OP Rockwell, O.P. Rockwell Music Hall, O.P. Rockwell Cocktail Lounge & Music Hall, The Rockwell Listening Room, Rockwell Listening Room, O.P.R.]
+    address: 268 Main St
+    city: Park City
+    age_policy: 21_plus
+    calendar_urls: [https://oprockwell.com/]
+    strategy: auto
+    expect_shows_within_days: 21
+
+  - slug: the-spur-park-city
+    name: The Spur Bar & Grill
+    kind: Bar
+    capacity: 250
+    website: https://www.thespurbarandgrill.com/
+    aliases: [The Spur, Spur Bar and Grill, The Spur Bar and Grill, Spur Park City]
+    address: 352 Main St
+    city: Park City
+    age_policy: 21_plus
+    calendar_urls: [https://www.thespurbarandgrill.com/park-city-live-music-calendar]
+    strategy: render
+    schedule_images: true
+    expect_shows_within_days: 7   # live music every night
+
+  - slug: flanagans-on-main
+    name: Flanagan's on Main
+    kind: Pub
+    aliases: [Flanagan's, Flanagans, Flanagans on Main, The Underground at Flanagan's]
+    address: 438 Main St
+    city: Park City
+    age_policy: 21_plus
+    strategy: feeds_only   # shows in its downstairs Underground come from KRCL, email and submissions
+
+  - slug: the-cabin-park-city
+    name: The Cabin
+    kind: Club
+    aliases: [The Cabin Park City, Cabin Park City]
+    address: 427 Main St
+    city: Park City
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: downstairs-park-city
+    name: Downstairs
+    kind: Club
+    aliases: [Downstairs Park City, Downstairs PC]
+    address: 625 Main St
+    city: Park City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from Ticketmaster, SeatGeek, email and submissions
+
+  - slug: eccles-center-park-city
+    name: Eccles Center for the Performing Arts
+    kind: Theater
+    capacity: 1269
+    website: https://www.parkcitypa.org/
+    aliases: [Eccles Center, Eccles Center Park City, George S. and Dolores Dore Eccles Center, Park City Performing Arts, Park City Institute, Eccles Center Main Stage]
+    address: 1750 Kearns Blvd
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://www.parkcitypa.org/]
+    strategy: auto
+    music_only: true       # the season mixes concerts with dance, speakers and comedy
+
+  - slug: snow-park-amphitheater
+    name: Snow Park Outdoor Amphitheater
+    kind: Amphitheater
+    aliases: [Deer Valley Snow Park Outdoor Amphitheater, Snow Park Amphitheater, Deer Valley Amphitheater, Snow Park Outdoor Amphitheater at Deer Valley Resort, Deer Valley Music Festival, Deer Valley Concert Series, Snow Park Lodge]
+    address: 2250 Deer Valley Dr S
+    city: Park City
+    age_policy: all_ages
+    strategy: feeds_only   # Deer Valley Concert Series via State Room Presents, Utah Symphony's festival via Ticketmaster and email
+    expect_shows_within_days: 21
+    seasonal: true
+
+  - slug: canyons-village
+    name: Canyons Village
+    kind: Outdoor plaza
+    aliases: [Canyons Village at Park City Mountain, Canyons Village at Park City, Forum Stage at Canyons Village, Canyons Village Amphitheater, Concerts on the Slopes, Apres at the Airstream, Red Pine Lodge, Silver Sky Nights, Red Tail Grill, Tombstone Grill]
+    address: 4000 Canyons Resort Dr
+    city: Park City
+    age_policy: all_ages
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/canyons-village-apres-at-the-airstream/
+      - https://mountaintownmusic.org/venue/canyons-village-at-park-city-mountain/
+      - https://mountaintownmusic.org/venue/canyons-village-silver-sky-nights/
+      - https://mountaintownmusic.org/venue/canyons-village-spring-concert-series/
+      - https://mountaintownmusic.org/venue/red-tail-review-at-canyons-village/
+      - https://mountaintownmusic.org/venue/tombstone-grill-at-canyons-village/
+    strategy: auto
+    expect_shows_within_days: 14
+
+  - slug: pendry-park-city
+    name: Pendry Park City
+    kind: Lounge
+    aliases: [Apres Pendry, Après Pendry, Pendry Pool House, Apres at The Pendry Pool House, Rooftop Jazz at The Pendry Pool House, Dos Olas Cantina]
+    address: 2417 W High Mountain Rd
+    city: Park City
+    age_policy: varies
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/apres-pendry/
+      - https://mountaintownmusic.org/venue/apres-at-the-pendry-pool-house/
+      - https://mountaintownmusic.org/venue/apres-pendry-2/
+      - https://mountaintownmusic.org/venue/dos-olas-cantina/
+    strategy: auto
+    expect_shows_within_days: 14
+
+  - slug: corner-store-park-city
+    name: Corner Store Pub & Grill
+    kind: Pub
+    aliases: [The Corner Store Park City, Corner Store Pub and Grill]
+    address: 1325 Lowell Ave
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/the-corner-store/]
+    strategy: auto
+
+  - slug: hidden-ace
+    name: Hidden Ace
+    kind: Lounge
+    aliases: [Hidden Ace at Grand Hyatt Deer Valley, Grand Hyatt Deer Valley, Hailstone Summer Sessions]
+    address: 1702 Glencoe Mountain Way
+    city: Park City
+    age_policy: varies
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/hidden-ace/
+      - https://mountaintownmusic.org/venue/grand-hyatt-deer-valley/
+    strategy: auto
+    expect_shows_within_days: 14
+
+  - slug: silver-lake-lawn
+    name: Silver Lake Lawn at Deer Valley
+    kind: Outdoor plaza
+    aliases: [Silver Lake at Deer Valley, Silver Lake Lawn, Silver Lake Village]
+    address: 7560 Royal St
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/silver-lake-lawn-at-deer-valley/]
+    strategy: auto
+    seasonal: true
+
+  - slug: newpark-amphitheater
+    name: Newpark Amphitheater
+    kind: Amphitheater
+    aliases: [Newpark Concert Series, Newpark Town Center Amphitheater, Newpark]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/newpark-amphitheater/]
+    strategy: auto
+    seasonal: true
+
+  - slug: park-city-city-park
+    name: City Park Bandstand
+    kind: Outdoor plaza
+    aliases: [Park City City Park, City Park Park City, Noches de Verano en Parque de la Ciudad, Grand Valley Bank Presents]
+    address: 1354 Park Ave
+    city: Park City
+    age_policy: all_ages
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/grand-valley-bank-presents-jazz-in-the-park/
+      - https://mountaintownmusic.org/venue/noches-de-verano-en-parque-de-la-ciudad/
+      - https://mountaintownmusic.org/venue/chamber-music-in-the-park-2/
+    strategy: auto
+    seasonal: true
+
+  - slug: miners-park
+    name: Miner's Park
+    kind: Outdoor plaza
+    aliases: [Miners Park, Miner's Park Plaza, Sites By Sara Stage at Miner's Park, Miner's Park Stage]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/miners-plaza/]
+    strategy: auto
+    seasonal: true
+
+  - slug: park-silly-sunday-market
+    name: Park Silly Sunday Market
+    kind: Market
+    aliases: [Park Silly, Park Silly Market, Park Silly Sunday Market Main Stage]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/park-silly-sunday-market-main-stage/]
+    strategy: auto
+    seasonal: true
+
+  - slug: quarry-village
+    name: Quarry Village
+    kind: Outdoor plaza
+    aliases: [Billy Blanco's at Quarry Village, Billy Blanco's Concert Series, Billy Blanco's]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/billy-blancos-at-quarry-village/]
+    strategy: auto
+    seasonal: true
+
+  - slug: junction-commons
+    name: Junction Commons
+    kind: Outdoor plaza
+    aliases: [Junction Commons Park City]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/junction-commons/]
+    strategy: auto
+
+  - slug: park-city-library
+    name: Park City Library Patio
+    kind: Outdoor plaza
+    aliases: [Park City Library, Friends of the Park City Library Presents, Lucky Ones Coffee Presents]
+    address: 1255 Park Ave
+    city: Park City
+    age_policy: all_ages
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/friends-of-the-park-city-library-presents/
+      - https://mountaintownmusic.org/venue/lucky-ones-coffee-presents-park-city-library-patio/
+    strategy: auto
+    seasonal: true
+
+  - slug: park-city-senior-center
+    name: Park City Senior Center
+    kind: Event hall
+    aliases: [Park City Senior Center Music]
+    address: 1361 Woodside Ave
+    city: Park City
+    age_policy: all_ages
+    calendar_urls: [https://mountaintownmusic.org/venue/park-city-senior-center/]
+    strategy: auto
+
+  - slug: kimball-arts-festival
+    name: Kimball Arts Festival
+    kind: Outdoor plaza
+    aliases: [Kimball Arts Festival Main Stage, Kimball Main Stage, Kimball Arts Festival Food Truck Stage]
+    city: Park City
+    age_policy: all_ages
+    calendar_urls:
+      - https://mountaintownmusic.org/venue/kimball-arts-festival-kimball-main-stage/
+      - https://mountaintownmusic.org/venue/kimball-arts-festival-food-truck-stage-at-brew-pub/
+    strategy: auto
+    seasonal: true
 
 # Add more here as you find them: breweries, coffee shops, and bars with live music
 # usually post on Instagram or send flyers, which is what the musicinslc inbox and the

@@ -1,7 +1,7 @@
 {
   "name": "Music in SLC",
   "short_name": "Music in SLC",
-  "description": "Every live music show in Salt Lake County in one calendar.",
+  "description": "Every live music show in Salt Lake County and Park City in one calendar.",
   "id": "/",
   "start_url": "/?src=app",
   "scope": "/",

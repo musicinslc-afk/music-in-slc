@@ -45,7 +45,7 @@ def _city(location: str) -> Optional[str]:
             low = cand.lower()
             if low in _CITY_ALIASES:
                 return _CITY_ALIASES[low]
-            if low in settings.SALT_LAKE_COUNTY_CITIES:
+            if low in settings.COVERED_CITIES:
                 return cand
         if words:
             # An address outside the county ("Eagle Mountain, UT") still tells us to skip it
