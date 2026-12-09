@@ -469,7 +469,7 @@ venues:
     kind: Bar
     capacity: 88
     website: https://www.tailgatetavernslc.com/
-    aliases: [Tailgate Tavern SLC]
+    aliases: [Tailgate Tavern SLC, Touché Tavern, Touche Tavern]   # Utah Agenda lists Touché at this address
     address: 3550 S State St
     city: South Salt Lake
     age_policy: 21_plus
@@ -933,6 +933,125 @@ venues:
       - https://mountaintownmusic.org/venue/kimball-arts-festival-food-truck-stage-at-brew-pub/
     strategy: auto
     seasonal: true
+
+  # Added 2026-12-09: venues missing from the first scan.
+  - slug: ice-haus
+    name: Ice Haus
+    kind: Bar
+    website: https://www.icehausbar.com/
+    aliases: [The Ice Haus, The Ice Haüs, Ice Haüs, Ice Haus Murray]
+    address: 7 E 4800 S
+    city: Murray
+    age_policy: 21_plus
+    calendar_urls: [https://icehausbar.com/events]
+    music_only: true       # also karaoke, trivia, bingo and poker nights
+    schedule_images: true
+    strategy: auto
+
+  - slug: church-and-state
+    name: Church & State
+    kind: Event space
+    aliases: [Church and State, Church & State SLC, Church and State Marketplace]
+    address: 370 S 300 E
+    city: Salt Lake City
+    age_policy: varies
+    music_only: true       # also markets, Candlelight concerts and themed parties
+    strategy: feeds_only   # posts on Instagram (@churchandstate1893); shows come from ticket feeds, email and submissions
+
+  - slug: piper-down
+    name: Piper Down Pub
+    kind: Bar
+    website: https://www.piperdownpub.com/
+    aliases: [Piper Down, Piper Down an Olde World Pub, The Piper Down Pub, Piperdown]
+    address: 1492 S State St
+    city: Salt Lake City
+    age_policy: 21_plus
+    calendar_urls: [https://piperdownpub.com/events]
+    music_only: true       # also karaoke, bingo and poker
+    schedule_images: true
+    strategy: auto
+
+  - slug: the-westerner
+    name: The Westerner
+    kind: Country dance hall
+    website: https://westernerslc.com/
+    aliases: [Westerner Club, The Westerner Club, Westerner SLC]
+    address: 3360 S Redwood Rd
+    city: West Valley City
+    age_policy: 21_plus
+    default_genres: [country]
+    calendar_urls: [https://westernerslc.com/events/]
+    music_only: true       # also line dance lessons and karaoke
+    strategy: auto
+    expect_shows_within_days: 14
+
+  - slug: pats-bbq
+    name: Pat's BBQ
+    kind: Restaurant
+    aliases: [Pat's Barbecue, Pats BBQ, Pats Barbecue, Pat's]
+    address: 155 W Commonwealth Ave
+    city: South Salt Lake
+    age_policy: all_ages
+    strategy: feeds_only   # no dated calendar; free live music Thursday to Saturday
+    recurring:
+      - {title: Live Music at Pat's, day: thu, time: "19:00", genres: [blues], free: true,
+         description: "Free live music at Pat's BBQ, usually blues or bluegrass. Pat's doesn't post a start time, so check before you go."}
+      - {title: Live Music at Pat's, day: fri, time: "19:00", genres: [blues], free: true,
+         description: "Free live music at Pat's BBQ, usually blues or bluegrass. Pat's doesn't post a start time, so check before you go."}
+      - {title: Live Music at Pat's, day: sat, time: "19:00", genres: [blues], free: true,
+         description: "Free live music at Pat's BBQ, usually blues or bluegrass. Pat's doesn't post a start time, so check before you go."}
+
+  - slug: mountain-west-cider
+    name: Mountain West Cider
+    kind: Cidery
+    website: https://mountainwestcider.com/
+    aliases: [MTN WST Cider, MTN WST, Mountain West Hard Cider, The Garten, Mountain West Cider LLC]
+    address: 425 N 400 W
+    city: Salt Lake City
+    age_policy: varies     # the cidery is 21+; The Garten patio is all ages
+    calendar_urls: [https://mountainwestcider.com/]
+    music_only: true       # also storytelling nights, paint nights and markets
+    schedule_images: true
+    strategy: auto
+    seasonal: true
+
+  - slug: keys-on-main
+    name: Keys On Main
+    kind: Piano bar
+    aliases: [Keys on Main SLC, Keys On Main Dueling Pianos]
+    address: 242 S Main St
+    city: Salt Lake City
+    age_policy: 21_plus
+    strategy: feeds_only   # dueling piano show most nights; no dated calendar
+
+  - slug: plumhouse
+    name: Plumhouse Social Club
+    kind: Members club
+    aliases: [Plumhouse, Plum House, Plumhouse SLC]
+    address: 569 W 600 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # membership or a guest invite needed; mostly DJ nights
+    strategy: feeds_only   # ticketed shows come from Ticketsauce, ticket feeds and email
+
+  - slug: clubhouse-south-temple
+    name: Clubhouse on South Temple
+    kind: Historic hall
+    aliases: [Clubhouse, Clubhouse SLC, The Clubhouse on South Temple]
+    address: 850 E South Temple
+    city: Salt Lake City
+    age_policy: varies
+    music_only: true       # also weddings, cocktail experiences and workshops
+    strategy: feeds_only   # Candlelight concerts and touring shows come through ticket feeds and email
+
+  - slug: thirsty-squirrel
+    name: Thirsty Squirrel at Solitude
+    kind: Ski lodge bar
+    aliases: [Thirsty Squirrel, The Thirsty Squirrel, Thirsty Squirrel Solitude]
+    address: 12000 Big Cottonwood Canyon Rd
+    city: Solitude
+    age_policy: 21_plus
+    strategy: feeds_only   # live music weekly in ski season; send flyers to the inbox
 
 # Add more here as you find them: breweries, coffee shops, and bars with live music
 # usually post on Instagram or send flyers, which is what the musicinslc inbox and the
