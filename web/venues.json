@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T16:16-07:00",
+ "updated": "2026-12-09T10:31-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -88,7 +88,7 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
-   "image": null,
+   "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
   {
@@ -180,6 +180,23 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Caputo%27s+Market+-+Holladay%2C+Holladay%2C+UT"
   },
   {
+   "slug": "church-and-state",
+   "name": "Church & State",
+   "aliases": [
+    "Church and State",
+    "Church & State SLC",
+    "Church and State Marketplace"
+   ],
+   "kind": "Event space",
+   "capacity": null,
+   "address": "370 S 300 E",
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Church+%26+State%2C+370+S+300+E%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "park-city-city-park",
    "name": "City Park Bandstand",
    "aliases": [
@@ -196,6 +213,23 @@
    "website": "https://mountaintownmusic.org/venue/grand-valley-bank-presents-jazz-in-the-park/",
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=City+Park+Bandstand%2C+1354+Park+Ave%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "clubhouse-south-temple",
+   "name": "Clubhouse on South Temple",
+   "aliases": [
+    "Clubhouse",
+    "Clubhouse SLC",
+    "The Clubhouse on South Temple"
+   ],
+   "kind": "Historic hall",
+   "capacity": null,
+   "address": "850 E South Temple",
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Clubhouse+on+South+Temple%2C+850+E+South+Temple%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "commonwealth-room",
@@ -623,6 +657,24 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Hopkins+Brewing+Company%2C+1048+E+2100+S%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "ice-haus",
+   "name": "Ice Haus",
+   "aliases": [
+    "The Ice Haus",
+    "The Ice Haüs",
+    "Ice Haüs",
+    "Ice Haus Murray"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "7 E 4800 S",
+   "city": "Murray",
+   "age_policy": "21_plus",
+   "website": "https://www.icehausbar.com/",
+   "image": "https://static.spotapps.co/website_images/ab_websites/287705_website_v1/shared_image.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ice+Haus%2C+7+E+4800+S%2C+Murray%2C+UT"
+  },
+  {
    "slug": "international-bar",
    "name": "International Bar",
    "aliases": [
@@ -673,6 +725,22 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Junior%27s+Tavern%2C+30+E+Broadway%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "keys-on-main",
+   "name": "Keys On Main",
+   "aliases": [
+    "Keys on Main SLC",
+    "Keys On Main Dueling Pianos"
+   ],
+   "kind": "Piano bar",
+   "capacity": null,
+   "address": "242 S Main St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Keys+On+Main%2C+242+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "kilby-court",
@@ -781,7 +849,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-scaled.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
@@ -832,6 +900,25 @@
    "website": "https://mountaintownmusic.org/venue/miners-plaza/",
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Miner%27s+Park%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "mountain-west-cider",
+   "name": "Mountain West Cider",
+   "aliases": [
+    "MTN WST Cider",
+    "MTN WST",
+    "Mountain West Hard Cider",
+    "The Garten",
+    "Mountain West Cider LLC"
+   ],
+   "kind": "Cidery",
+   "capacity": null,
+   "address": "425 N 400 W",
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": "https://mountainwestcider.com/",
+   "image": "https://mountainwestcider.com/images/slider/cache/42647a9a47d9e7ddac0264f899b55b60/moab1.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "murray-theater",
@@ -933,6 +1020,24 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Park+Silly+Sunday+Market%2C+Park+City%2C+UT"
   },
   {
+   "slug": "pats-bbq",
+   "name": "Pat's BBQ",
+   "aliases": [
+    "Pat's Barbecue",
+    "Pats BBQ",
+    "Pats Barbecue",
+    "Pat's"
+   ],
+   "kind": "Restaurant",
+   "capacity": null,
+   "address": "155 W Commonwealth Ave",
+   "city": "South Salt Lake",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Pat%27s+BBQ%2C+155+W+Commonwealth+Ave%2C+South+Salt+Lake%2C+UT"
+  },
+  {
    "slug": "the-pearl-on-main",
    "name": "The Pearl on Main",
    "aliases": [
@@ -966,6 +1071,41 @@
    "website": "https://mountaintownmusic.org/venue/apres-pendry/",
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Pendry+Park+City%2C+2417+W+High+Mountain+Rd%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "piper-down",
+   "name": "Piper Down Pub",
+   "aliases": [
+    "Piper Down",
+    "Piper Down an Olde World Pub",
+    "The Piper Down Pub",
+    "Piperdown"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "1492 S State St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": "https://www.piperdownpub.com/",
+   "image": "https://static.spotapps.co/website_images/ab_websites/73206_website_v1/social_share.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Piper+Down+Pub%2C+1492+S+State+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "plumhouse",
+   "name": "Plumhouse Social Club",
+   "aliases": [
+    "Plumhouse",
+    "Plum House",
+    "Plumhouse SLC"
+   ],
+   "kind": "Members club",
+   "capacity": null,
+   "address": "569 W 600 S",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Plumhouse+Social+Club%2C+569+W+600+S%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "quarry-village",
@@ -1150,7 +1290,9 @@
    "slug": "tailgate-tavern",
    "name": "Tailgate Tavern",
    "aliases": [
-    "Tailgate Tavern SLC"
+    "Tailgate Tavern SLC",
+    "Touché Tavern",
+    "Touche Tavern"
    ],
    "kind": "Bar",
    "capacity": 88,
@@ -1160,6 +1302,23 @@
    "website": "https://www.tailgatetavernslc.com/",
    "image": "https://www.tailgatetavernslc.com/assets/uploads/Images/Hero/tailgate-video-jan-27-2023.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Tailgate+Tavern%2C+3550+S+State+St%2C+South+Salt+Lake%2C+UT"
+  },
+  {
+   "slug": "thirsty-squirrel",
+   "name": "Thirsty Squirrel at Solitude",
+   "aliases": [
+    "Thirsty Squirrel",
+    "The Thirsty Squirrel",
+    "Thirsty Squirrel Solitude"
+   ],
+   "kind": "Ski lodge bar",
+   "capacity": null,
+   "address": "12000 Big Cottonwood Canyon Rd",
+   "city": "Solitude",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Thirsty+Squirrel+at+Solitude%2C+12000+Big+Cottonwood+Canyon+Rd%2C+Solitude%2C+UT"
   },
   {
    "slug": "the-union-event-center",
@@ -1221,6 +1380,23 @@
    "website": "https://www.utahstatefairpark.com/",
    "image": "https://cdn.saffire.com/images.ashx?t=ig&rid=UtahStateFair&i=fairpark-logo.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+State+Fairpark%2C+155+N+1000+W%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "the-westerner",
+   "name": "The Westerner",
+   "aliases": [
+    "Westerner Club",
+    "The Westerner Club",
+    "Westerner SLC"
+   ],
+   "kind": "Country dance hall",
+   "capacity": null,
+   "address": "3360 S Redwood Rd",
+   "city": "West Valley City",
+   "age_policy": "21_plus",
+   "website": "https://westernerslc.com/",
+   "image": "https://westernerslc.com/wp-content/uploads/2026/10/Thirsty-Thursday-Cover-Photo-1024x577.png",
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
   },
   {
    "slug": "woodbine-food-hall",
