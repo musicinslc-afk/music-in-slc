@@ -135,6 +135,12 @@ GitHub's scheduler often runs hours late. `supabase/migrations/008_job_schedule.
 
 A show takes the source's genres first, then the headliner's Last.fm tags, then the venue's `default_genres`. A stored venue default is replaced once the source or the artist gives something better. When you change a venue's default, list the old one under `former_default_genres`.
 
+## Paste a list
+
+The top of the admin page has a **Paste a list** box for shows someone sends you outside email, such as a text from a band with a run of dates. Paste the text, optionally say who sent it, and tap **Read these shows**. The list is saved as a request marked pasted; the inbox job (`run_email.py`) reads it with Claude, puts each upcoming show in the review queue and closes it. The box lists the last five pasted lists with how many shows each produced, how many dates had already passed, and how many were left out (outside the area or not a show). Pasted shows always wait for review, and a show in a town outside the area is dropped even when its venue shares a name with one on the list.
+
+Setup: run `supabase/migrations/011_read_pasted_lists_now.sql` in the Supabase SQL editor so the box starts the inbox job right away (it uses the GitHub token from migration 008). Without it, pasted lists are read at the next hourly run.
+
 ## Show and venue pages
 
 The **Publish website** workflow runs `ingest/build_pages.py`, which writes `show/<id>.html` for every show from the last 30 days onward, `venue/<slug>.html` for every venue in the directory, and `sitemap.xml`. Upcoming shows with a venue street address carry Google event data; add a missing address in `ingest/config/venues.yaml`. The pages are not committed. Publishing runs after every scrape and inbox read as well as on code changes, so a new, approved or hidden show catches up within about an hour (or run the workflow by hand). Until a new show has its page, Share uses its calendar address. The build reads with the public key, so canceled shows, which visitors can't read, lose their pages. If fewer than 20 upcoming shows come back, nothing is published and the last good site stays up.

@@ -8,6 +8,7 @@
   const genres = await S.loadGenres();
   const LABEL = Object.fromEntries(genres.map((g) => [g.id, g.label]));
   let venues = [];
+  let adminEmail = "";
 
   // Same fingerprint rules as ingest/slclive/normalize.py, so approved shows merge with later scrapes
   const ascii = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "");
@@ -42,9 +43,10 @@
     const { data: admin } = await sb.from("admins").select("user_id").eq("user_id", session.user.id).maybeSingle();
     if (!admin) { $("who").textContent = session.user.email; $("not-admin").hidden = false; return; }
     $("admin").hidden = false;
+    adminEmail = session.user.email || "";
     venues = (await sb.from("venues").select("id,slug,name,aliases,city")).data || [];
     await loadArtistRows();
-    await Promise.all([loadQueue(), loadReports(), loadRequests(), loadHealth(), loadRecent(), loadBandNames()]);
+    await Promise.all([loadQueue(), loadReports(), loadRequests(), loadPasted(), loadHealth(), loadRecent(), loadBandNames()]);
     listUtah();
   }
 
@@ -129,7 +131,8 @@
     const head = (e.artists || [])[0] || e.title;
     const offered = e.artist_url || "";
     const known = mainLink(head);
-    const from = e.source === "email" ? `Email from ${e.submitter_email || "unknown"}` : `Submitted by ${e.submitter_name || "?"} (${e.submitter_email || "no email"})`;
+    const from = e.source === "email" ? `Email from ${e.submitter_email || "unknown"}`
+      : e.source === "pasted" ? "Pasted list" : `Submitted by ${e.submitter_name || "?"} (${e.submitter_email || "no email"})`;
     return `<form class="card queue-item" data-id="${e.id}" data-image="${S.esc(e.image_url || "")}">
       <header><strong>${S.esc(e.title)}</strong><span class="meta">${S.esc(from)}${e.submitter_notes ? ` · ${S.esc(e.submitter_notes)}` : ""}</span></header>
       <div class="grid-2">
@@ -255,12 +258,13 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
   async function loadRequests() {
-    const { data, error } = await sb.from("requests").select("*").eq("status", "open").order("created_at").limit(200);
+    let { data, error } = await sb.from("requests").select("*").eq("status", "open").order("created_at").limit(200);
     if (error) {
       $("request-summary").textContent = /requests/.test(error.message)
         ? "Run supabase/migrations/005_submission_requests.sql to turn this on." : error.message;
       return;
     }
+    data = data.filter((r) => r.details?.pasted !== "yes"); // pasted lists show under Paste a list
     const count = (n) => n ? `${n} open.` : "Nothing open.";
     $("request-summary").textContent = count(data.length);
     $("requests").innerHTML = data.map((r) => `<div class="card queue-item" data-request="${r.id}">
@@ -283,6 +287,79 @@
       };
     });
   }
+
+  // ---------- paste a list ----------
+  // A pasted list is saved as an open show_list request marked pasted. The inbox job (run_email.py)
+  // reads it, puts each show in the review queue and closes it. Migration 011 lets the box start
+  // that job right away; without it the list is read at the next hourly run.
+  let pasteTimer = null;
+
+  async function loadPasted() {
+    const { data, error } = await sb.from("requests").select("id,name,status,details,message,created_at")
+      .eq("kind", "show_list").eq("details->>pasted", "yes").order("created_at", { ascending: false }).limit(5);
+    if (error) return false;
+    const when = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: S.TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+    $("paste-recent").innerHTML = data.map((r) => {
+      const d = r.details || {};
+      const first = (r.message || "").split("\n").find((l) => l.trim()) || "";
+      let state = "Waiting to be read";
+      if (r.status === "done") {
+        const n = d.shows_found || 0;
+        state = n ? `${n} show${n === 1 ? "" : "s"} sent to the queue` : "No upcoming shows found";
+        if (d.already_past) state += `, ${d.already_past} already past`;
+        if (d.left_out) state += `, ${d.left_out} left out (outside the county or not a show)`;
+      }
+      return `<li>${S.esc(when(r.created_at))}${r.name && r.name !== "Admin" ? ` · ${S.esc(r.name)}` : ""} · ${S.esc(first.slice(0, 60))}: <strong>${S.esc(state)}</strong></li>`;
+    }).join("");
+    return data.some((r) => r.status === "open");
+  }
+
+  function watchPasted() {
+    clearInterval(pasteTimer);
+    let tries = 0;
+    pasteTimer = setInterval(async () => {
+      const waiting = await loadPasted();
+      if (!waiting || ++tries > 40) {
+        clearInterval(pasteTimer);
+        if (!waiting) loadQueue();
+      }
+    }, 30000);
+  }
+
+  $("paste-form").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const msg = $("paste-msg");
+    const btn = ev.currentTarget.querySelector("button");
+    const text = $("paste-text").value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    const from = $("paste-from").value.trim();
+    const { error } = await sb.from("requests").insert({
+      kind: "show_list",
+      submitter_role: $("paste-role").value,
+      name: from || "Admin",
+      email: adminEmail || "musicinslc@gmail.com",
+      subject: from ? `Pasted list from ${from}`.slice(0, 200) : "Pasted list",
+      message: text,
+      details: { pasted: "yes" },
+    });
+    btn.disabled = false;
+    msg.hidden = false;
+    if (error) {
+      msg.className = "notice err";
+      msg.textContent = error.message;
+      return;
+    }
+    const { error: runErr } = await sb.rpc("admin_read_pasted_now");
+    msg.className = "notice ok";
+    msg.textContent = runErr
+      ? "Saved. The shows will be read at the next hourly run and appear in the queue below."
+      : "Saved. Reading the shows now; they'll appear in the queue below in a few minutes.";
+    $("paste-text").value = "";
+    $("paste-from").value = "";
+    await loadPasted();
+    watchPasted();
+  };
 
   // ---------- problem reports ----------
   const REPORT_KINDS = { wrong_time: "Wrong time", cancelled: "Canceled", sold_out: "Sold out" };

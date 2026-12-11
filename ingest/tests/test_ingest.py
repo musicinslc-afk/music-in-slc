@@ -248,6 +248,59 @@ class TestEmail(unittest.TestCase):
         self.assertFalse(run_email.is_trusted("someone@gmail.com"))
 
 
+class TestPastedLists(unittest.TestCase):
+    def test_reads_list_into_queue_and_closes_it(self):
+        venues = list(load_venues())
+        now = datetime.now(TZ)
+        pasted = now.replace(hour=5, minute=19)
+
+        def at(days, hour, venue, city=None):
+            return Show(title="Kaleb Harris", artists=["Kaleb Harris"], venue_name=venue, city=city,
+                        starts_at=(now + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0),
+                        source="pasted", status="pending")
+
+        found = [
+            at(-6, 19, "Culinary Dropout", "Salt Lake City"),      # already past
+            at(1, 19, "Culinary Dropout", "Salt Lake City"),
+            at(3, 20, "Tailgate Tavern"),
+            at(0, 20, "The Break", "Saratoga Springs"),            # outside the county
+            at(358, 19, "Culinary Dropout", "Salt Lake City"),     # a past date pushed to next year
+        ]
+        db = mock.MagicMock()
+        db.dry_run = False
+        db._get.return_value = [{"id": "r1", "name": "Kaleb", "email": "admin@example.com",
+                                 "message": "Dec 12th, 7-10, Kaleb Harris @ Culinary Dropout",
+                                 "details": {"pasted": "yes"}, "created_at": pasted.isoformat()}]
+        with mock.patch.object(run_email.ai_extract, "extract", return_value=found) as extract, \
+                mock.patch.object(run_email.enrich, "fill_genres"):
+            n = run_email.read_pasted_lists(db, venues)
+        self.assertEqual(extract.call_args.kwargs["status"], "pending")
+        saved = [c.args[0] for c in db.upsert_show.call_args_list]
+        self.assertEqual(n, 2)
+        self.assertEqual([s.status for s in saved], ["pending", "pending"])
+        self.assertTrue(all(s.submitter_notes == "Pasted list from Kaleb" for s in saved))
+        table, match, values = db._patch.call_args.args
+        self.assertEqual((table, match, values["status"]), ("requests", {"id": "r1"}, "done"))
+        self.assertEqual(values["details"]["shows_found"], 2)
+        self.assertEqual(values["details"]["already_past"], 2)
+        self.assertEqual(values["details"]["left_out"], 1)
+        self.assertEqual(values["details"]["pasted"], "yes")
+
+    def test_outside_area(self):
+        for city in ("Saratoga Springs", "Lehi, UT", "North Salt Lake", "Ogden"):
+            self.assertTrue(run_email.outside_area(city), city)
+        for city in (None, "", "SLC", "Salt Lake City, UT", "Murray", "Park City", "South Salt Lake"):
+            self.assertFalse(run_email.outside_area(city), city)
+
+    def test_failed_read_stays_open(self):
+        db = mock.MagicMock()
+        db._get.return_value = [{"id": "r2", "name": "Admin", "email": "a@b.c", "message": "Dec 12 show",
+                                 "details": {"pasted": "yes"}, "created_at": datetime.now(TZ).isoformat()}]
+        with mock.patch.object(run_email.ai_extract, "extract", side_effect=RuntimeError("busy")):
+            self.assertEqual(run_email.read_pasted_lists(db, []), 0)
+        db._patch.assert_not_called()
+
+
 class TestMerge(unittest.TestCase):
     def test_second_source_merges_into_first(self):
         db = DB(dry_run=True)

@@ -26,7 +26,7 @@ MUSIC_ONLY_AFTER = 3   # "not music" rejections at one venue before music_only i
 
 def _source(row: dict) -> str:
     src = (row.get("source") or "").split(":", 1)[0]
-    return {"email": "email", "submission": "the submit form"}.get(src, src or "unknown")
+    return {"email": "email", "submission": "the submit form", "pasted": "pasted lists"}.get(src, src or "unknown")
 
 
 def summarize(rows: list[dict], days: int) -> list[str]:

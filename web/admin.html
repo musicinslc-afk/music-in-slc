@@ -52,6 +52,24 @@
   </div>
 
   <div id="admin" hidden>
+    <form class="card" id="paste-form">
+      <h2 class="section-title" style="margin-top:0">Paste a list</h2>
+      <p class="hint">Paste shows someone sent you, such as a text with a run of dates. Each show is read out and lands in the review queue below, usually within a few minutes. Dates that have already passed and shows outside the county are left out.</p>
+      <div class="field">
+        <label for="paste-text">Shows</label>
+        <textarea id="paste-text" rows="8" maxlength="8000" required placeholder="Dec 12th, 7-10, Kaleb Harris @ Culinary Dropout&#10;Dec 14th, 8-10, Kaleb Harris @ Tailgate Tavern"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="paste-from">From <span class="opt">(optional)</span></label><input id="paste-from" maxlength="100" placeholder="Who sent it"></div>
+        <div class="field"><label for="paste-role">They are</label>
+          <select id="paste-role"><option value="artist">Artist</option><option value="venue">Venue</option><option value="promoter">Promoter</option><option value="fan">Fan</option></select></div>
+      </div>
+      <div class="form-actions"><button class="btn primary" type="submit">Read these shows</button></div>
+      <div class="notice" id="paste-msg" hidden></div>
+      <ul class="hint" id="paste-recent" style="padding-left:18px;margin:12px 0 0"></ul>
+    </form>
+
+    <h2 class="section-title">Waiting for review</h2>
     <p id="queue-summary"></p>
     <div class="queue" id="queue"></div>
 

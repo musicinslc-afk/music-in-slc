@@ -26,7 +26,7 @@ from run_digest import DIGEST_HEADER
 
 LOCAL = ZoneInfo("America/Denver")
 
-SOURCE_LABELS = {"email": "Emailed", "submission": "Submitted on the site"}
+SOURCE_LABELS = {"email": "Emailed", "submission": "Submitted on the site", "pasted": "Pasted on the admin page"}
 
 
 def _when(iso: str) -> datetime:
@@ -128,7 +128,8 @@ def main() -> int:
         reviewed = []
     try:
         requests = reader._get("requests", {"select": "kind,submitter_role,name,email,subject",
-                                            "status": "eq.open", "order": "created_at", "limit": 200})
+                                            "status": "eq.open", "order": "created_at", "limit": 200,
+                                            "or": "(details->>pasted.is.null,details->>pasted.neq.yes)"})
     except Exception as e:  # before migration 005 the table doesn't exist yet
         print(f"requests skipped: {type(e).__name__}: {e}", file=sys.stderr)
         requests = []

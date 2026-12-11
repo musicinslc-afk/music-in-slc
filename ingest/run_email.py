@@ -5,6 +5,9 @@ the last INBOX_LOOKBACK_DAYS days without marking it read, and sends each new me
 text and flyer images to the AI reader. Shows land in the review queue on the admin page,
 except mail from TRUSTED_SENDERS, which publishes directly.
 
+It also reads lists pasted into the admin page's Paste a list box (open show_list requests
+marked pasted), such as a run of dates a band texted. Those shows always wait for review.
+
 Usage:
     python run_email.py
     DRY_RUN=1 python run_email.py     # print extracted shows, write nothing
@@ -14,6 +17,7 @@ from __future__ import annotations
 import email
 import imaplib
 import json
+import re
 import sys
 from datetime import datetime, timedelta
 from email.header import decode_header, make_header
@@ -25,11 +29,20 @@ from bs4 import BeautifulSoup
 from slclive import ai_extract, enrich, listing_extras, music_filter, settings
 from slclive.db import DB
 from slclive.links import artist_key
-from slclive.normalize import load_venues, resolve
+from slclive.normalize import TZ, clean, in_salt_lake_county, load_venues, resolve
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 MAX_IMAGE_BYTES = 4_500_000
 MAX_MESSAGES_PER_RUN = 60
+MAX_PASTED_PER_RUN = 20
+
+PASTE_CONTEXT = (
+    "This is a list of shows pasted into a local concert calendar's admin page, usually copied from "
+    "a text message a band or venue sent. It was pasted on {pasted}. Dates without a year fall near "
+    "that day: a date shortly before it has already happened, so leave it out rather than moving it "
+    "to next year. Times such as \"7-10\" or \"8-10\" are evening start and end times (19:00, 20:00). "
+    "When a line names one performer and a venue, that performer is the headliner of that show."
+)
 
 
 def _decode(value: str | None) -> str:
@@ -96,10 +109,80 @@ def keep_band_links(db: DB, show, trusted: bool) -> None:
             return
 
 
-def main() -> int:
-    if not settings.INBOX_APP_PASSWORD:
-        print("INBOX_APP_PASSWORD is not set; skipping inbox", file=sys.stderr)
+def outside_area(city: str | None) -> bool:
+    """True when the message names a town the calendar doesn't cover. Checked before venue
+    matching, so a show at The Break in Saratoga Springs isn't filed under The Break in Murray."""
+    c = re.sub(r",?\s*(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
+    if not c or in_salt_lake_county(c) or c in ("slc", "s.l.c.", "salt lake"):
+        return False
+    return True
+
+
+def save_show(db: DB, show, venues, trusted: bool) -> None:
+    venue = next((v for v in venues if v.slug == show.venue_slug), None)
+    enrich.fill_genres(show, venue)
+    keep_band_links(db, show, trusted)
+    if db.dry_run:
+        print(json.dumps({k: v for k, v in show.to_row().items() if v not in (None, [], "")}, default=str))
+    else:
+        db.upsert_show(show, venue)
+
+
+def read_pasted_lists(db: DB, venues) -> int:
+    """Turn lists pasted on the admin page into shows waiting for review."""
+    try:
+        rows = db._get("requests", {
+            "select": "id,name,email,message,details,created_at",
+            "kind": "eq.show_list", "status": "eq.open", "details->>pasted": "eq.yes",
+            "order": "created_at", "limit": MAX_PASTED_PER_RUN,
+        })
+    except Exception as e:  # before migration 005 the table doesn't exist
+        print(f"pasted lists skipped: {type(e).__name__}: {e}", file=sys.stderr)
         return 0
+    today = datetime.now(TZ).date()
+    total = 0
+    for r in rows:
+        text = (r.get("message") or "").strip()
+        sender = r.get("name") or "admin"
+        pasted = datetime.fromisoformat(r["created_at"]).astimezone(TZ)
+        shows = []
+        if text:
+            try:
+                shows = ai_extract.extract(
+                    text, source="pasted", status="pending",
+                    context=PASTE_CONTEXT.format(pasted=pasted.strftime("%A, %B %d, %Y")),
+                )
+            except Exception as e:
+                print(f"FAIL pasted list {r['id']}: {type(e).__name__}: {e}", file=sys.stderr)
+                continue  # left open, so it is retried next run
+        has_year = bool(re.search(r"\b20\d\d\b", text))
+        kept = past = 0
+        for raw_show in shows:
+            if music_filter.is_sports(raw_show.title):
+                continue
+            day = raw_show.starts_at.date()
+            # A date already gone, or one pushed a year ahead because the list gave no year
+            if day < today or (not has_year and (day - pasted.date()).days > 300):
+                past += 1
+                continue
+            if outside_area(raw_show.city):
+                continue
+            show = resolve(raw_show, venues)
+            if not show:
+                continue
+            show.submitter_email = r.get("email")
+            show.submitter_notes = f"Pasted list from {sender}"[:500]
+            save_show(db, show, venues, trusted=False)
+            kept += 1
+        details = {**(r.get("details") or {}), "read_at": datetime.now(TZ).isoformat(timespec="seconds"),
+                   "shows_found": kept, "already_past": past, "left_out": len(shows) - kept - past}
+        db._patch("requests", {"id": r["id"]}, {"status": "done", "details": details})
+        total += kept
+        print(f"ok   pasted list from {sender}: {kept} shows, {past} already past", file=sys.stderr)
+    return total
+
+
+def main() -> int:
     if not ai_extract.available():
         print("ANTHROPIC_API_KEY is not set; the inbox reader needs it", file=sys.stderr)
         return 1
@@ -108,6 +191,12 @@ def main() -> int:
     venues = list(load_venues())
     db.sync_venues(venues)
 
+    pasted_total = read_pasted_lists(db, venues)
+    if not settings.INBOX_APP_PASSWORD:
+        print("INBOX_APP_PASSWORD is not set; skipping inbox", file=sys.stderr)
+        db.log_run("email", True, found=pasted_total, inserted=db.stats["inserted"], updated=db.stats["updated"])
+        return 0
+
     imap = imaplib.IMAP4_SSL(settings.INBOX_IMAP_HOST)
     imap.login(settings.INBOX_ADDRESS, settings.INBOX_APP_PASSWORD)
     imap.select("INBOX", readonly=True)
@@ -115,7 +204,7 @@ def main() -> int:
     _, data = imap.search(None, f'(SINCE "{since}")')
     ids = data[0].split()[-MAX_MESSAGES_PER_RUN:]
 
-    total = 0
+    total = pasted_total
     for num in ids:
         _, hdr = imap.fetch(num, "(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
         header_bytes = hdr[0][1] if hdr and isinstance(hdr[0], tuple) else b""
@@ -147,22 +236,16 @@ def main() -> int:
 
         kept = 0
         for raw_show in shows:
-            if music_filter.is_sports(raw_show.title):
+            if music_filter.is_sports(raw_show.title) or outside_area(raw_show.city):
                 continue
             show = resolve(raw_show, venues)
             if not show:
                 continue
             show.submitter_email = sender
             show.submitter_notes = f"From email: {subject}"[:500]
-            venue = next((v for v in venues if v.slug == show.venue_slug), None)
-            enrich.fill_genres(show, venue)
             attach_flyer(db, show, images)
-            keep_band_links(db, show, trusted)
+            save_show(db, show, venues, trusted)
             kept += 1
-            if db.dry_run:
-                print(json.dumps({k: v for k, v in show.to_row().items() if v not in (None, [], "")}, default=str))
-            else:
-                db.upsert_show(show, venue)
         db.mark_email(message_id, subject, sender, kept)
         total += kept
         print(f"ok   {subject[:60]!r} from {sender}: {kept} shows{' (trusted)' if trusted else ''}", file=sys.stderr)
