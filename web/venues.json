@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T10:31-07:00",
+ "updated": "2026-12-15T00:02-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -433,7 +433,7 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://parkcityshows.com/",
-   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/ggc0ws3palpg8tg8ya99.jpg",
+   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/heluz8zgu8nj1gkju877.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Egyptian+Theatre%2C+328+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -637,7 +637,7 @@
    "city": "Cottonwood Heights",
    "age_policy": "21_plus",
    "website": "https://thehogwallow.com/",
-   "image": "https://thehogwallow.com//assets/components/phpthumbof/cache/hero-30.81c96564c5e586123546bac9c4075bd6.webP%3D",
+   "image": "https://saehmtmbtlubkyhpohsj.supabase.co/storage/v1/object/public/media/hogwallow/uploads/Images/Hero/hero-30.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Hog+Wallow+Pub%2C+3200+E+Big+Cottonwood+Canyon+Rd%2C+Cottonwood+Heights%2C+UT"
   },
   {
@@ -917,7 +917,7 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
-   "image": "https://mountainwestcider.com/images/slider/cache/42647a9a47d9e7ddac0264f899b55b60/moab1.jpg",
+   "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
