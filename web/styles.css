@@ -961,6 +961,10 @@ body {
 .ss-main { display: flex; flex-wrap: wrap; gap: 8px; }
 .ss-main .btn { min-height: 48px; padding-inline: 18px; }
 .ss-main .btn.primary { flex: 1 1 100%; font-weight: 700; font-size: 17px; }
+@media (max-width: 640px) {
+  .ss-main .btn { flex: 1 1 0; }
+  .ss-main .btn.primary, .ss-main .btn[data-ss="sms"] { flex: 1 1 100%; }
+}
 .ss-hint { margin: 0; font-size: 13px; color: var(--muted); }
 .ss-social { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ss-net {

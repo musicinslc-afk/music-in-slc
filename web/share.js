@@ -1,6 +1,6 @@
 // Quick share: draws a Music in SLC branded card (a 1080 x 1920 story image) for one show or for your plans,
 // then opens a share sheet: the phone's own share menu with the image (Instagram and Facebook stories, Messages),
-// save image, copy link, and one-tap posts to Facebook, X, Bluesky and Threads.
+// text message, save image, copy link, and one-tap posts to Facebook, X, Bluesky and Threads.
 (function () {
   const S = window.SLC;
   const W = 1080, H = 1920, PAD = 80;
@@ -324,6 +324,7 @@
           <p class="ss-text">${S.esc(text)}</p>
           <div class="ss-main">
             <button class="btn primary" type="button" data-ss="native" hidden>Share image</button>
+            <button class="btn" type="button" data-ss="sms">Text message</button>
             <button class="btn" type="button" data-ss="save" disabled>Save image</button>
             <button class="btn" type="button" data-ss="copy">Copy link</button>
           </div>
@@ -343,6 +344,12 @@
     d.querySelectorAll("[data-post]").forEach((b) => {
       b.onclick = () => window.open(SOCIAL.find(([k]) => k === b.dataset.post)[2](text, url), "_blank", "noopener");
     });
+
+    // "?&body=" is the form both iPhone and Android read. A computer with no texting app does nothing.
+    $("sms").onclick = () => {
+      note.textContent = "Opening your messages app. If nothing opens, copy the link and paste it into a text.";
+      location.href = `sms:?&body=${encodeURIComponent(`${text} ${url}`)}`;
+    };
 
     $("copy").onclick = async () => {
       try { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; }
