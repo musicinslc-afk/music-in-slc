@@ -24,8 +24,8 @@
   $("chooser").addEventListener("change", showStep);
   showStep();   // the browser may restore choices after Back
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  document.querySelectorAll(".inbox-addr").forEach((el) => { el.textContent = S.cfg.inboxAddress || "musicinslc@gmail.com"; });
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
+  document.querySelectorAll(".inbox-addr").forEach((el) => { el.textContent = S.cfg.inboxAddress || "hello@musicinslc.com"; });
   $("date").min = S.dayKey(Date.now());
 
   const genres = await S.loadGenres();
@@ -162,7 +162,7 @@
   function mailtoFor(row) {
     const body = [`I am: ${ROLES[row.submitter_role]}`, `Name: ${row.name}`, `Email: ${row.email}`,
       ...Object.entries(row.details).map(([k, val]) => `${LABELS[k] || k}: ${val}`), "", row.message || ""].join("\n");
-    return `mailto:${S.cfg.inboxAddress || "musicinslc@gmail.com"}?subject=${encodeURIComponent(`Music in SLC: ${row.subject}`)}&body=${encodeURIComponent(body.slice(0, 1500))}`;
+    return `mailto:${S.cfg.inboxAddress || "hello@musicinslc.com"}?subject=${encodeURIComponent(`Music in SLC: ${row.subject}`)}&body=${encodeURIComponent(body.slice(0, 1500))}`;
   }
 
   async function sendRequest(role, kind, f) {

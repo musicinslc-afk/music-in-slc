@@ -9,7 +9,7 @@
   const D = window.SLCDetails, P = window.SLCPlans;
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
   $("demo-note").hidden = S.live;
 
   // ?w=0 is the seven days starting today, ?w=1 the seven after that, and so on.

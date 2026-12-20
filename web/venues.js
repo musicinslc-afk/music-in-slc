@@ -9,7 +9,7 @@
   const followedSlugs = () => new Set(P.followedVenues().map((v) => v.slug));
   const upcoming = new Map();   // venue name -> shows from now on, soonest first
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
 
   const AGE = { all_ages: "All ages", "21_plus": "21+", "18_plus": "18+", varies: "Age varies by show" };
   // Kinds grouped into a few filters people actually think in

@@ -15,7 +15,7 @@
   // Read before the sign-in library tidies the address
   const fromSignIn = location.hash.includes("access_token") || new URLSearchParams(location.search).has("code");
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
   $("demo-note").hidden = S.live;
 
   // ---------- your shows ----------

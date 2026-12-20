@@ -125,7 +125,7 @@ Coverage watchdog: give a venue `expect_shows_within_days: N` and it is flagged 
 
 When a source misbehaves, **Actions → Diagnose sources → Run workflow** with arguments such as `--scrape soundwell`, `--db`, or `--render --url https://...` shows what the scraper sees, as annotations on the run.
 
-Breweries, coffee shops and bars that only post on Instagram are what the inbox and the submit form are for. Ask them to email flyers to musicinslc@gmail.com.
+Breweries, coffee shops and bars that only post on Instagram are what the inbox and the submit form are for. Ask them to email flyers to hello@musicinslc.com.
 
 ## Update timing
 
