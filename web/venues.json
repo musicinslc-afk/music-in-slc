@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T00:02-07:00",
+ "updated": "2026-12-21T12:26-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -24,7 +24,7 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://utahsymphony.org/",
-   "image": "https://usuo.org/app/uploads/sites/2/2026/10/Copy-of-Holiday-Homepage-3-scaled.jpg",
+   "image": "https://usuo.org/app/uploads/sites/2/2026/12/Classics-2800-x-1405-px-scaled.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Abravanel+Hall%2C+123+W+South+Temple%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -88,7 +88,7 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
-   "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
   {
@@ -433,7 +433,7 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://parkcityshows.com/",
-   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/heluz8zgu8nj1gkju877.jpg",
+   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/t2l91dx6rir75yx4aot2.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Egyptian+Theatre%2C+328+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -637,7 +637,7 @@
    "city": "Cottonwood Heights",
    "age_policy": "21_plus",
    "website": "https://thehogwallow.com/",
-   "image": "https://saehmtmbtlubkyhpohsj.supabase.co/storage/v1/object/public/media/hogwallow/uploads/Images/Hero/hero-30.jpeg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Hog+Wallow+Pub%2C+3200+E+Big+Cottonwood+Canyon+Rd%2C+Cottonwood+Heights%2C+UT"
   },
   {
@@ -849,7 +849,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-scaled.png",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
@@ -917,7 +917,7 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
-   "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1395,7 +1395,7 @@
    "city": "West Valley City",
    "age_policy": "21_plus",
    "website": "https://westernerslc.com/",
-   "image": "https://westernerslc.com/wp-content/uploads/2026/10/Thirsty-Thursday-Cover-Photo-1024x577.png",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
   },
   {
