@@ -1053,6 +1053,56 @@ venues:
     age_policy: 21_plus
     strategy: feeds_only   # live music weekly in ski season; send flyers to the inbox
 
+  - slug: chute-eleven
+    name: Chute Eleven
+    kind: Ski lodge bar
+    website: https://www.deervalley.com/
+    aliases: [Chute Eleven at Deer Valley, Chute Eleven Yurt, Chute 11, Slopeside Sets at Chute Eleven]
+    address: 9200 Marsac Ave
+    city: Park City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # Slopeside Sets DJ series in ski season; tickets sold on Tock
+
+  - slug: boomerangs
+    name: Boomerang's Down Under Bar
+    kind: Bar
+    aliases: [Boomerangs Down Under Bar, Boomerang's, Boomerangs, Boomerangs Downtown, Boomerang's Downtown, Boomerangs SLC]
+    address: 160 S Main St   # downtown; the Millcreek location is at 1306 E Woodland Ave
+    city: Salt Lake City
+    age_policy: 21_plus
+    strategy: feeds_only   # DJ nights and parties; shows come from feeds, email and submissions
+    music_only: true       # also hosts trivia and open mic comedy
+
+  - slug: mother-cafe-bar
+    name: Mother Café & Bar
+    kind: Bar
+    aliases: [Mother Cafe & Bar, Mother Cafe and Bar, Mother Café and Bar, Mother Bar & Cafe, House of Mother, Mother SLC]
+    address: 369 S Main St
+    city: Salt Lake City
+    age_policy: 21_plus    # night events; a cafe by day
+    strategy: feeds_only   # DJ nights; shows come from feeds, email and submissions
+    music_only: true       # cafe by day, club by night
+
+  - slug: red-lotus
+    name: Red Lotus Entertainment
+    kind: Event hall
+    aliases: [Red Lotus, Red Lotus Entertainment - Salt Lake City]
+    address: 2601 S 2700 W, Suite 600
+    city: West Valley City
+    age_policy: varies
+    strategy: feeds_only   # raves and concerts; shows come from feeds, email and submissions
+
+  - slug: eve-slc
+    name: EVE SLC
+    kind: Club
+    aliases: [Eve, EVE, Eve SLC, Eve Nightclub, Club Eve]
+    address: 609 S State St
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # touring DJs; without this entry its shows match City Park Bandstand by mistake
+
 # Add more here as you find them: breweries, coffee shops, and bars with live music
 # usually post on Instagram or send flyers, which is what the musicinslc inbox and the
 # public submit form are for.
