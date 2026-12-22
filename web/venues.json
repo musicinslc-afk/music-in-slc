@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T12:26-07:00",
+ "updated": "2026-12-22T13:29-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -74,6 +74,26 @@
    "website": "https://theboilerslc.com/",
    "image": "https://theboilerslc.com/wp-content/uploads/2025/10/parties.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "boomerangs",
+   "name": "Boomerang's Down Under Bar",
+   "aliases": [
+    "Boomerangs Down Under Bar",
+    "Boomerang's",
+    "Boomerangs",
+    "Boomerangs Downtown",
+    "Boomerang's Downtown",
+    "Boomerangs SLC"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "160 S Main St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Boomerang%27s+Down+Under+Bar%2C+160+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "the-break-murray",
@@ -195,6 +215,24 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Church+%26+State%2C+370+S+300+E%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "chute-eleven",
+   "name": "Chute Eleven",
+   "aliases": [
+    "Chute Eleven at Deer Valley",
+    "Chute Eleven Yurt",
+    "Chute 11",
+    "Slopeside Sets at Chute Eleven"
+   ],
+   "kind": "Ski lodge bar",
+   "capacity": null,
+   "address": "9200 Marsac Ave",
+   "city": "Park City",
+   "age_policy": "21_plus",
+   "website": "https://www.deervalley.com/",
+   "image": "https://www.deervalley.com/-/media/deer-valley/skiing/powder-skiing/woman-skiing-powder-at-deer-valley-in-park-city.jpg?rev=66861f537432459395052726e7ce51f8?h=661&w=1176&hash=FA61926B78C5BFB246F713D7E0751E99",
+   "map": "https://www.google.com/maps/search/?api=1&query=Chute+Eleven%2C+9200+Marsac+Ave%2C+Park+City%2C+UT"
   },
   {
    "slug": "park-city-city-park",
@@ -452,6 +490,25 @@
    "website": "https://www.epicbrewing.com/",
    "image": "https://static1.squarespace.com/static/5ecea08bff39df0155937536/t/65a19b53905a8452654b4ee1/1705089875681/EpicLogo_fullColor-01+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Epic+Brewing%2C+825+S+State+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "eve-slc",
+   "name": "EVE SLC",
+   "aliases": [
+    "Eve",
+    "EVE",
+    "Eve SLC",
+    "Eve Nightclub",
+    "Club Eve"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "609 S State St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=EVE+SLC%2C+609+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "flanagans-on-main",
@@ -849,7 +906,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-1024x233.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
@@ -902,6 +959,26 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Miner%27s+Park%2C+Park+City%2C+UT"
   },
   {
+   "slug": "mother-cafe-bar",
+   "name": "Mother Café & Bar",
+   "aliases": [
+    "Mother Cafe & Bar",
+    "Mother Cafe and Bar",
+    "Mother Café and Bar",
+    "Mother Bar & Cafe",
+    "House of Mother",
+    "Mother SLC"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "369 S Main St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Mother+Caf%C3%A9+%26+Bar%2C+369+S+Main+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "mountain-west-cider",
    "name": "Mountain West Cider",
    "aliases": [
@@ -917,7 +994,7 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
-   "image": null,
+   "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1139,6 +1216,22 @@
    "website": "https://redbuttegarden.org/concerts/",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Entry_-_Red_Butte_Garden_and_Arboretum_-_DSC07474.JPG/960px-Entry_-_Red_Butte_Garden_and_Arboretum_-_DSC07474.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Red+Butte+Garden+Amphitheatre%2C+300+Wakara+Way%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "red-lotus",
+   "name": "Red Lotus Entertainment",
+   "aliases": [
+    "Red Lotus",
+    "Red Lotus Entertainment - Salt Lake City"
+   ],
+   "kind": "Event hall",
+   "capacity": null,
+   "address": "2601 S 2700 W, Suite 600",
+   "city": "West Valley City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Red+Lotus+Entertainment%2C+2601+S+2700+W%2C+Suite+600%2C+West+Valley+City%2C+UT"
   },
   {
    "slug": "rice-eccles-stadium",
@@ -1395,7 +1488,7 @@
    "city": "West Valley City",
    "age_policy": "21_plus",
    "website": "https://westernerslc.com/",
-   "image": null,
+   "image": "https://westernerslc.com/wp-content/uploads/2026/11/christmas-eve-1-1024x577.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
   },
   {
