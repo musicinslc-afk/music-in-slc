@@ -205,6 +205,7 @@ def parse(html: str, page_url: str, source: str, default_venue: Optional[str] = 
                 title=title,
                 starts_at=starts,
                 doors_at=parse_dt(ev.get("doorTime"), default_time=None),
+                ends_at=parse_dt(ev.get("endDate"), default_time=None),
                 venue_name=venue_name,
                 city=city,
                 artists=performers,
