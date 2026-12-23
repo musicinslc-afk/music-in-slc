@@ -61,6 +61,19 @@ MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
 _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 
 
+_WIX_FILL = re.compile(r"(static\.wixstatic\.com/media/[^/]+/v1/fill/)w_(\d+),h_(\d+),[^/]*/")
+
+
+def readable_image(url: str) -> str:
+    """Wix pages show a small, sometimes blurred copy of a picture in a format the AI reader can't take
+    (AVIF). Ask for the same picture large enough to read, in its own format."""
+    def bigger(m: re.Match) -> str:
+        w, h = int(m.group(2)), int(m.group(3))
+        k = max(1.0, 1500 / max(w, h, 1))
+        return f"{m.group(1)}w_{round(w * k)},h_{round(h * k)},al_c,q_90/"
+    return _WIX_FILL.sub(bigger, url)
+
+
 def image_urls(html: str, base_url: str) -> list[str]:
     """Content image addresses on a page, largest srcset candidate first choice."""
     soup = BeautifulSoup(html, "html.parser")
@@ -71,11 +84,13 @@ def image_urls(html: str, base_url: str) -> list[str]:
         src = None
         srcset = img.get("srcset") or img.get("data-srcset")
         if srcset:
-            src = srcset.split(",")[-1].strip().split(" ")[0]
+            # Addresses can hold commas themselves (Wix), so candidates end at their size ("2x", "800w")
+            sized = re.findall(r"(\S+)\s+[\d.]+[wx]\s*(?:,|$)", srcset)
+            src = sized[-1] if sized else srcset.strip().split(" ")[0]
         src = src or img.get("data-src") or img.get("src")
         if not src or src.startswith("data:") or _SKIP_IMAGE.search(src) or _SKIP_IMAGE.search(img.get("alt") or ""):
             continue
-        url = urljoin(base_url, src)
+        url = readable_image(urljoin(base_url, src))
         if url not in found:
             found.append(url)
     return found[:MAX_IMAGE_CANDIDATES]

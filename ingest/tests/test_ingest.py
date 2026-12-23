@@ -1247,3 +1247,13 @@ class TestLineupPosters(unittest.TestCase):
             out = venue_page.scrape(venue, lambda s: None)
         self.assertEqual([s.title for s in out.shows], ["Michelle Moonshine"])
         self.assertEqual(music_filter.apply([show("Michelle Moonshine", 3)]), [])
+
+    def test_wix_poster_address(self):
+        from slclive.sources import venue_page
+        wix = "https://static.wixstatic.com/media/b_c~mv2.png/v1/fill/w_{},h_{},al_c,q_90,usm_1.20_1.00_0.01,blur_2,enc_avif,quality_auto/SCHEDULE%20(24).png"
+        small, large = wix.format(600, 750), wix.format(1200, 1500)
+        want = ["https://static.wixstatic.com/media/b_c~mv2.png/v1/fill/w_1200,h_1500,al_c,q_90/SCHEDULE%20(24).png"]
+        for html in (f'<img src="{small}" srcset="{small} 1x, {large} 2x">', f'<img src="{small}">'):
+            self.assertEqual(venue_page.image_urls(html, "https://bar.example/"), want)
+        plain = '<img srcset="/a-300.jpg 300w, /a-1200.jpg 1200w">'
+        self.assertEqual(venue_page.image_urls(plain, "https://bar.example/"), ["https://bar.example/a-1200.jpg"])
