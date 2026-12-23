@@ -114,7 +114,7 @@ class TestScheduleImages(unittest.TestCase):
         from slclive.sources import venue_page
         from slclive.normalize import Venue
         v = Venue(slug="bar", name="Bar", calendar_urls=["https://bar.example/"], schedule_images=True)
-        show = Show(title="Band", artists=["Band"], starts_at=datetime(2026, 12, 5, 21, tzinfo=TZ),
+        show = Show(title="Band", artists=["Band"], starts_at=datetime.now(TZ) + timedelta(days=5),
                     venue_name="Bar", source="venue:bar", flyer_index=1)
         page = mock.Mock(text="<html><body><p>Live music this month</p></body></html>")
         with mock.patch.object(venue_page.fetch, "get", return_value=page), \
@@ -1230,3 +1230,20 @@ class TestRateLimits(unittest.TestCase):
         out, slept, again, left = self.run_get((429, {"retry-after": "3600"}), (200,))
         self.assertIsInstance(out, Exception)
         self.assertEqual((slept, again, left), ([], "RateLimited", 1))
+
+
+class TestLineupPosters(unittest.TestCase):
+    def test_band_names_kept_and_past_dates_dropped(self):
+        from slclive.sources import venue_page
+        now = datetime.now(TZ)
+        def show(title, days): return Show(title=title, starts_at=now + timedelta(days=days), venue_name="Gracie's", source="v")
+        read = [show("Michelle Moonshine", 3), show("Karaoke", 4), show("Twilight Trivia", 5), show("Ky & The Jellies", 345), show("Guillotine", -17)]
+        venue = Venue(slug="gracies", name="Gracie's", calendar_urls=["https://g.example/"], strategy="render",
+                      schedule_images=True, music_only=True)
+        with mock.patch.object(venue_page.render, "get_html", lambda u: "<p>Events</p>"), \
+                mock.patch.object(venue_page, "schedule_images", lambda *a: [("image/png", b"x")]), \
+                mock.patch.object(venue_page.ai_extract, "available", lambda: True), \
+                mock.patch.object(venue_page.ai_extract, "extract", lambda *a, **k: read):
+            out = venue_page.scrape(venue, lambda s: None)
+        self.assertEqual([s.title for s in out.shows], ["Michelle Moonshine"])
+        self.assertEqual(music_filter.apply([show("Michelle Moonshine", 3)]), [])

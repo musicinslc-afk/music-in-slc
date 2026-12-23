@@ -195,8 +195,9 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
                                    context=context, images=images or None)
         # A monthly lineup poster is not one show's flyer
         if images:
-            latest = datetime.now(TZ) + timedelta(days=MAX_LINEUP_DAYS)
-            shows = [replace(s, flyer_index=0) for s in shows if s.starts_at <= latest]
+            now = datetime.now(TZ)
+            first, last = now - timedelta(days=1), now + timedelta(days=MAX_LINEUP_DAYS)
+            shows = [replace(s, flyer_index=0) for s in shows if first <= s.starts_at <= last]
         result.shows = shows
         result.method = f"ai ({len(images)} schedule images)" if images else "ai"
     return result
