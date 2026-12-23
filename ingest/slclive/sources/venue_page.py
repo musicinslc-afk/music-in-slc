@@ -56,7 +56,7 @@ MAX_IMAGE_CANDIDATES = 12
 MAX_SCHEDULE_IMAGES = 4
 MIN_IMAGE_BYTES = 25_000          # logos and icons are smaller than a readable poster
 MAX_LINEUP_DAYS = 120             # further out means a past date was read as next year's
-LINEUP_RULES = b"lineup-3"        # change to have unchanged posters read again under new rules
+LINEUP_RULES = b"lineup-4"        # change to have unchanged posters read again under new rules
 MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
 _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 
@@ -210,8 +210,8 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
         context = f"This is the events page for {venue.name} in {venue.city or 'Salt Lake County'}, Utah."
         if images:
             context += (" The attached images are from the page; read any lineup or schedule poster in them"
-                        " for dated shows. A month's lineup poster covers the current or coming month: skip its"
-                        " dates before today, and never move them to next year."
+                        " for dated shows. For a month's lineup, use the year that puts that month closest to today,"
+                        " and record every date on it, including ones already past; past dates are removed later."
                         " Go through the poster line by line. A line that gives only a date, a name and a time is a live"
                         " band or DJ: record every such line, and each act as its own show when a line lists two."
                         " Leave out karaoke, trivia, opening hours and closings.")
