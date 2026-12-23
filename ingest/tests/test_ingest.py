@@ -1278,3 +1278,32 @@ class TestLineupPosters(unittest.TestCase):
                     mock.patch.object(venue_page.ai_extract, "extract", side_effect=answers):
                 out = venue_page.scrape(v, lambda s: None)
             self.assertEqual((len(out.shows), bool(out.content_hash)), (found, remembered))
+
+
+class TestMissingStartTimes(unittest.TestCase):
+    def show(self, title="Santa\u2019s Afterparty", description=None, when="2026-12-25T00:00:00-07:00"):
+        return Show(title=title, starts_at=parse_dt(when), venue_name="The Westerner", source="venue:the-westerner",
+                    description=description)
+
+    def test_time_from_description_or_venue(self):
+        from slclive.sources.venue_page import fill_start
+        for text, want in ((None, 21), ("Line Dance Lessons 7-9PM & LIVE MUSIC with Fox Brother's Band! $15 Cover.", 21),
+                           ("7-8PM Beginner Line Dance Class, 8PM-close live music and open dancing", 20)):
+            s = self.show(description=text)
+            fill_start(s, "21:00")
+            self.assertEqual((s.starts_at.day, s.starts_at.hour), (25, want), text)
+        timed = self.show(when="2026-12-25T19:30:00-07:00")
+        fill_start(timed, "21:00")
+        self.assertEqual(timed.starts_at.hour, 19)
+
+    def test_stored_midnight_listing_gets_the_time(self):
+        db = DB(dry_run=True)
+        db._existing = {}
+        db.upsert_show(resolve(self.show()))
+        self.assertEqual(db.upsert_show(resolve(self.show(when="2026-12-25T21:00:00-07:00"))), "updated")
+        self.assertEqual(len(db._existing), 1)
+        row = next(iter(db._existing.values()))
+        self.assertEqual(datetime.fromisoformat(row["starts_at"]).astimezone(TZ).hour, 21)
+        # A later midnight read doesn't undo it
+        db.upsert_show(resolve(self.show()))
+        self.assertEqual(datetime.fromisoformat(row["starts_at"]).astimezone(TZ).hour, 21)

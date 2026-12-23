@@ -14,7 +14,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, clean, headliner_key, load_venues, match_venue, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, clean, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -67,9 +67,18 @@ def _same_named_event(a: Optional[str], b: Optional[str]) -> bool:
     return len(small) >= 2 and small <= large
 
 
+def _untimed(row: dict) -> bool:
+    """Stored at midnight because its source gave no start time."""
+    at = row.get("starts_at")
+    try:
+        return is_midnight(at if isinstance(at, datetime) else datetime.fromisoformat(str(at)))
+    except (TypeError, ValueError):
+        return False
+
+
 def same_show(a: dict, b: dict) -> bool:
     """Whether two rows with the same venue and night describe one show."""
-    if _minutes_apart(a.get("starts_at"), b.get("starts_at")) > SAME_SHOW_MINUTES:
+    if _untimed(a) == _untimed(b) and _minutes_apart(a.get("starts_at"), b.get("starts_at")) > SAME_SHOW_MINUTES:
         return False
     head_a = (a.get("fingerprint") or "||").split("|", 2)[2].split("~")[0]
     head_b = (b.get("fingerprint") or "||").split("|", 2)[2].split("~")[0]
@@ -327,6 +336,8 @@ class DB:
                   "city", "artist_url", "genres"):
             if dup.get(k) not in (None, "", []) and keep.get(k) in (None, "", []):
                 changes[k] = dup[k]
+        if _untimed(keep) and not _untimed(dup):
+            changes["starts_at"] = dup["starts_at"]
         if dup.get("description") and (not keep.get("description") or (
                 _truncated(keep["description"]) and not _truncated(dup["description"]))):
             changes["description"] = dup["description"]
@@ -446,6 +457,8 @@ class DB:
                   "doors_at", "venue_id", "city", "artist_url"):
             if row.get(k) not in (None, "", []) and match.get(k) in (None, "", []):
                 changes[k] = row[k]
+        if _untimed(match) and not _untimed(row):
+            changes["starts_at"] = row["starts_at"]
         # A full description replaces a cut-off teaser
         if (row.get("description") and _truncated(match.get("description"))
                 and not _truncated(row["description"])):
