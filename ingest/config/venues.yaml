@@ -327,6 +327,7 @@ venues:
     calendar_urls: [https://thehogwallow.com/music/all-upcoming-live-music/]
     parser: hogwallow      # local bands five nights a week; no ticketing
     strategy: auto
+    read_every_hours: 20   # the site limits requests (429), so read it about once a day
     expect_shows_within_days: 7
 
   - slug: drift-lounge

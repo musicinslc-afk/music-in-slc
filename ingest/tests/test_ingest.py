@@ -1148,3 +1148,85 @@ class TestSportsAndReviews(unittest.TestCase):
         self.assertIn("date or time (1)", text)
         self.assertIn("last year's date", text)
         self.assertEqual(review_stats.summarize([], 30), [])
+
+
+class TestCleanup(unittest.TestCase):
+    def stored(self, *rows):
+        db = DB(dry_run=True)
+        db._existing = {str(i): {"id": str(i), "status": "published", "sources": ["x"], **r} for i, r in enumerate(rows)}
+        return db
+
+    def test_html_codes_in_names(self):
+        from slclive.normalize import clean
+        self.assertEqual(clean("Santa&#8217;s Afterparty"), "Santa\u2019s Afterparty")
+        self.assertEqual(clean("Rock &amp;#038; Roll"), "Rock & Roll")
+        self.assertEqual(clean("Q&A; R&B Night & Friends"), "Q&A; R&B Night & Friends")
+
+    def test_stored_names_and_products(self):
+        db = self.stored({"title": "Santa&#8217;s Afterparty", "artists": ["Santa&#8217;s Afterparty"]},
+                         {"title": "2027 PREMIUM SEASON TICKETS WAITLIST"},
+                         {"title": "Waitlist", "sources": ["submission"]}, {"title": "Ganymede"})
+        self.assertEqual(db.tidy_stored(), (1, 1))
+        self.assertEqual(db._existing["0"]["title"], "Santa\u2019s Afterparty")
+        self.assertEqual([r["status"] for r in db._existing.values()],
+                         ["published", "rejected", "published", "published"])
+        self.assertEqual(db.tidy_stored(), (0, 0))
+
+    def test_same_event_described_differently(self):
+        def row(title):
+            s = resolve(Show(title=title, starts_at=parse_dt("2026-12-23T19:00:00-07:00"), venue_name="The DLC", source="x"))
+            return {"title": s.title, "artists": s.artists, "starts_at": s.starts_at, "fingerprint": s.fingerprint}
+        self.assertTrue(same_show(row("Holidaze: Music & Comedy"), row("Holidaze: A Holiday Comedy & Music Showcase")))
+        self.assertFalse(same_show(row("Utah Symphony: Mozart & Haydn"), row("Utah Symphony: Holst The Planets")))
+        self.assertFalse(same_show(row("Holidaze: Music & Comedy"), row("Holidaze: Drag Brunch")))
+
+    def test_merge_records_a_forward(self):
+        base = {"venue_name": "The DLC", "starts_at": "2026-12-23T19:00:00-07:00", "status": "published"}
+        db = DB(dry_run=True)
+        db.dry_run = False
+        db._existing = {
+            "the-dlc|2026-12-23|a": {**base, "id": "a", "title": "Holidaze: Music & Comedy", "sources": ["mato", "krcl"]},
+            "the-dlc|2026-12-23|b": {**base, "id": "b", "title": "Holidaze: A Holiday Comedy & Music Showcase", "sources": ["x"]}}
+        calls = []
+        db._get = lambda *a: []
+        db._patch = lambda table, match, values: calls.append(("patch", table, match, values))
+        db._post = lambda table, rows, **k: calls.append(("post", table, rows))
+        db.s = type("S", (), {"delete": lambda self, url, **k: calls.append(("delete",)) or type("R", (), {"status_code": 204})()})()
+        self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertIn(("post", "event_redirects", {"old_id": "b", "new_id": "a"}), calls)
+        self.assertEqual(calls[-1], ("delete",))
+
+
+class TestRateLimits(unittest.TestCase):
+    def run_get(self, *answers):
+        from unittest import mock
+        from slclive import fetch
+        class R:
+            def __init__(self, status, headers=None): self.status_code, self.headers = status, headers or {}
+            def raise_for_status(self):
+                if self.status_code >= 400: raise RuntimeError(self.status_code)
+        queue, slept = [R(*a) for a in answers], []
+        self.addCleanup(fetch._refused.clear)
+        with mock.patch.object(fetch, "_get", lambda *a, **k: queue.pop(0)), \
+                mock.patch.object(fetch.time, "sleep", slept.append):
+            try:
+                out = fetch.get("https://limits.example/a", check_robots=False).status_code
+            except Exception as e:
+                out = e
+            again = None
+            if isinstance(out, Exception):
+                try:
+                    fetch.get("https://limits.example/b", check_robots=False)
+                except Exception as e:
+                    again = type(e).__name__
+        fetch._last_hit.pop("limits.example", None)
+        return out, slept, again, len(queue)
+
+    def test_waits_as_asked(self):
+        out, slept, _, _ = self.run_get((429, {"retry-after": "30"}), (200,))
+        self.assertEqual((out, slept), (200, [30]))
+
+    def test_long_wait_stops_requests_to_that_site(self):
+        out, slept, again, left = self.run_get((429, {"retry-after": "3600"}), (200,))
+        self.assertIsInstance(out, Exception)
+        self.assertEqual((slept, again, left), ([], "RateLimited", 1))

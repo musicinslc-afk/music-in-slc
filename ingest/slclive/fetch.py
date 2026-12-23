@@ -19,10 +19,21 @@ _session.headers.update({"User-Agent": settings.USER_AGENT, "Accept-Language": "
 _robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
 _last_hit: dict[str, float] = {}
 MIN_GAP_SECONDS = 2.0
+MAX_RETRY_AFTER = 60          # a site asking for a longer wait than this is left for the next run
+_refused: set[str] = set()    # hosts that kept answering "too many requests" this run
 
 
 class RobotsDisallowed(Exception):
     pass
+
+
+class RateLimited(Exception):
+    pass
+
+
+def _retry_after(r: requests.Response) -> Optional[int]:
+    value = (r.headers.get("retry-after") or "").strip()
+    return int(value) if value.isdigit() else None
 
 
 # Some sites (krcl.org, for one) send their certificate without the intermediate that links it to
@@ -94,6 +105,7 @@ def _allowed(url: str) -> bool:
                 _robots[host] = rp
         except requests.RequestException:
             _robots[host] = None
+        _last_hit[parts.netloc] = time.monotonic()   # robots.txt counts as a request too
     rp = _robots[host]
     return True if rp is None else rp.can_fetch(settings.USER_AGENT, url)
 
@@ -102,7 +114,9 @@ def get(url: str, *, params: dict | None = None, check_robots: bool = True, time
     if check_robots and not _allowed(url):
         raise RobotsDisallowed(f"robots.txt disallows {url}")
     host = urlparse(url).netloc
-    wait = MIN_GAP_SECONDS - (time.monotonic() - _last_hit.get(host, 0))
+    if host in _refused:
+        raise RateLimited(f"{host} asked for fewer requests; trying again next run")
+    wait = MIN_GAP_SECONDS - (time.monotonic() - _last_hit.get(host, float("-inf")))
     if wait > 0:
         time.sleep(wait)
     for attempt in range(3):
@@ -110,7 +124,10 @@ def get(url: str, *, params: dict | None = None, check_robots: bool = True, time
             r = _get(url, params=params, timeout=timeout)
             _last_hit[host] = time.monotonic()
             if r.status_code == 429 or r.status_code >= 500:
-                time.sleep(5 * (attempt + 1))
+                asked = _retry_after(r) or 0
+                if asked > MAX_RETRY_AFTER or attempt == 2:
+                    break
+                time.sleep(max(asked, 5 * (attempt + 1)))
                 continue
             r.raise_for_status()
             return r
@@ -118,5 +135,7 @@ def get(url: str, *, params: dict | None = None, check_robots: bool = True, time
             if attempt == 2:
                 raise
             time.sleep(5 * (attempt + 1))
+    if r.status_code == 429:
+        _refused.add(host)
     r.raise_for_status()
     return r

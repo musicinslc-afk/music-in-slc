@@ -150,6 +150,23 @@ class TestPages(unittest.TestCase):
         self.build([event(1)])
         self.assertFalse((self.web / "show" / f"{event(2)['id']}.html").exists())
 
+    def test_merged_listing_forwards(self):
+        kept, other = event(1, title=NASTY), event(2)
+        gone = {**event(3)}
+        data = {"events": [kept, other], "venues": [], "artists": [], "redirects": [
+            {"old_id": gone["id"], "new_id": kept["id"]},          # merged
+            {"old_id": other["id"], "new_id": kept["id"]},         # still has its own page
+            {"old_id": "../x", "new_id": kept["id"]},              # not an id
+            {"old_id": event(4)["id"], "new_id": event(5)["id"]}]}  # target isn't public
+        self.assertEqual(bp.build(self.web, data, NOW, "abc12345", min_upcoming=1)["forwards"], 1)
+        page = self.page(gone)
+        self.assertIn(f'content="0; url=/show/{kept["id"]}.html"', page)
+        self.assertIn(f'<link rel="canonical" href="https://musicinslc.com/show/{kept["id"]}.html">', page)
+        self.assertNotIn("<script", page)
+        self.assertIn("Band 2", self.page(other))
+        self.assertFalse((self.web / "show" / f"{event(4)['id']}.html").exists())
+        self.assertNotIn(gone["id"], (self.web / "sitemap.xml").read_text() + (self.web / "show" / "index.json").read_text())
+
     def test_too_few_shows_stops_the_publish(self):
         with self.assertRaises(SystemExit):
             bp.build(self.web, {"events": [event(1)], "venues": [], "artists": []}, NOW)

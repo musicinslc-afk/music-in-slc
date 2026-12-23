@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from . import fetch, settings
 
+QUIET_MS = 20000
 _browser = None
 _playwright = None
 
@@ -46,7 +47,14 @@ def get_html(url: str, timeout_ms: int = 45000) -> str:
         time.sleep(wait)
     page = _get_browser().new_page(user_agent=settings.USER_AGENT)
     try:
-        page.goto(url, wait_until="networkidle", timeout=timeout_ms)
+        # Some pages never go quiet (chat widgets, trackers, video), so the page only has to load.
+        # Its calendar then gets a while to draw, and whatever is there is read.
+        page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        try:
+            page.wait_for_load_state("networkidle", timeout=QUIET_MS)
+        except Exception as e:
+            if type(e).__name__ != "TimeoutError":
+                raise
         return page.content()
     finally:
         fetch._last_hit[host] = time.monotonic()

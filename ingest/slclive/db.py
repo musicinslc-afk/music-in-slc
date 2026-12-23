@@ -14,7 +14,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TZ, Venue, headliner_key, load_venues, match_venue, similar
+from .normalize import TICKET_PRODUCT, TZ, Venue, clean, headliner_key, load_venues, match_venue, similar, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -52,6 +52,21 @@ def _title_key(row: dict) -> str:
     return re.sub(r"[^a-z0-9]+", "", re.sub(r"^the\s+", "", (row.get("title") or "").lower()))[:60]
 
 
+_NAME_FILLER = {"a", "an", "the", "and", "of", "at", "in", "with", "for", "live"}
+
+
+def _same_named_event(a: Optional[str], b: Optional[str]) -> bool:
+    """"Holidaze: Music & Comedy" and "Holidaze: A Holiday Comedy & Music Showcase": the same name
+    before the colon, and one description's words (two or more) all found in the other's."""
+    (lead_a, _, rest_a), (lead_b, _, rest_b) = (a or "").partition(":"), (b or "").partition(":")
+    lead = _title_key({"title": lead_a})
+    if len(lead) < 5 or lead != _title_key({"title": lead_b}):
+        return False
+    wa, wb = ({w for w in re.findall(r"[a-z0-9]+", r.lower())} - _NAME_FILLER for r in (rest_a, rest_b))
+    small, large = sorted((wa, wb), key=len)
+    return len(small) >= 2 and small <= large
+
+
 def same_show(a: dict, b: dict) -> bool:
     """Whether two rows with the same venue and night describe one show."""
     if _minutes_apart(a.get("starts_at"), b.get("starts_at")) > SAME_SHOW_MINUTES:
@@ -59,7 +74,7 @@ def same_show(a: dict, b: dict) -> bool:
     head_a = (a.get("fingerprint") or "||").split("|", 2)[2].split("~")[0]
     head_b = (b.get("fingerprint") or "||").split("|", 2)[2].split("~")[0]
     title_a, title_b = _title_key(a), _title_key(b)
-    if _close(title_a, title_b):
+    if _close(title_a, title_b) or _same_named_event(a.get("title"), b.get("title")):
         return True
     # Two programs led by the same orchestra or host are different shows when their names differ
     named_apart = title_a not in (head_a, "") and title_b not in (head_b, "") and len(title_a) >= 4 and len(title_b) >= 4
@@ -161,6 +176,14 @@ class DB:
                                           "content_hash": "not.is.null", "order": "ran_at.desc", "limit": 1,
                                           "select": "content_hash"})
         return rows[0]["content_hash"] if rows else None
+
+    def read_within(self, source: str, hours: Optional[int]) -> bool:
+        """Whether this source was tried, successfully or not, in the last `hours`."""
+        if not hours:
+            return False
+        since = datetime.now(TZ) - timedelta(hours=hours)
+        return bool(self._get("source_runs", {"source": f"eq.{source}", "select": "ran_at", "limit": 1,
+                                              "ran_at": f"gte.{since.isoformat(timespec='seconds')}"}))
 
     def confirm_unchanged(self, source: str, content_hash: str) -> None:
         """An unchanged page still lists what it listed when it was last read, so those shows count as
@@ -332,6 +355,13 @@ class DB:
                            prefer="resolution=ignore-duplicates,return=minimal")
         except Exception:
             pass    # plans table not set up yet
+        # The removed listing's page forwards to the one that stays, as do pages already forwarding to it
+        try:
+            self._patch("event_redirects", {"new_id": dup["id"]}, {"new_id": keep["id"]})
+            self._post("event_redirects", {"old_id": dup["id"], "new_id": keep["id"]},
+                       params={"on_conflict": "old_id"}, prefer="resolution=merge-duplicates,return=minimal")
+        except Exception:
+            pass    # migration 012 hasn't run yet
         r = self.s.delete(f"{self.base}/events", params={"id": f"eq.{dup['id']}"}, timeout=60)
         if r.status_code >= 400:
             raise RuntimeError(f"events delete failed: {r.status_code} {r.text[:300]}")
@@ -368,6 +398,26 @@ class DB:
                 row["status"] = "rejected"
                 cleared += 1
         return cleared
+
+    def tidy_stored(self) -> tuple[int, int]:
+        """Fix listings stored before a cleaning rule existed: decode HTML codes left in names, and take
+        ticket products (season tickets, waitlists) off the calendar. Returns (names fixed, products removed)."""
+        fixed = removed = 0
+        for row in self._load_existing().values():
+            if "id" not in row or row.get("status") not in ("published", "pending"):
+                continue
+            title, artists = row.get("title") or "", row.get("artists") or []
+            if TICKET_PRODUCT.search(title) and "submission" not in (row.get("sources") or []):
+                self._patch("events", {"id": row["id"]},
+                            {"status": "rejected", "review_notes": "Filtered automatically: not a show"})
+                row["status"] = "rejected"
+                removed += 1
+            elif unescape(title) != title or any(unescape(a) != a for a in artists):
+                changes = {"title": clean(title), "artists": [clean(a) for a in artists]}
+                self._patch("events", {"id": row["id"]}, changes)
+                row.update(changes)
+                fixed += 1
+        return fixed, removed
 
     def has_own_genres(self, show: Show, venue: Optional[Venue]) -> bool:
         """True when the stored listing already has genres that aren't just a venue default, so the

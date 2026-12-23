@@ -77,7 +77,17 @@ def load_live(web: Path, now: datetime) -> dict:
                                        f"&starts_at=gte.{since}&order=starts_at.asc,id.asc"),
         "venues": fetch_all(base, key, "venues?select=id,name,address,city&order=id.asc"),
         "artists": load_artists(base, key),
+        "redirects": load_redirects(base, key),
     }
+
+
+def load_redirects(base: str, key: str) -> list[dict]:
+    try:
+        return fetch_all(base, key, "event_redirects?select=old_id,new_id&order=old_id.asc")
+    except urllib.error.HTTPError as err:
+        if err.code != 404:
+            raise
+        return []    # the table isn't there until migration 012 has run
 
 
 def load_artists(base: str, key: str) -> list[dict]:
@@ -548,6 +558,23 @@ def sitemap(entries: list[tuple[str, str | None]]) -> str:
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
 
 
+def forward_page(e: dict) -> str:
+    """A merged listing's old address: sends people and search engines to the listing that was kept."""
+    path = f"/show/{e['id']}.html"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(e['title'])} · Music in SLC</title>
+<link rel="canonical" href="{esc(SITE + path)}">
+<meta http-equiv="refresh" content="0; url={esc(path)}">
+</head>
+<body><p>This listing moved: <a href="{esc(path)}">{esc(e['title'])} at {esc(e['venue_name'])}</a></p></body>
+</html>
+"""
+
+
 def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming: int = MIN_UPCOMING) -> dict:
     directory = json.loads((web / "venues.json").read_text(encoding="utf-8"))["venues"]
     genres = {g["id"]: g["label"] for g in json.loads((web / "genres.json").read_text(encoding="utf-8"))["genres"]}
@@ -586,6 +613,13 @@ def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming:
         html = show_page(e, places, artists, more, genres, now, version)
         with_data += 'type="application/ld+json"' in html
         (web / "show" / f"{e['id']}.html").write_text(html, encoding="utf-8")
+    by_id = {str(e["id"]): e for e in events}
+    forwards = 0
+    for r in data.get("redirects") or []:
+        old, target = str(r.get("old_id") or ""), by_id.get(str(r.get("new_id")))
+        if target and ID_RE.match(old) and old not in by_id:
+            (web / "show" / f"{old}.html").write_text(forward_page(target), encoding="utf-8")
+            forwards += 1
     # The site only shares a show's own address once that page exists
     (web / "show" / "index.json").write_text(json.dumps([str(e["id"]) for e in events]), encoding="utf-8")
 
@@ -601,7 +635,7 @@ def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming:
     return {"show_pages": len(events), "upcoming": len(upcoming), "with_event_data": with_data,
             "without_street_address": sum(1 for e in upcoming if not places.address(e)[0]),
             "cancelled": sum(1 for e in upcoming if e["status"] == "cancelled"),
-            "venue_pages": len(places.directory), "sitemap_urls": len(entries)}
+            "forwards": forwards, "venue_pages": len(places.directory), "sitemap_urls": len(entries)}
 
 
 def main(argv: list[str] | None = None) -> int:
