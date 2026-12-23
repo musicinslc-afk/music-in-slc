@@ -982,6 +982,7 @@ venues:
     age_policy: 21_plus
     default_genres: [country]
     calendar_urls: [https://westernerslc.com/events/]
+    music_starts: "21:00"  # its events carry no start time; the site says bands play 9 to close
     music_only: true       # also line dance lessons and karaoke
     strategy: auto
     expect_shows_within_days: 14

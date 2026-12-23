@@ -116,6 +116,7 @@ Strategies:
 - `feeds_only` doesn't scrape a page; shows come from Ticketmaster, feeds, email and submissions.
 - `ticketsauce_partner:` reads a Ticketsauce seller's event list directly (Liquid Joe's).
 - `mato_venue:` the venue's page slug on ma.to, read by the Mato source.
+- `music_starts: "21:00"` for a venue whose events carry no start time: used unless the description says when the music starts.
 - `read_every_hours: N` for a site that limits requests: scheduled scrapes skip it until N hours after the last try. A run with `--only` still reads it.
 - `music_only: true` for mixed-use rooms: only events that clearly say music are kept, so drag shows, screenings, trivia and food trucks stay off the calendar.
 - `recurring:` standing weekly nights for venues that post no dated calendar, listed four weeks ahead with a note to check with the venue. Each entry takes `title`, `day`, `time`, and optionally `genres`, `free`, `url` and `description`.

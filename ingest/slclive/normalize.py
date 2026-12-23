@@ -114,6 +114,11 @@ def parse_dt(value, default_time: time | None = time(19, 0)) -> Optional[datetim
     return dt.astimezone(TZ)
 
 
+def is_midnight(dt: Optional[datetime]) -> bool:
+    """Calendars mark an event with no start time as starting at midnight."""
+    return bool(dt) and dt.astimezone(TZ).time() == time(0, 0)
+
+
 # ---------------------------------------------------------------------------
 # Venues
 # ---------------------------------------------------------------------------
@@ -138,6 +143,7 @@ class Venue:
     expect_shows_within_days: Optional[int] = None   # coverage watchdog: flag if nothing upcoming
     music_only: bool = False                # mixed-use room: keep live music, drop the rest
     read_every_hours: Optional[int] = None  # leave a site that limits requests alone for this long between reads
+    music_starts: Optional[str] = None      # "21:00": used when the venue's events come with no start time
     seasonal: bool = False                  # watchdog stays quiet in the off season (Oct through Mar)
     kind: Optional[str] = None              # for the Venues page: Bar, Club, Theater, Arena...
     capacity: Optional[int] = None          # approximate

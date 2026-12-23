@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 from .. import ai_extract, fetch, music_filter, render
 from ..models import Show
-from ..normalize import TZ, Venue
+from ..normalize import TZ, Venue, is_midnight
 from . import ics, jsonld, ticketsauce
 from .venue_parsers import PARSERS, recurring
 
@@ -143,8 +143,27 @@ def follow(links: list[str], source: str) -> list[Show]:
     return shows
 
 
+_MUSIC_AT = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*pm\s*(?:-|\u2013|to|til)\s*close\W{0,5}live music"
+                       r"|live music\b[^.!]{0,40}?\b(?:at|from|starts?)\s+(\d{1,2})(?::(\d{2}))?\s*pm", re.I)
+
+
+def fill_start(show: Show, usual: str) -> None:
+    """Give a show whose event has no start time the time its description states for the music, or the
+    venue's usual one."""
+    if not is_midnight(show.starts_at):
+        return
+    hour, minute = (int(n) for n in usual.split(":"))
+    m = _MUSIC_AT.search(show.description or "")
+    if m:
+        hour, minute = int(m.group(1) or m.group(3)) % 12 + 12, int(m.group(2) or m.group(4) or 0)
+    show.starts_at = show.starts_at.astimezone(TZ).replace(hour=hour, minute=minute)
+
+
 def scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> PageResult:
     result = _scrape(venue, previous_hash)
+    if venue.music_starts:
+        for show in result.shows:
+            fill_start(show, venue.music_starts)
     if venue.music_only:
         result.shows = music_filter.apply(result.shows, lineup="schedule images" in result.method)
     return result
