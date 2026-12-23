@@ -1,6 +1,7 @@
 """Cleaning, venue matching, county filtering and duplicate fingerprints."""
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -23,10 +24,23 @@ TZ = ZoneInfo(settings.TIMEZONE)
 # ---------------------------------------------------------------------------
 # Text helpers
 # ---------------------------------------------------------------------------
+_ENTITY = re.compile(r"&(?:#\d{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,31});", re.I)
+
+
+def unescape(text: str) -> str:
+    """Turn HTML codes some sites leave in plain text ("Santa&#8217;s") into characters. A bare "&" is
+    left alone; text encoded twice ("&amp;#8217;") is decoded twice."""
+    for _ in range(2):
+        if not _ENTITY.search(text):
+            break
+        text = _ENTITY.sub(lambda m: html.unescape(m.group(0)), text)
+    return text
+
+
 def clean(text: Optional[str]) -> Optional[str]:
     if text is None:
         return None
-    text = unicodedata.normalize("NFKC", str(text))
+    text = unicodedata.normalize("NFKC", unescape(str(text)))
     text = re.sub(r"\s+", " ", text).strip()
     return text or None
 
@@ -123,6 +137,7 @@ class Venue:
     mato_venue: Optional[str] = None        # the venue's page slug on ma.to (read by the Mato source)
     expect_shows_within_days: Optional[int] = None   # coverage watchdog: flag if nothing upcoming
     music_only: bool = False                # mixed-use room: keep live music, drop the rest
+    read_every_hours: Optional[int] = None  # leave a site that limits requests alone for this long between reads
     seasonal: bool = False                  # watchdog stays quiet in the off season (Oct through Mar)
     kind: Optional[str] = None              # for the Venues page: Bar, Club, Theater, Arena...
     capacity: Optional[int] = None          # approximate
@@ -204,6 +219,7 @@ def in_salt_lake_county(city: Optional[str]) -> bool:
 # Final pass
 # ---------------------------------------------------------------------------
 # Ticket sites list passes, gift cards and parking next to real shows
+TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist)\b", re.I)
 _NOT_A_SHOW = re.compile(
     r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|annual pass|membership|parking|"
     r"(all ages|21\+|vip) pass|merch(andise)? only|presale registration|"

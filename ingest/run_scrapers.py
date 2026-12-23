@@ -111,6 +111,9 @@ def main() -> int:
             continue
         if wanted and v.slug not in wanted:
             continue
+        if not wanted and db.read_within(f"venue:{v.slug}", v.read_every_hours):
+            print(f"skip venue:{v.slug:32} read in the last {v.read_every_hours} hours", file=sys.stderr)
+            continue
         def job(v=v):
             res = venue_page.scrape(v, db.last_hash)
             return res.shows, res.content_hash, res.method
@@ -141,6 +144,14 @@ def main() -> int:
             print(f"FAIL {source:38} {msg}", file=sys.stderr)
             if settings.DRY_RUN:
                 traceback.print_exc()
+
+    # Names and ticket products stored before a cleaning rule existed
+    try:
+        fixed, removed = db.tidy_stored()
+        if fixed or removed:
+            print(f"ok   {'stored listings':38} names fixed={fixed} removed={removed}", file=sys.stderr)
+    except Exception as e:
+        print(f"FAIL {'stored listings':38} {type(e).__name__}: {e}", file=sys.stderr)
 
     # Listings stored twice for one show (sources that order the bill differently) become one
     try:

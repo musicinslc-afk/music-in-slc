@@ -72,10 +72,17 @@ def add_genre_words(show: Show) -> None:
         show.raw_genres = sorted({m.lower() for m in GENRE_WORDS.findall(f"{show.title} {show.description or ''}")})
 
 
-def apply(shows: list[Show]) -> list[Show]:
+# Opening hours printed among the acts on a lineup poster: "Christmas Eve Open 2-10PM", "Closed Christmas Day"
+HOURS = re.compile(r"\bopen\b.*\d\s*(?:am|pm)\b|^closed\b|\bclosed$", re.I)
+
+
+def apply(shows: list[Show], lineup: bool = False) -> list[Show]:
+    """Keep the music. In a lineup poster most entries are just a band's name, and the AI reader was
+    already told to record only live music, so there only what clearly isn't music is dropped."""
     kept = []
     for show in shows:
-        if classify(show) != "music":
+        kind = classify(show)
+        if kind == "not_music" or (kind == "unclear" and (not lineup or HOURS.search(show.title or ""))):
             continue
         add_genre_words(show)
         kept.append(show)

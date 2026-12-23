@@ -16,7 +16,7 @@ from slclive.genres import map_genres  # noqa: E402
 from slclive import enrich  # noqa: E402
 from slclive.db import replaces_default  # noqa: E402
 from slclive.models import Show  # noqa: E402
-from slclive.normalize import TZ, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
+from slclive.normalize import TZ, Venue, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
 import json  # noqa: E402
 
 from slclive.sources import jsonld, krcl, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
@@ -114,7 +114,7 @@ class TestScheduleImages(unittest.TestCase):
         from slclive.sources import venue_page
         from slclive.normalize import Venue
         v = Venue(slug="bar", name="Bar", calendar_urls=["https://bar.example/"], schedule_images=True)
-        show = Show(title="Band", artists=["Band"], starts_at=datetime(2026, 12, 5, 21, tzinfo=TZ),
+        show = Show(title="Band", artists=["Band"], starts_at=datetime.now(TZ) + timedelta(days=5),
                     venue_name="Bar", source="venue:bar", flyer_index=1)
         page = mock.Mock(text="<html><body><p>Live music this month</p></body></html>")
         with mock.patch.object(venue_page.fetch, "get", return_value=page), \
@@ -1148,3 +1148,112 @@ class TestSportsAndReviews(unittest.TestCase):
         self.assertIn("date or time (1)", text)
         self.assertIn("last year's date", text)
         self.assertEqual(review_stats.summarize([], 30), [])
+
+
+class TestCleanup(unittest.TestCase):
+    def stored(self, *rows):
+        db = DB(dry_run=True)
+        db._existing = {str(i): {"id": str(i), "status": "published", "sources": ["x"], **r} for i, r in enumerate(rows)}
+        return db
+
+    def test_html_codes_in_names(self):
+        from slclive.normalize import clean
+        self.assertEqual(clean("Santa&#8217;s Afterparty"), "Santa\u2019s Afterparty")
+        self.assertEqual(clean("Rock &amp;#038; Roll"), "Rock & Roll")
+        self.assertEqual(clean("Q&A; R&B Night & Friends"), "Q&A; R&B Night & Friends")
+
+    def test_stored_names_and_products(self):
+        db = self.stored({"title": "Santa&#8217;s Afterparty", "artists": ["Santa&#8217;s Afterparty"]},
+                         {"title": "2027 PREMIUM SEASON TICKETS WAITLIST"},
+                         {"title": "Waitlist", "sources": ["submission"]}, {"title": "Ganymede"})
+        self.assertEqual(db.tidy_stored(), (1, 1))
+        self.assertEqual(db._existing["0"]["title"], "Santa\u2019s Afterparty")
+        self.assertEqual([r["status"] for r in db._existing.values()],
+                         ["published", "rejected", "published", "published"])
+        self.assertEqual(db.tidy_stored(), (0, 0))
+
+    def test_same_event_described_differently(self):
+        def row(title):
+            s = resolve(Show(title=title, starts_at=parse_dt("2026-12-23T19:00:00-07:00"), venue_name="The DLC", source="x"))
+            return {"title": s.title, "artists": s.artists, "starts_at": s.starts_at, "fingerprint": s.fingerprint}
+        self.assertTrue(same_show(row("Holidaze: Music & Comedy"), row("Holidaze: A Holiday Comedy & Music Showcase")))
+        self.assertFalse(same_show(row("Utah Symphony: Mozart & Haydn"), row("Utah Symphony: Holst The Planets")))
+        self.assertFalse(same_show(row("Holidaze: Music & Comedy"), row("Holidaze: Drag Brunch")))
+
+    def test_merge_records_a_forward(self):
+        base = {"venue_name": "The DLC", "starts_at": "2026-12-23T19:00:00-07:00", "status": "published"}
+        db = DB(dry_run=True)
+        db.dry_run = False
+        db._existing = {
+            "the-dlc|2026-12-23|a": {**base, "id": "a", "title": "Holidaze: Music & Comedy", "sources": ["mato", "krcl"]},
+            "the-dlc|2026-12-23|b": {**base, "id": "b", "title": "Holidaze: A Holiday Comedy & Music Showcase", "sources": ["x"]}}
+        calls = []
+        db._get = lambda *a: []
+        db._patch = lambda table, match, values: calls.append(("patch", table, match, values))
+        db._post = lambda table, rows, **k: calls.append(("post", table, rows))
+        db.s = type("S", (), {"delete": lambda self, url, **k: calls.append(("delete",)) or type("R", (), {"status_code": 204})()})()
+        self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertIn(("post", "event_redirects", {"old_id": "b", "new_id": "a"}), calls)
+        self.assertEqual(calls[-1], ("delete",))
+
+
+class TestRateLimits(unittest.TestCase):
+    def run_get(self, *answers):
+        from unittest import mock
+        from slclive import fetch
+        class R:
+            def __init__(self, status, headers=None): self.status_code, self.headers = status, headers or {}
+            def raise_for_status(self):
+                if self.status_code >= 400: raise RuntimeError(self.status_code)
+        queue, slept = [R(*a) for a in answers], []
+        self.addCleanup(fetch._refused.clear)
+        with mock.patch.object(fetch, "_get", lambda *a, **k: queue.pop(0)), \
+                mock.patch.object(fetch.time, "sleep", slept.append):
+            try:
+                out = fetch.get("https://limits.example/a", check_robots=False).status_code
+            except Exception as e:
+                out = e
+            again = None
+            if isinstance(out, Exception):
+                try:
+                    fetch.get("https://limits.example/b", check_robots=False)
+                except Exception as e:
+                    again = type(e).__name__
+        fetch._last_hit.pop("limits.example", None)
+        return out, slept, again, len(queue)
+
+    def test_waits_as_asked(self):
+        out, slept, _, _ = self.run_get((429, {"retry-after": "30"}), (200,))
+        self.assertEqual((out, slept), (200, [30]))
+
+    def test_long_wait_stops_requests_to_that_site(self):
+        out, slept, again, left = self.run_get((429, {"retry-after": "3600"}), (200,))
+        self.assertIsInstance(out, Exception)
+        self.assertEqual((slept, again, left), ([], "RateLimited", 1))
+
+
+class TestLineupPosters(unittest.TestCase):
+    def test_band_names_kept_and_past_dates_dropped(self):
+        from slclive.sources import venue_page
+        now = datetime.now(TZ)
+        def show(title, days): return Show(title=title, starts_at=now + timedelta(days=days), venue_name="Gracie's", source="v")
+        read = [show("Michelle Moonshine", 3), show("Karaoke", 4), show("Christmas Eve Open 2-10PM", 1), show("Closed Christmas Day", 2), show("Twilight Trivia", 5), show("Ky & The Jellies", 345), show("Guillotine", -17)]
+        venue = Venue(slug="gracies", name="Gracie's", calendar_urls=["https://g.example/"], strategy="render",
+                      schedule_images=True, music_only=True)
+        with mock.patch.object(venue_page.render, "get_html", lambda u: "<p>Events</p>"), \
+                mock.patch.object(venue_page, "schedule_images", lambda *a: [("image/png", b"x")]), \
+                mock.patch.object(venue_page.ai_extract, "available", lambda: True), \
+                mock.patch.object(venue_page.ai_extract, "extract", lambda *a, **k: read):
+            out = venue_page.scrape(venue, lambda s: None)
+        self.assertEqual([s.title for s in out.shows], ["Michelle Moonshine"])
+        self.assertEqual(music_filter.apply([show("Michelle Moonshine", 3)]), [])
+
+    def test_wix_poster_address(self):
+        from slclive.sources import venue_page
+        wix = "https://static.wixstatic.com/media/b_c~mv2.png/v1/fill/w_{},h_{},al_c,q_90,usm_1.20_1.00_0.01,blur_2,enc_avif,quality_auto/SCHEDULE%20(24).png"
+        small, large = wix.format(600, 750), wix.format(1200, 1500)
+        want = ["https://static.wixstatic.com/media/b_c~mv2.png/v1/fill/w_1200,h_1500,al_c,q_90/SCHEDULE%20(24).png"]
+        for html in (f'<img src="{small}" srcset="{small} 1x, {large} 2x">', f'<img src="{small}">'):
+            self.assertEqual(venue_page.image_urls(html, "https://bar.example/"), want)
+        plain = '<img srcset="/a-300.jpg 300w, /a-1200.jpg 1200w">'
+        self.assertEqual(venue_page.image_urls(plain, "https://bar.example/"), ["https://bar.example/a-1200.jpg"])
