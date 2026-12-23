@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Callable, Optional
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 
 from bs4 import BeautifulSoup
 
@@ -56,12 +56,15 @@ MAX_IMAGE_CANDIDATES = 12
 MAX_SCHEDULE_IMAGES = 4
 MIN_IMAGE_BYTES = 25_000          # logos and icons are smaller than a readable poster
 MAX_LINEUP_DAYS = 120             # further out means a past date was read as next year's
-LINEUP_RULES = b"lineup-2"        # change to have unchanged posters read again under new rules
+LINEUP_RULES = b"lineup-4"        # change to have unchanged posters read again under new rules
 MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
 _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 
 
 _WIX_FILL = re.compile(r"(static\.wixstatic\.com/media/[^/]+/v1/fill/)w_(\d+),h_(\d+),[^/]*/")
+
+
+_SCHEDULE_NAME = re.compile(r"schedule|calendar|line-?_?up", re.I)
 
 
 def readable_image(url: str) -> str:
@@ -99,7 +102,10 @@ def image_urls(html: str, base_url: str) -> list[str]:
 def schedule_images(html: str, base_url: str) -> list[tuple[str, bytes]]:
     """Download a page's larger images so the AI reader can read lineup posters."""
     images: list[tuple[str, bytes]] = []
-    for url in image_urls(html, base_url):
+    urls = image_urls(html, base_url)
+    # A picture named as the schedule is the poster; food and room photos beside it only distract the reader
+    urls = [u for u in urls if _SCHEDULE_NAME.search(unquote(u.rsplit("/", 1)[-1]))] or urls
+    for url in urls:
         try:
             r = fetch.get(url)
         except Exception:
@@ -204,15 +210,22 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
         context = f"This is the events page for {venue.name} in {venue.city or 'Salt Lake County'}, Utah."
         if images:
             context += (" The attached images are from the page; read any lineup or schedule poster in them"
-                        " for dated shows. A month's lineup poster covers the current or coming month: skip its"
-                        " dates before today, and never move them to next year.")
-        shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
-                                   context=context, images=images or None)
-        # A monthly lineup poster is not one show's flyer
+                        " for dated shows. For a month's lineup, use the year that puts that month closest to today,"
+                        " and record every date on it, including ones already past; past dates are removed later."
+                        " Go through the poster line by line. A line that gives only a date, a name and a time is a live"
+                        " band or DJ: record every such line, and each act as its own show when a line lists two."
+                        " Leave out karaoke, trivia, opening hours and closings.")
+        for _ in range(2 if images else 1):   # an empty poster read is tried once more
+            shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
+                                       context=context, images=images or None)
+            if shows:
+                break
         if images:
             now = datetime.now(TZ)
-            first, last = now - timedelta(days=1), now + timedelta(days=MAX_LINEUP_DAYS)
+            first, last = now.replace(hour=0, minute=0, second=0), now + timedelta(days=MAX_LINEUP_DAYS)
             shows = [replace(s, flyer_index=0) for s in shows if first <= s.starts_at <= last]
+            if not shows:
+                result.content_hash = None    # nothing found: read it again next run, not "unchanged"
         result.shows = shows
         result.method = f"ai ({len(images)} schedule images)" if images else "ai"
     return result
