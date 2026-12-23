@@ -16,7 +16,7 @@ from slclive.genres import map_genres  # noqa: E402
 from slclive import enrich  # noqa: E402
 from slclive.db import replaces_default  # noqa: E402
 from slclive.models import Show  # noqa: E402
-from slclive.normalize import TZ, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
+from slclive.normalize import TZ, Venue, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
 import json  # noqa: E402
 
 from slclive.sources import jsonld, krcl, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402

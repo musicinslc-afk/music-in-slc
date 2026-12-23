@@ -72,10 +72,13 @@ def add_genre_words(show: Show) -> None:
         show.raw_genres = sorted({m.lower() for m in GENRE_WORDS.findall(f"{show.title} {show.description or ''}")})
 
 
-def apply(shows: list[Show]) -> list[Show]:
+def apply(shows: list[Show], lineup: bool = False) -> list[Show]:
+    """Keep the music. In a lineup poster most entries are just a band's name, and the AI reader was
+    already told to record only live music, so there only what clearly isn't music is dropped."""
     kept = []
     for show in shows:
-        if classify(show) != "music":
+        kind = classify(show)
+        if kind == "not_music" or (kind == "unclear" and not lineup):
             continue
         add_genre_words(show)
         kept.append(show)

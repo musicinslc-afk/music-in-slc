@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
 from typing import Callable, Optional
 from urllib.parse import urljoin
 
@@ -12,7 +13,7 @@ from bs4 import BeautifulSoup
 
 from .. import ai_extract, fetch, music_filter, render
 from ..models import Show
-from ..normalize import Venue
+from ..normalize import TZ, Venue
 from . import ics, jsonld, ticketsauce
 from .venue_parsers import PARSERS, recurring
 
@@ -54,6 +55,8 @@ IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 MAX_IMAGE_CANDIDATES = 12
 MAX_SCHEDULE_IMAGES = 4
 MIN_IMAGE_BYTES = 25_000          # logos and icons are smaller than a readable poster
+MAX_LINEUP_DAYS = 120             # further out means a past date was read as next year's
+LINEUP_RULES = b"lineup-2"        # change to have unchanged posters read again under new rules
 MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
 _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 
@@ -122,7 +125,7 @@ def follow(links: list[str], source: str) -> list[Show]:
 def scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> PageResult:
     result = _scrape(venue, previous_hash)
     if venue.music_only:
-        result.shows = music_filter.apply(result.shows)
+        result.shows = music_filter.apply(result.shows, lineup="schedule images" in result.method)
     return result
 
 
@@ -172,6 +175,8 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
     if not result.shows and texts:
         combined = "\n\n".join(f"Page: {u}\n{t}" for u, t in texts)
         digest = hashlib.sha256(combined.encode())
+        if images:
+            digest.update(LINEUP_RULES)
         for _, data in images:
             digest.update(data)
         result.content_hash = digest.hexdigest()[:16]
@@ -184,10 +189,14 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
         context = f"This is the events page for {venue.name} in {venue.city or 'Salt Lake County'}, Utah."
         if images:
             context += (" The attached images are from the page; read any lineup or schedule poster in them"
-                        " for dated shows. A poster without a year means the next such date.")
+                        " for dated shows. A month's lineup poster covers the current or coming month: skip its"
+                        " dates before today, and never move them to next year.")
         shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
                                    context=context, images=images or None)
         # A monthly lineup poster is not one show's flyer
-        result.shows = [replace(s, flyer_index=0) for s in shows] if images else shows
+        if images:
+            latest = datetime.now(TZ) + timedelta(days=MAX_LINEUP_DAYS)
+            shows = [replace(s, flyer_index=0) for s in shows if s.starts_at <= latest]
+        result.shows = shows
         result.method = f"ai ({len(images)} schedule images)" if images else "ai"
     return result
