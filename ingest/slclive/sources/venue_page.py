@@ -159,9 +159,30 @@ def fill_start(show: Show, usual: str) -> None:
     show.starts_at = show.starts_at.astimezone(TZ).replace(hour=hour, minute=minute)
 
 
+MAX_NIGHTS = 4      # a longer date range is a series or a mistake, not a band's run
+
+
+def each_night(shows: list[Show]) -> list[Show]:
+    """List every night of a run entered as one all-day event ("January 1 - 2")."""
+    listed = {(s.title.lower(), s.starts_at.date()) for s in shows}
+    out = []
+    for s in shows:
+        out.append(s)
+        if not s.ends_at or not is_midnight(s.starts_at):
+            continue
+        # An all-day event ends at 23:59:59, or at midnight as the next day begins
+        extra = ((s.ends_at - timedelta(seconds=1)).date() - s.starts_at.date()).days
+        for n in range(1, extra + 1 if extra < MAX_NIGHTS else 1):
+            night = s.starts_at + timedelta(days=n)
+            if (s.title.lower(), night.date()) not in listed:
+                out.append(replace(s, starts_at=night, artists=list(s.artists)))
+    return out
+
+
 def scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> PageResult:
     result = _scrape(venue, previous_hash)
     if venue.music_starts:
+        result.shows = each_night(result.shows)
         for show in result.shows:
             fill_start(show, venue.music_starts)
     if venue.music_only:

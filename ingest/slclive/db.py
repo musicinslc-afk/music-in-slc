@@ -398,6 +398,22 @@ class DB:
             existing.pop(row.get("fingerprint"), None)
         return len(removed)
 
+    def drop_misread_years(self, source: str, latest: datetime) -> int:
+        """Remove listings only this lineup poster reported that are further out than a poster reaches:
+        last month's dates once read as next year's. Returns how many were removed."""
+        if self.dry_run:
+            return 0
+        r = self.s.delete(f"{self.base}/events", params={
+            "sources": f'cd.{{"{source}"}}', "status": "eq.published",
+            "starts_at": f"gt.{latest.isoformat(timespec='seconds')}",
+        }, timeout=60)
+        if r.status_code >= 400:
+            raise RuntimeError(f"events delete failed: {r.status_code} {r.text[:300]}")
+        removed = r.json() if r.text else []
+        for row in removed:
+            self._load_existing().pop(row.get("fingerprint"), None)
+        return len(removed)
+
     def reject_sports(self) -> int:
         """Take games and matches off the calendar and out of the queue. Returns how many."""
         from .music_filter import is_sports

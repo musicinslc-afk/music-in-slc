@@ -1307,3 +1307,20 @@ class TestMissingStartTimes(unittest.TestCase):
         # A later midnight read doesn't undo it
         db.upsert_show(resolve(self.show()))
         self.assertEqual(datetime.fromisoformat(row["starts_at"]).astimezone(TZ).hour, 21)
+
+    def test_each_night_of_a_run(self):
+        from slclive.sources.venue_page import each_night
+        def run(start, end, title="Colt.46"):
+            s = self.show(title, when=start)
+            s.ends_at = parse_dt(end)
+            return s
+        def nights(*shows): return [s.starts_at.day for s in each_night(list(shows))]
+        self.assertEqual(nights(run("2027-01-08T00:00:00-07:00", "2027-01-09T23:59:59-07:00")), [8, 9])
+        self.assertEqual(nights(run("2027-01-08T00:00:00-07:00", "2027-01-10T00:00:00-07:00")), [8, 9])
+        self.assertEqual(nights(run("2027-01-08T00:00:00-07:00", "2027-01-08T23:59:59-07:00")), [8])
+        self.assertEqual(nights(run("2027-01-07T00:00:00-07:00", "2027-12-23T23:30:00-07:00")), [7])
+        self.assertEqual(nights(run("2027-01-08T21:00:00-07:00", "2027-01-09T01:00:00-07:00")), [8])
+        both = nights(run("2027-01-08T00:00:00-07:00", "2027-01-09T23:59:59-07:00"),
+                      run("2027-01-09T00:00:00-07:00", "2027-01-09T23:59:59-07:00"))
+        self.assertEqual(both, [8, 9])
+        self.assertNotIn("ends_at", run("2027-01-08T00:00:00-07:00", "2027-01-09T23:59:59-07:00").to_row())

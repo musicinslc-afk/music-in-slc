@@ -13,7 +13,7 @@ import re
 import sys
 import traceback
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from slclive import coverage, enrich, flyers, listing_extras, music_filter, settings
 from slclive.db import DB
@@ -131,6 +131,8 @@ def main() -> int:
             # A parser or Ticketsauce read is the venue's complete list, so shows only this source
             # reported that it no longer lists (removed, or superseded duplicates) are removed
             retired = db.retire_unseen(source, started) if found and method.startswith(COMPLETE_METHODS) else 0
+            if "schedule images" in method:
+                retired += db.drop_misread_years(source, started + timedelta(days=venue_page.MAX_LINEUP_DAYS))
             if method.startswith("ai (page unchanged"):
                 db.confirm_unchanged(source, content_hash)
             db.log_run(source, True, found, inserted, updated, content_hash=content_hash)
