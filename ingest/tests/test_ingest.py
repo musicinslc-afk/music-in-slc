@@ -1237,7 +1237,7 @@ class TestLineupPosters(unittest.TestCase):
         from slclive.sources import venue_page
         now = datetime.now(TZ)
         def show(title, days): return Show(title=title, starts_at=now + timedelta(days=days), venue_name="Gracie's", source="v")
-        read = [show("Michelle Moonshine", 3), show("Karaoke", 4), show("Twilight Trivia", 5), show("Ky & The Jellies", 345), show("Guillotine", -17)]
+        read = [show("Michelle Moonshine", 3), show("Karaoke", 4), show("Christmas Eve Open 2-10PM", 1), show("Closed Christmas Day", 2), show("Twilight Trivia", 5), show("Ky & The Jellies", 345), show("Guillotine", -17)]
         venue = Venue(slug="gracies", name="Gracie's", calendar_urls=["https://g.example/"], strategy="render",
                       schedule_images=True, music_only=True)
         with mock.patch.object(venue_page.render, "get_html", lambda u: "<p>Events</p>"), \
