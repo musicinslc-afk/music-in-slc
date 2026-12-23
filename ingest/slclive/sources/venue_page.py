@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 from .. import ai_extract, fetch, music_filter, render
 from ..models import Show
-from ..normalize import TZ, Venue
+from ..normalize import TZ, Venue, similar
 from . import ics, jsonld, ticketsauce
 from .venue_parsers import PARSERS, recurring
 
@@ -56,7 +56,7 @@ MAX_IMAGE_CANDIDATES = 12
 MAX_SCHEDULE_IMAGES = 4
 MIN_IMAGE_BYTES = 25_000          # logos and icons are smaller than a readable poster
 MAX_LINEUP_DAYS = 120             # further out means a past date was read as next year's
-LINEUP_RULES = b"lineup-2"        # change to have unchanged posters read again under new rules
+LINEUP_RULES = b"lineup-3"        # change to have unchanged posters read again under new rules
 MAX_IMAGE_BYTES = 4_500_000       # the AI reader's per-image limit is 5 MB
 _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 
@@ -211,12 +211,17 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
         if images:
             context += (" The attached images are from the page; read any lineup or schedule poster in them"
                         " for dated shows. A month's lineup poster covers the current or coming month: skip its"
-                        " dates before today, and never move them to next year.")
-        for _ in range(2 if images else 1):   # a poster sometimes reads as empty the first time
-            shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
-                                       context=context, images=images or None)
-            if shows:
-                break
+                        " dates before today, and never move them to next year."
+                        " Go through the poster line by line. A line that gives only a date, a name and a time is a live"
+                        " band or DJ: record every such line, and each act as its own show when a line lists two."
+                        " Leave out karaoke, trivia, opening hours and closings.")
+        shows = []
+        for _ in range(2 if images else 1):   # one read of a dense poster can skip lines, so join two
+            for s in ai_extract.extract(combined, source=source, default_venue=venue.name,
+                                        context=context, images=images or None):
+                if not any(s.starts_at.date() == k.starts_at.date() and similar(s.title.lower(), k.title.lower()) > 0.8
+                           for k in shows):
+                    shows.append(s)
         # A monthly lineup poster is not one show's flyer
         if images:
             now = datetime.now(TZ)

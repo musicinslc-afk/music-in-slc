@@ -82,7 +82,9 @@ def apply(shows: list[Show], lineup: bool = False) -> list[Show]:
     kept = []
     for show in shows:
         kind = classify(show)
-        if kind == "not_music" or (kind == "unclear" and (not lineup or HOURS.search(show.title or ""))):
+        if lineup and HOURS.search(show.title or ""):
+            continue
+        if kind == "not_music" or (kind == "unclear" and not lineup):
             continue
         add_genre_words(show)
         kept.append(show)
