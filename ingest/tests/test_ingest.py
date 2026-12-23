@@ -1257,3 +1257,23 @@ class TestLineupPosters(unittest.TestCase):
             self.assertEqual(venue_page.image_urls(html, "https://bar.example/"), want)
         plain = '<img srcset="/a-300.jpg 300w, /a-1200.jpg 1200w">'
         self.assertEqual(venue_page.image_urls(plain, "https://bar.example/"), ["https://bar.example/a-1200.jpg"])
+
+    def test_named_schedule_is_the_only_image_read(self):
+        from slclive.sources import venue_page
+        page = '<img src="/food.jpg"><img src="/MAIN%20PAGE%20SCHEDULE%20(24).png">'
+        big = mock.Mock(headers={"content-type": "image/png"}, content=b"x" * 200_000)
+        with mock.patch.object(venue_page.fetch, "get", return_value=big) as get:
+            self.assertEqual(len(venue_page.schedule_images(page, "https://bar.example/")), 1)
+        self.assertIn("SCHEDULE", get.call_args.args[0])
+
+    def test_empty_poster_is_retried_and_not_remembered(self):
+        from slclive.sources import venue_page
+        v = Venue(slug="bar", name="Bar", calendar_urls=["https://bar.example/"], schedule_images=True)
+        band = Show(title="Band", starts_at=datetime.now(TZ) + timedelta(days=3), venue_name="Bar", source="v")
+        for answers, found, remembered in (([[], [band]], 1, True), ([[], []], 0, False)):
+            with mock.patch.object(venue_page.fetch, "get", return_value=mock.Mock(text="<p>Events</p>")), \
+                    mock.patch.object(venue_page, "schedule_images", return_value=[("image/png", b"x")]), \
+                    mock.patch.object(venue_page.ai_extract, "available", return_value=True), \
+                    mock.patch.object(venue_page.ai_extract, "extract", side_effect=answers):
+                out = venue_page.scrape(v, lambda s: None)
+            self.assertEqual((len(out.shows), bool(out.content_hash)), (found, remembered))

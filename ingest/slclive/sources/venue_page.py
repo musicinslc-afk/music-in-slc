@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Callable, Optional
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 
 from bs4 import BeautifulSoup
 
@@ -64,6 +64,9 @@ _SKIP_IMAGE = re.compile(r"logo|icon|favicon|sprite|avatar|\.svg|\.ico", re.I)
 _WIX_FILL = re.compile(r"(static\.wixstatic\.com/media/[^/]+/v1/fill/)w_(\d+),h_(\d+),[^/]*/")
 
 
+_SCHEDULE_NAME = re.compile(r"schedule|calendar|line-?_?up", re.I)
+
+
 def readable_image(url: str) -> str:
     """Wix pages show a small, sometimes blurred copy of a picture in a format the AI reader can't take
     (AVIF). Ask for the same picture large enough to read, in its own format."""
@@ -99,7 +102,10 @@ def image_urls(html: str, base_url: str) -> list[str]:
 def schedule_images(html: str, base_url: str) -> list[tuple[str, bytes]]:
     """Download a page's larger images so the AI reader can read lineup posters."""
     images: list[tuple[str, bytes]] = []
-    for url in image_urls(html, base_url):
+    urls = image_urls(html, base_url)
+    # A picture named as the schedule is the poster; food and room photos beside it only distract the reader
+    urls = [u for u in urls if _SCHEDULE_NAME.search(unquote(u.rsplit("/", 1)[-1]))] or urls
+    for url in urls:
         try:
             r = fetch.get(url)
         except Exception:
@@ -206,13 +212,18 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
             context += (" The attached images are from the page; read any lineup or schedule poster in them"
                         " for dated shows. A month's lineup poster covers the current or coming month: skip its"
                         " dates before today, and never move them to next year.")
-        shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
-                                   context=context, images=images or None)
+        for _ in range(2 if images else 1):   # a poster sometimes reads as empty the first time
+            shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
+                                       context=context, images=images or None)
+            if shows:
+                break
         # A monthly lineup poster is not one show's flyer
         if images:
             now = datetime.now(TZ)
             first, last = now - timedelta(days=1), now + timedelta(days=MAX_LINEUP_DAYS)
             shows = [replace(s, flyer_index=0) for s in shows if first <= s.starts_at <= last]
+            if not shows:
+                result.content_hash = None    # nothing found: read it again next run, not "unchanged"
         result.shows = shows
         result.method = f"ai ({len(images)} schedule images)" if images else "ai"
     return result
