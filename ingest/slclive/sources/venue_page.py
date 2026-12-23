@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 from .. import ai_extract, fetch, music_filter, render
 from ..models import Show
-from ..normalize import TZ, Venue, similar
+from ..normalize import TZ, Venue
 from . import ics, jsonld, ticketsauce
 from .venue_parsers import PARSERS, recurring
 
@@ -215,17 +215,14 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
                         " Go through the poster line by line. A line that gives only a date, a name and a time is a live"
                         " band or DJ: record every such line, and each act as its own show when a line lists two."
                         " Leave out karaoke, trivia, opening hours and closings.")
-        shows = []
-        for _ in range(2 if images else 1):   # one read of a dense poster can skip lines, so join two
-            for s in ai_extract.extract(combined, source=source, default_venue=venue.name,
-                                        context=context, images=images or None):
-                if not any(s.starts_at.date() == k.starts_at.date() and similar(s.title.lower(), k.title.lower()) > 0.8
-                           for k in shows):
-                    shows.append(s)
-        # A monthly lineup poster is not one show's flyer
+        for _ in range(2 if images else 1):   # an empty poster read is tried once more
+            shows = ai_extract.extract(combined, source=source, default_venue=venue.name,
+                                       context=context, images=images or None)
+            if shows:
+                break
         if images:
             now = datetime.now(TZ)
-            first, last = now - timedelta(days=1), now + timedelta(days=MAX_LINEUP_DAYS)
+            first, last = now.replace(hour=0, minute=0, second=0), now + timedelta(days=MAX_LINEUP_DAYS)
             shows = [replace(s, flyer_index=0) for s in shows if first <= s.starts_at <= last]
             if not shows:
                 result.content_hash = None    # nothing found: read it again next run, not "unchanged"

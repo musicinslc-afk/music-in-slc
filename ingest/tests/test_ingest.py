@@ -1266,12 +1266,12 @@ class TestLineupPosters(unittest.TestCase):
             self.assertEqual(len(venue_page.schedule_images(page, "https://bar.example/")), 1)
         self.assertIn("SCHEDULE", get.call_args.args[0])
 
-    def test_two_poster_reads_join_and_empty_is_not_remembered(self):
+    def test_empty_poster_is_retried_and_not_remembered(self):
         from slclive.sources import venue_page
         v = Venue(slug="bar", name="Bar", calendar_urls=["https://bar.example/"], schedule_images=True)
         band = Show(title="Band", starts_at=datetime.now(TZ) + timedelta(days=3), venue_name="Bar", source="v")
         other = Show(title="Quiet Lamp", starts_at=datetime.now(TZ) + timedelta(days=3), venue_name="Bar", source="v")
-        for answers, found, remembered in (([[band], [band, other]], 2, True), ([[], []], 0, False)):
+        for answers, found, remembered in (([[], [band, other]], 2, True), ([[], []], 0, False)):
             with mock.patch.object(venue_page.fetch, "get", return_value=mock.Mock(text="<p>Events</p>")), \
                     mock.patch.object(venue_page, "schedule_images", return_value=[("image/png", b"x")]), \
                     mock.patch.object(venue_page.ai_extract, "available", return_value=True), \
