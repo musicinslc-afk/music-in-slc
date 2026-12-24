@@ -215,6 +215,12 @@ SCRIPTS_SHOW = [SUPABASE_LIB, "config.js", "analytics.js", "data.js", "pwa.js", 
 SCRIPTS_VENUE = [SUPABASE_LIB, *SCRIPTS_BASE, "plans.js", "venuepage.js"]
 
 
+GUIDE_LINKS = (("tonight.html", "Tonight"), ("this-weekend.html", "This weekend"), ("free.html", "Free shows"),
+               ("all-ages.html", "All-ages shows"), ("new-years-eve.html", "New Year's Eve"))
+GUIDE_FOOTER = ('<p class="footer-links guide-links">'
+                + " ".join(f'<a href="{href}">{label}</a>' for href, label in GUIDE_LINKS) + "</p>")
+
+
 def frame(*, title: str, description: str, path: str, main: str, version: str, scripts: list[str],
           image: str | None = None, large_image: bool = False, head: str = "", current: str = "") -> str:
     v = f"?v={version}" if version else ""
@@ -273,7 +279,8 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
 <footer class="site-footer">
   <div class="wrap">
     <p>Times are Mountain time. Always confirm with the venue before you go.</p>
-    <p class="footer-links"><a href="privacy.html">Privacy</a></p>
+    {GUIDE_FOOTER}
+    <p class="footer-links"><a href="me.html#weekly-email">Weekly email</a> <a href="privacy.html">Privacy</a></p>
   </div>
 </footer>
 
@@ -548,6 +555,146 @@ def venue_page(v: dict, shows: list[dict], version: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Guide pages: lists people search for, with the shows written into the page
+# ---------------------------------------------------------------------------
+GUIDE_DAYS = 30        # how far ahead the Free and All-ages pages look
+STARTED_GRACE = timedelta(hours=3)
+
+
+def local_day(e: dict):
+    return when(e["starts_at"]).date()
+
+
+def weekend_days(now: datetime) -> list:
+    """Friday to Sunday: this weekend while it's on, otherwise the coming one."""
+    today = now.date()
+    friday = today + timedelta(days=4 - today.weekday()) if today.weekday() < 4 else today - timedelta(days=today.weekday() - 4)
+    return [friday + timedelta(days=i) for i in range(3)]
+
+
+def guide_specs(now: datetime) -> list[dict]:
+    today = now.date()
+    fri, _, sun = weekend_days(now)
+    nye = today.replace(month=12, day=31)
+    horizon = today + timedelta(days=GUIDE_DAYS)
+    return [
+        {"slug": "tonight", "h1": "Live music tonight in Salt Lake City",
+         "title": "Live Music Tonight in Salt Lake City · Music in SLC",
+         "lede": f"Every show we know of for {long_date(now)}, across Salt Lake County and Park City.",
+         "description": f"Concerts and live music tonight in Salt Lake City, {short_date(now)}: times, venues, "
+                        "prices and ages for every show.",
+         "keep": lambda e: local_day(e) == today, "dated": True},
+        {"slug": "this-weekend", "h1": "Live music this weekend in Salt Lake City",
+         "title": "Concerts This Weekend in Salt Lake City · Music in SLC",
+         "lede": f"Friday through Sunday, {fri:%B} {fri.day} to {sun:%B} {sun.day}.",
+         "description": f"Every concert and live music show in Salt Lake City this weekend, {fri:%b} {fri.day} to "
+                        f"{sun:%b} {sun.day}, from bar stages to arenas.",
+         "keep": lambda e: fri <= local_day(e) <= sun, "dated": True},
+        {"slug": "free", "h1": "Free live music in Salt Lake City",
+         "title": "Free Concerts and Live Music in Salt Lake City · Music in SLC",
+         "lede": f"Free shows for the next {GUIDE_DAYS} days. Some venues have a drink minimum or a cover at the door, so check before you go.",
+         "description": f"Free live music in Salt Lake City for the next {GUIDE_DAYS} days: no-cover shows at bars, "
+                        "breweries, coffee shops and parks.",
+         "keep": lambda e: (e.get("is_free") or e.get("price_min") == 0) and local_day(e) <= horizon},
+        {"slug": "all-ages", "h1": "All-ages shows in Salt Lake City",
+         "title": "All-Ages Concerts in Salt Lake City · Music in SLC",
+         "lede": f"Shows open to every age for the next {GUIDE_DAYS} days. Age rules come from the venue or ticket seller.",
+         "description": f"All-ages concerts and shows in Salt Lake City for the next {GUIDE_DAYS} days, at Kilby "
+                        "Court, The Complex, the Delta Center and more.",
+         "keep": lambda e: e.get("age_restriction") == "all_ages" and local_day(e) <= horizon},
+        {"slug": "new-years-eve", "h1": f"New Year's Eve {nye.year} in Salt Lake City",
+         "title": f"New Year's Eve {nye.year} Concerts and Parties in Salt Lake City · Music in SLC",
+         "lede": f"Every New Year's Eve show we know of, {long_date(datetime.combine(nye, datetime.min.time()))}.",
+         "description": f"New Year's Eve {nye.year} in Salt Lake City: every concert, DJ night and party with live "
+                        "music, with times, prices and ages.",
+         "keep": lambda e: local_day(e) == nye},
+    ]
+
+
+def guide_row(e: dict) -> str:
+    start = when(e["starts_at"])
+    meta = [m for m in (time_label(start), e.get("venue_name"), price_label(e), AGE.get(e.get("age_restriction"))) if m]
+    support = [a for a in (e.get("artists") or [])[1:] if a and a.lower() != e["title"].lower()]
+    with_ = f'<span class="pd-with">with {esc(", ".join(support[:4]))}</span>' if support else ""
+    return (f'<li data-start="{esc(start.isoformat(timespec="seconds"))}"><a href="show/{e["id"]}.html">'
+            f'<span class="pd-date">{esc(time_label(start))}</span>'
+            f'<span class="pd-show">{esc(e["title"])}</span>{with_}'
+            f'<span class="pd-venue">{esc(" · ".join(meta[1:]))}</span></a></li>')
+
+
+def guide_page(spec: dict, shows: list[dict], now: datetime, version: str) -> str:
+    days: dict = {}
+    for e in shows:
+        days.setdefault(local_day(e), []).append(e)
+    sections = "".join(
+        f'<section class="guide-day"><h2 class="section-title">'
+        f'{"Tonight" if d == now.date() else esc(long_date(datetime.combine(d, datetime.min.time())))}</h2>'
+        f'<ul class="pd-list">{"".join(guide_row(e) for e in rows)}</ul></section>'
+        for d, rows in days.items())
+    count = f"{len(shows)} show{'' if len(shows) == 1 else 's'}"
+    if not shows:
+        sections = ('<p class="empty">Nothing is listed yet. New shows are added several times a day, '
+                    'so check back or <a href="./">browse the full calendar</a>.</p>')
+    current = ' aria-current="page"'
+    chips = "".join(f'<a class="chip"{current if href == spec["slug"] + ".html" else ""} href="{href}">{label}</a>'
+                    for href, label in GUIDE_LINKS)
+    main = f"""<div class="guide" data-built="{esc(now.date().isoformat())}"{' data-dated="true"' if spec.get("dated") else ""}>
+  <nav class="quick guide-nav" aria-label="Show lists">{chips}</nav>
+  <h1 class="guide-title">{esc(spec["h1"])}</h1>
+  <p class="guide-lede">{esc(spec["lede"])} <span class="guide-count">{count}.</span></p>
+  <p class="notice guide-stale" hidden>This list was made on an earlier day. <a href="./">See today's shows on the calendar.</a></p>
+  {sections}
+  <aside class="guide-signup">
+    <p><strong>Get the week's best shows by email.</strong> One email on Thursdays with picks, free shows and the weekend lineup.</p>
+    <a class="btn primary" href="me.html#weekly-email">Sign up</a>
+  </aside>
+  <p class="sp-back"><a href="./">Full calendar with filters →</a></p>
+</div>"""
+    return frame(title=spec["title"], description=clip(spec["description"]), path=f"/{spec['slug']}.html",
+                 main=main, version=version, scripts=[*SCRIPTS_BASE, "guide.js"])
+
+
+def build_guides(web: Path, upcoming: list[dict], now: datetime, version: str) -> dict:
+    live = [e for e in upcoming if e["status"] != "cancelled" and when(e["starts_at"]) >= now - STARTED_GRACE]
+    counts = {}
+    for spec in guide_specs(now):
+        shows = [e for e in live if spec["keep"](e)]
+        (web / f"{spec['slug']}.html").write_text(guide_page(spec, shows, now, version), encoding="utf-8")
+        counts[spec["slug"]] = len(shows)
+    return counts
+
+
+WEEK_PLACEHOLDER = '<section class="week-grid" id="week" aria-label="Shows by day"><p class="empty">Loading shows…</p></section>'
+
+
+def prerender_week(web: Path, upcoming: list[dict], now: datetime) -> int:
+    """Writes the next seven days into week.html, so the list is there before the script runs.
+    week.js replaces it with the full interactive view."""
+    page = web / "week.html"
+    if not page.exists():
+        return 0
+    text = page.read_text(encoding="utf-8")
+    if WEEK_PLACEHOLDER not in text:
+        return 0
+    today = now.date()
+    days = [today + timedelta(days=i) for i in range(7)]
+    total, html = 0, ""
+    for d in days:
+        rows = [e for e in upcoming if e["status"] != "cancelled" and local_day(e) == d]
+        total += len(rows)
+        label = "Tonight" if d == today else ("Tomorrow" if d == today + timedelta(days=1) else "")
+        heading = esc(long_date(datetime.combine(d, datetime.min.time())))
+        body = (f'<ul class="pd-list">{"".join(guide_row(e) for e in rows)}</ul>' if rows
+                else '<p class="none">No shows listed</p>')
+        html += (f'<section class="wday prerender"><h2 class="wday-title">'
+                 f'{label + ": " if label else ""}{heading}</h2>{body}</section>')
+    page.write_text(text.replace(
+        WEEK_PLACEHOLDER, f'<section class="week-grid" id="week" aria-label="Shows by day">{html}</section>'),
+        encoding="utf-8")
+    return total
+
+
+# ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
 def sitemap(entries: list[tuple[str, str | None]]) -> str:
@@ -627,7 +774,12 @@ def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming:
         (web / "venue" / f"{v['slug']}.html").write_text(
             venue_page(v, by_listed.get(v["slug"], []), version), encoding="utf-8")
 
-    entries = [("/", None), ("/week.html", None), ("/venues.html", None), ("/submit.html", None)]
+    guides = build_guides(web, upcoming, now, version)
+    week_shows = prerender_week(web, upcoming, now)
+
+    built = now.date().isoformat()
+    entries = [("/", None), ("/week.html", built), ("/venues.html", None), ("/submit.html", None)]
+    entries += [(f"/{slug}.html", built) for slug in guides]
     entries += [(f"/venue/{v['slug']}.html", None) for v in places.directory]
     entries += [(f"/show/{e['id']}.html", e.get("updated_at")) for e in upcoming]
     (web / "sitemap.xml").write_text(sitemap(entries), encoding="utf-8")
@@ -635,7 +787,8 @@ def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming:
     return {"show_pages": len(events), "upcoming": len(upcoming), "with_event_data": with_data,
             "without_street_address": sum(1 for e in upcoming if not places.address(e)[0]),
             "cancelled": sum(1 for e in upcoming if e["status"] == "cancelled"),
-            "forwards": forwards, "venue_pages": len(places.directory), "sitemap_urls": len(entries)}
+            "forwards": forwards, "venue_pages": len(places.directory), "sitemap_urls": len(entries),
+            "week_prerendered": week_shows, **{f"guide_{k.replace('-', '_')}": n for k, n in guides.items()}}
 
 
 def main(argv: list[str] | None = None) -> int:

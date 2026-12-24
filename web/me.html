@@ -52,6 +52,18 @@
 
   <section id="my-shows" aria-label="Your shows"><p class="empty">Loading your shows…</p></section>
 
+  <section class="email-card" id="weekly-email" aria-labelledby="weekly-email-title">
+    <h2 id="weekly-email-title">The weekly email</h2>
+    <p>One email on Thursdays: five shows worth leaving the house for, the free shows, and the weekend lineup.</p>
+    <form id="email-form" novalidate>
+      <label class="sr-only" for="email-addr">Email</label>
+      <input id="email-addr" type="email" required placeholder="you@example.com" autocomplete="email" maxlength="254">
+      <button class="btn primary" type="submit">Sign me up</button>
+    </form>
+    <p class="hint">No account needed. Every email has an unsubscribe link. <a href="privacy.html#email">How we use your address</a>.</p>
+    <div class="notice" id="email-msg" role="status" hidden></div>
+  </section>
+
   <section class="install-card" id="install-card" aria-labelledby="install-title" hidden>
     <img class="install-icon" src="icons/icon-192.png" alt="" width="56" height="56">
     <div class="install-main">
@@ -176,5 +188,6 @@
 <script src="plans.js"></script>
 <script src="taste.js"></script>
 <script src="me.js"></script>
+<script src="signup.js"></script>
 </body>
 </html>

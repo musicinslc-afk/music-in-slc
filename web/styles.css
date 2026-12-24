@@ -1051,3 +1051,35 @@ body {
 .invite-box { display: grid; gap: 8px; justify-items: start; padding: 12px; margin-bottom: 12px; border: 2px solid var(--magenta); background: var(--surface); }
 .invite-box p { margin: 0; }
 .invite-box .btn { min-height: 44px; }
+
+/* Show lists: Tonight, This weekend, Free, All ages, New Year's Eve */
+.guide { padding-block: 8px 24px; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+.guide-nav .chip { text-decoration: none; color: var(--ink); }
+.guide-nav .chip[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.guide-title { margin: 0 0 8px; font: 800 clamp(32px, 6vw, 48px)/0.95 var(--font-display); }
+.guide-lede { margin: 0 0 8px; color: var(--muted); max-width: 60ch; }
+.guide-count { color: var(--ink); font-weight: 600; }
+.guide-stale { border: 1px solid var(--accent); margin: 12px 0; }
+.guide-stale[hidden], .guide-day[hidden], .guide li[hidden] { display: none; }
+.pd-with { font-size: 13px; color: var(--ink); }
+.guide-signup, .email-card {
+  display: grid; gap: 10px; justify-items: start; margin: 28px 0 12px; padding: 16px;
+  border: 2px solid var(--accent); background: var(--surface);
+}
+.guide-signup p, .email-card p { margin: 0; }
+.guide-links a { margin-right: 10px; }
+
+/* This week, before the script draws the full view */
+.week-grid:has(.prerender) { grid-template-columns: minmax(0, 1fr); }
+.wday-title { margin: 0; font: 700 18px/1.1 var(--font-display); text-transform: uppercase; color: var(--accent); }
+
+/* Weekly email signup on the Me page */
+.email-card { margin-top: 20px; }
+.email-card h2 { margin: 0; font: 800 24px/1 var(--font-display); }
+.email-card form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.email-card input[type="email"] { flex: 1 1 240px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); }
+.email-card .btn { min-height: 44px; }
+.email-card .hint { font-size: 13px; color: var(--muted); }
+.pd-list a:has(.pd-with) .pd-date { grid-row: span 3; }
+.pd-list a .pd-with, .pd-list a:has(.pd-with) .pd-venue { grid-column: 2; }

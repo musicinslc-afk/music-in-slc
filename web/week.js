@@ -3,6 +3,7 @@
   const S = window.SLC;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.week.v1";
+  const STATIC_TITLE = document.title;
   const state = Object.assign({ allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
   const artists = new Map();
@@ -69,7 +70,7 @@
     const end = S.addDays(start, 6);
     $("week-title").textContent = offset === 0 ? "This week" : offset === 1 ? "Next week" : `Week of ${rangeFmt.format(new Date(noon(start))).replace(/^\w+, /, "")}`;
     $("week-range").textContent = `${rangeFmt.format(new Date(noon(start)))} to ${rangeFmt.format(new Date(noon(end)))}`;
-    document.title = `${$("week-title").textContent} · Music in SLC`;
+    document.title = offset === 0 ? STATIC_TITLE : `${$("week-title").textContent} · Music in SLC`;
     $("prev-week").disabled = offset === 0;
     $("this-week").hidden = offset === 0;
     $("f-allages").setAttribute("aria-pressed", String(state.allAges));
