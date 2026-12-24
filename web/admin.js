@@ -2,6 +2,8 @@
 (async function () {
   const S = window.SLC;
   const $ = (id) => document.getElementById(id);
+  // Visits from a browser that opened the admin page stay out of Google Analytics (see analytics.js)
+  try { localStorage.setItem("slc.internal", "1"); } catch { /* storage blocked */ }
   if (!S.live) { $("not-live").hidden = false; return; }
 
   const sb = window.supabase.createClient(S.cfg.supabaseUrl, S.cfg.supabaseAnonKey);

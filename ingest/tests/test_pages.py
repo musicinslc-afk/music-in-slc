@@ -192,6 +192,49 @@ class TestPages(unittest.TestCase):
         self.assertIn('data-venue-slot="kilby-court"', venue)
         self.assertIn('src="venuepage.js?v=abc12345"', venue)
 
+    def test_show_lists(self):
+        at = lambda d, h: (datetime(2026, 11, 28, h, tzinfo=bp.TZ) + timedelta(days=d)).astimezone(bp.timezone.utc).isoformat()
+        tonight = event(1, starts_at=at(0, 20), title=NASTY)
+        sunday = event(2, starts_at=at(1, 20), is_free=True, price_min=0)
+        monday = event(3, starts_at=at(2, 20), age_restriction="21_plus")
+        nye = event(4, starts_at=datetime(2026, 12, 31, 21, tzinfo=bp.TZ).astimezone(bp.timezone.utc).isoformat())
+        gone = event(5, starts_at=at(0, 20), status="cancelled")
+        stats = self.build([tonight, sunday, monday, nye, gone])
+        read = lambda slug: (self.web / f"{slug}.html").read_text()
+        self.assertEqual((stats["guide_tonight"], stats["guide_this_weekend"], stats["guide_free"],
+                          stats["guide_all_ages"], stats["guide_new_years_eve"]), (1, 2, 1, 2, 1))
+        self.assertIn(f'show/{tonight["id"]}.html', read("tonight"))
+        self.assertNotIn("<script>alert", read("tonight"))
+        self.assertNotIn(f'show/{gone["id"]}.html', read("tonight"))
+        self.assertIn(f'show/{sunday["id"]}.html', read("this-weekend"))
+        self.assertNotIn(f'show/{monday["id"]}.html', read("this-weekend"))
+        self.assertNotIn(f'show/{monday["id"]}.html', read("all-ages"))
+        self.assertIn("Eve 2026 in Salt Lake City", read("new-years-eve"))
+        self.assertIn('<link rel="canonical" href="https://musicinslc.com/free.html">', read("free"))
+        locs = [el.text for el in ET.parse(self.web / "sitemap.xml").getroot().iter() if el.tag.endswith("loc")]
+        for slug in ("tonight", "this-weekend", "free", "all-ages", "new-years-eve"):
+            self.assertIn(f"https://musicinslc.com/{slug}.html", locs)
+
+    def test_empty_list_still_gets_a_page(self):
+        self.build([event(3, age_restriction="21_plus")])
+        self.assertIn("Nothing is listed yet", (self.web / "tonight.html").read_text())
+
+    def test_weekend_is_the_coming_one_midweek(self):
+        thu = datetime(2026, 12, 24, 9, tzinfo=bp.TZ)
+        self.assertEqual([d.day for d in bp.weekend_days(thu)], [25, 26, 27])
+        sun = datetime(2026, 12, 27, 9, tzinfo=bp.TZ)
+        self.assertEqual([d.day for d in bp.weekend_days(sun)], [25, 26, 27])
+
+    def test_week_page_is_prerendered(self):
+        shutil.copy(ROOT / "web" / "week.html", self.web / "week.html")
+        e = event(1)
+        stats = self.build([e, event(9)])
+        html = (self.web / "week.html").read_text()
+        self.assertNotIn("Loading shows…", html)
+        self.assertIn(f'show/{e["id"]}.html', html)
+        self.assertNotIn(f'show/{event(9)["id"]}.html', html)
+        self.assertEqual(stats["week_prerendered"], 1)
+
     def test_labels_match_the_site(self):
         self.assertEqual(bp.price_label({"price_min": 0}), "Free")
         self.assertEqual(bp.price_label({"price_min": 25, "price_max": 35}), "$25–35")
