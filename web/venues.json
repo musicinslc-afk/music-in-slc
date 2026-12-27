@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T17:28-07:00",
+ "updated": "2026-12-26T18:13-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -2023,6 +2023,7 @@
    "name": "Val A. Browning Center",
    "aliases": [
     "Browning Center",
+    "Browning Center at WSU, Austad Auditorium",
     "Val A Browning Center",
     "Val A. Browning Center for the Performing Arts",
     "Browning Center for the Performing Arts",
@@ -2036,8 +2037,8 @@
    "address": "3950 W Campus Dr",
    "city": "Ogden",
    "age_policy": "all_ages",
-   "website": "https://www.weber.edu/events",
-   "image": "https://apps.weber.edu/wsuimages/artscalendar/Spring-2025/Arts_Calendar_Image_Choir.png",
+   "website": "https://www.weber.edu/browning-center/",
+   "image": "https://www.weber.edu/wsuimages/browning-center/banners/browning-banner-large.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Val+A.+Browning+Center%2C+3950+W+Campus+Dr%2C+Ogden%2C+UT"
   },
   {
