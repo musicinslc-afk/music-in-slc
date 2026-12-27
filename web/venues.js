@@ -3,7 +3,7 @@
   const S = window.SLC, P = window.SLCPlans;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.venues.v1";
-  const state = Object.assign({ q: "", kind: "", sort: "name", allAges: false, active: false }, S.store.get(PREFS, {}));
+  const state = Object.assign({ q: "", areas: [], kind: "", sort: "name", allAges: false, active: false }, S.store.get(PREFS, {}));
   let venues = [];
   let onlyFollowing = false;
   const followedSlugs = () => new Set(P.followedVenues().map((v) => v.slug));
@@ -36,6 +36,7 @@
   }
 
   function keep(v) {
+    if (state.areas.length && !state.areas.includes(S.areaOfCity(v.city))) return false;
     if (state.kind && groupOf(v.kind) !== state.kind) return false;
     if (onlyFollowing && !followedSlugs().has(v.slug)) return false;
     if (state.allAges && v.age_policy !== "all_ages") return false;
@@ -91,7 +92,7 @@
   }
 
   function render() {
-    S.store.set(PREFS, { sort: state.sort, allAges: state.allAges, kind: state.kind });
+    S.store.set(PREFS, { sort: state.sort, areas: state.areas, allAges: state.allAges, kind: state.kind });
     document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === state.kind)));
     $("v-allages").setAttribute("aria-pressed", String(state.allAges));
     $("v-active").setAttribute("aria-pressed", String(state.active));
@@ -108,6 +109,7 @@
     });
   }
 
+  S.areaChips($("areas"), state, render);
   $("vq").value = state.q;
   $("vsort").value = state.sort;
   $("vq").addEventListener("input", (ev) => { state.q = ev.target.value; render(); });

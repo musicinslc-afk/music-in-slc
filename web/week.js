@@ -3,8 +3,9 @@
   const S = window.SLC;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.week.v1";
-  const state = Object.assign({ allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
+  const state = Object.assign({ areas: [], allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
+  let directory = null; // venue directory, for telling which area a show is in
   const artists = new Map();
   const D = window.SLCDetails, P = window.SLCPlans;
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
@@ -32,6 +33,7 @@
   const rangeFmt = new Intl.DateTimeFormat("en-US", { timeZone: S.TZ, weekday: "short", month: "short", day: "numeric" });
 
   function keep(e) {
+    if (state.areas.length && !state.areas.includes(S.areaOf(e, directory))) return false;
     if (state.allAges && e.age_restriction !== "all_ages") return false;
     if (state.free && !(e.is_free || e.price_min === 0)) return false;
     if (state.local && hasLocal && !S.utahActs(e, artists).length) return false;
@@ -98,6 +100,7 @@
     $("week").innerHTML = html;
   }
 
+  S.areaChips($("areas"), state, () => { S.store.set(PREFS, state); render(); });
   function toggle(key) { state[key] = !state[key]; S.store.set(PREFS, state); render(); }
   $("f-allages").onclick = () => toggle("allAges");
   $("f-free").onclick = () => toggle("free");
@@ -107,9 +110,10 @@
   $("this-week").onclick = () => setOffset(0);
 
   try {
-    const artistsLoad = S.loadArtists();
+    const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
     events = await S.loadEvents();
     for (const [k, v] of await artistsLoad) artists.set(k, v);
+    directory = await directoryLoad;
     hasLocal = events.some((e) => S.utahActs(e, artists).length);
     render();
     details.fromHash();

@@ -1022,6 +1022,15 @@ body {
   .quick .chip { padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0; }
 }
 
+/* Areas: SLC, Ogden, Park City, Utah County */
+.areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; padding-block: 0 12px; }
+.quick + .areas { padding-block: 8px 0; }
+.areas .chip { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 6px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .areas { grid-template-columns: 2fr 2.4fr 3.2fr 3.8fr; gap: 6px; }
+  .areas .chip { padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0; }
+}
+
 /* ---------- Utah bands: an outline of the state that says LOCAL ---------- */
 .tags:has(.utah-badge) { align-items: center; }
 .utah-badge { width: 42px; height: 53px; flex: none; align-self: center; overflow: visible; }

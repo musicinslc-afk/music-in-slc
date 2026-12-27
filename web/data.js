@@ -149,6 +149,48 @@
     return directoryPromise;
   }
 
+  // ---------- areas ----------
+  // Same towns as REGIONS in ingest/slclive/settings.py. Everywhere else covered is Salt Lake County.
+  const AREAS = [["slc", "SLC"], ["ogden", "Ogden"], ["park_city", "Park City"], ["utah_county", "Utah County"]];
+  const AREA_TOWNS = {
+    ogden: ["ogden", "north ogden", "south ogden"],
+    park_city: ["park city", "snyderville", "kimball junction", "jeremy ranch", "pinebrook", "summit park",
+      "deer valley", "canyons village"],
+    utah_county: ["provo", "orem", "lehi", "american fork", "pleasant grove", "lindon", "vineyard", "springville",
+      "spanish fork", "mapleton", "payson", "salem", "santaquin", "saratoga springs", "eagle mountain",
+      "alpine", "highland", "cedar hills", "elk ridge", "woodland hills", "genola", "goshen",
+      "cedar fort", "fairfield", "sundance", "provo canyon"],
+  };
+  const town = (city) => String(city || "").toLowerCase().replace(/,?\s*\b(ut|utah)\.?\s*$/, "").trim();
+  function areaOfCity(city) {
+    const t = town(city);
+    return Object.keys(AREA_TOWNS).find((a) => AREA_TOWNS[a].includes(t)) || "slc";
+  }
+  // Ticket sites file Park City shows under Salt Lake City, so the venue's own city settles those
+  function areaOf(e, directory) {
+    const t = town(e.city);
+    if (t && t !== "salt lake city") return areaOfCity(t);
+    const v = directory && directory.find(e.venue_name);
+    const area = v ? areaOfCity(v.city) : "slc";
+    return !t || area === "park_city" ? area : "slc";
+  }
+  // Area buttons, any number on at once. `state.areas` holds the ones that are on.
+  function areaChips(box, state, onChange) {
+    const known = AREAS.map(([id]) => id);
+    state.areas = (Array.isArray(state.areas) ? state.areas : []).filter((a) => known.includes(a));
+    box.innerHTML = AREAS.map(([id, label]) =>
+      `<button class="chip" type="button" data-area="${id}" aria-pressed="false">${label}</button>`).join("");
+    const sync = () => box.querySelectorAll("[data-area]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(state.areas.includes(b.dataset.area))));
+    box.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => {
+      const a = b.dataset.area;
+      state.areas = state.areas.includes(a) ? state.areas.filter((x) => x !== a) : [...state.areas, a];
+      sync(); onChange();
+    });
+    sync();
+    return sync;
+  }
+
   // A stand-in tile for shows without a flyer: the headliner's initials on a color picked from the name
   const TILE_COLORS = ["#6A2BD9", "#A3127A", "#0B6F80", "#3B1E8A", "#8A1FB0", "#1D4FA8"];
   // A small LED level meter: how busy a night is, one segment per show up to six
@@ -314,7 +356,7 @@
 
   window.SLC = {
     cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, loadVenues, submitShow, submitRequest,
-    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
+    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
     fmtNum: (d) => numFmt.format(new Date(d)), fmtLong: (d) => longFmt.format(new Date(d)),

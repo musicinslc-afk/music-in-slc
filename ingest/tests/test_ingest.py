@@ -195,6 +195,15 @@ class TestNormalize(unittest.TestCase):
         self.assertIsNone(s.venue_slug)
         self.assertEqual(s.venue_name, "The Break (Saratoga Springs)")
 
+    def test_website_area_filters_use_the_same_towns(self):
+        import re
+        from slclive import settings
+        from pathlib import Path
+        js = (Path(__file__).resolve().parents[2] / "web" / "data.js").read_text()
+        block = js.split("const AREA_TOWNS = {")[1].split("};")[0]
+        for area, towns in re.findall(r"(\w+): \[(.*?)\]", block, re.S):
+            self.assertEqual(set(re.findall(r'"([^"]+)"', towns)), settings.REGIONS[area], area)
+
     def test_utah_county_and_ogden_kept(self):
         for venue, city, slug in (("Velour", "Provo", "velour"), ("Ogden Amphitheatre", "Ogden", "ogden-amphitheater"),
                                   ("A Backyard", "Springville", None)):

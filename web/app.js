@@ -5,7 +5,7 @@
   const PREFS = "slc.filters.v1";
 
   const state = Object.assign(
-    { q: "", venue: "", when: "all", genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false },
+    { q: "", venue: "", when: "all", areas: [], genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false },
     S.store.get(PREFS, {}),
   );
   if (state.when === "tonight") state.when = "all"; // a new visit starts from the whole calendar
@@ -13,6 +13,7 @@
   if (state.when === "range" && !(state.to && state.to >= S.dayKey(Date.now()))) state.when = "all";
   let events = [];
   let genres = [];
+  let directory = null; // venue directory, for telling which area a show is in
   let artists = new Map();
   const D = window.SLCDetails;
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
@@ -48,12 +49,13 @@
   // With no filters on, tonight's shows sit in their own section above the calendar. With any filter
   // on, that section is hidden and the one list below includes tonight.
   function filtering() {
-    return state.when !== "all" || state.genres.length > 0 || Boolean(state.q || state.venue || state.allAges ||
+    return state.when !== "all" || state.areas.length > 0 || state.genres.length > 0 || Boolean(state.q || state.venue || state.allAges ||
       state.free || (state.local && hasLocal) || state.onlyVenues || (state.onlyMatches && T.profile) || state.onlyPlans);
   }
 
   function matches(e) {
     if (!inRange(e)) return false;
+    if (state.areas.length && !state.areas.includes(S.areaOf(e, directory))) return false;
     if (state.venue && e.venue_name !== state.venue) return false;
     if (state.genres.length && !(e.genres || []).some((g) => state.genres.includes(g))) return false;
     if (state.allAges && e.age_restriction !== "all_ages") return false;
@@ -106,11 +108,13 @@
     $("list").innerHTML = html;
   }
 
-  function persist() { S.store.set(PREFS, { when: state.when, from: state.from, to: state.to, genres: state.genres, allAges: state.allAges, free: state.free, local: state.local }); }
+  function persist() { S.store.set(PREFS, { when: state.when, from: state.from, to: state.to, areas: state.areas, genres: state.genres, allAges: state.allAges, free: state.free, local: state.local }); }
   function update() { persist(); syncControls(); render(); }
 
   // ---------- controls ----------
+  const syncAreas = S.areaChips($("areas"), state, update);
   function syncControls() {
+    syncAreas();
     document.querySelectorAll("[data-when]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.when === state.when)));
     $("date-range").hidden = state.when !== "range";
     $("date-from").value = state.from || "";
@@ -164,7 +168,7 @@
   $("f-allages").onclick = () => { state.allAges = !state.allAges; update(); };
   $("f-free").onclick = () => { state.free = !state.free; update(); };
   $("f-clear").onclick = () => {
-    Object.assign(state, { q: "", venue: "", when: "all", from: "", to: "", genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false });
+    Object.assign(state, { q: "", venue: "", when: "all", from: "", to: "", areas: [], genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false });
     $("q").value = ""; $("venue").value = ""; update();
   };
   $("only-matches").onclick = () => { state.onlyMatches = !state.onlyMatches; update(); };
@@ -210,9 +214,10 @@
       update();
     });
 
-    const artistsLoad = S.loadArtists();
+    const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
     events = await S.loadEvents();
     for (const [k, v] of await artistsLoad) artists.set(k, v);
+    directory = await directoryLoad;
     hasLocal = events.some((e) => S.utahActs(e, artists).length);
     // Alphabetize without a leading "The", so The Union Event Center sits under U
     const sortKey = (v) => v.replace(/^the\s+/i, "");
