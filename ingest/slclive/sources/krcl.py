@@ -48,15 +48,15 @@ def _city(location: str) -> Optional[str]:
             if low in settings.COVERED_CITIES:
                 return cand
         if words:
-            # An address outside the county ("Eagle Mountain, UT") still tells us to skip it
+            # An address outside the area ("Layton, UT") still tells us to skip it
             return " ".join(words[-2:]) if len(words) > 1 else words[0]
     return None
 
 
-def _venue(location: str, title: str, venues: Iterable[Venue]) -> str:
+def _venue(location: str, title: str, venues: Iterable[Venue], city: Optional[str] = None) -> str:
     venues = list(venues)
     for text in (location, title):
-        v = match_venue(text, venues)
+        v = match_venue(text, venues, city)
         if v:
             return v.name
     # Unknown venue: keep the part before the address
@@ -105,7 +105,7 @@ def parse_page(html: str, venues: Iterable[Venue]) -> list[Show]:
         shows.append(Show(
             title=_headline(title),
             starts_at=starts,
-            venue_name=_venue(location or "", title, venues),
+            venue_name=_venue(location or "", title, venues, _city(location or "")),
             city=_city(location or ""),
             description=desc[:1500] if desc else None,
             ticket_url=ticket,

@@ -34,7 +34,7 @@
 
 <main class="wrap form-page">
   <h1>Submit a show</h1>
-  <p>Add live music in Salt Lake County and Park City, tell us about a venue, or ask a question. Everything is checked before it goes on the calendar. You can also email a flyer to <span class="mono" id="inbox-addr">musicinslc@gmail.com</span>.</p>
+  <p>Add live music in Salt Lake County, Park City, Utah County and Ogden, tell us about a venue, or ask a question. Everything is checked before it goes on the calendar. You can also email a flyer to <span class="mono" id="inbox-addr">musicinslc@gmail.com</span>.</p>
 
   <div class="card" id="chooser">
     <fieldset>
@@ -88,11 +88,25 @@
         <div class="field">
           <label for="city">City</label>
           <select id="city" name="city" required>
-            <option>Salt Lake City</option><option>South Salt Lake</option><option>Millcreek</option><option>Murray</option>
-            <option>Holladay</option><option>Cottonwood Heights</option><option>Midvale</option><option>Sandy</option>
-            <option>Draper</option><option>West Valley City</option><option>West Jordan</option><option>South Jordan</option>
-            <option>Taylorsville</option><option>Riverton</option><option>Herriman</option><option>Bluffdale</option>
-            <option>Magna</option><option>Kearns</option><option>Alta</option><option>Brighton</option>
+            <optgroup label="Salt Lake County">
+              <option>Salt Lake City</option><option>South Salt Lake</option><option>Millcreek</option><option>Murray</option>
+              <option>Holladay</option><option>Cottonwood Heights</option><option>Midvale</option><option>Sandy</option>
+              <option>Draper</option><option>West Valley City</option><option>West Jordan</option><option>South Jordan</option>
+              <option>Taylorsville</option><option>Riverton</option><option>Herriman</option><option>Bluffdale</option>
+              <option>Magna</option><option>Kearns</option><option>Alta</option><option>Brighton</option>
+            </optgroup>
+            <optgroup label="Summit County">
+              <option>Park City</option>
+            </optgroup>
+            <optgroup label="Utah County">
+              <option>Provo</option><option>Orem</option><option>Lehi</option><option>American Fork</option>
+              <option>Pleasant Grove</option><option>Springville</option><option>Spanish Fork</option><option>Saratoga Springs</option>
+              <option>Eagle Mountain</option><option>Lindon</option><option>Vineyard</option><option>Mapleton</option>
+              <option>Payson</option><option>Santaquin</option><option>Sundance</option>
+            </optgroup>
+            <optgroup label="Ogden area">
+              <option>Ogden</option><option>North Ogden</option><option>South Ogden</option>
+            </optgroup>
           </select>
         </div>
       </div>

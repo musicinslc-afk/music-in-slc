@@ -11,7 +11,7 @@ REASON_LABELS = {
     "approved": "Published as sent",
     "approved_edited": "Published after a fix",
     "not_music": "Not music",
-    "outside_county": "Outside the county",
+    "outside_county": "Outside the area",
     "duplicate": "Already listed",
     "wrong_details": "Wrong or missing details",
     "private": "Private event",

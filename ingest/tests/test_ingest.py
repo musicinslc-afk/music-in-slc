@@ -19,7 +19,7 @@ from slclive.models import Show  # noqa: E402
 from slclive.normalize import TZ, Venue, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
 import json  # noqa: E402
 
-from slclive.sources import jsonld, krcl, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
+from slclive.sources import jsonld, krcl, listing, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
 from slclive.sources.venue_parsers import gcal_links, hogwallow, next_date, parse_clock, recurring, soundwell, wix_events  # noqa: E402
 from slclive import music_filter  # noqa: E402
 from slclive.sources import mato  # noqa: E402
@@ -172,13 +172,40 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(match_venue("Utah First Credit Union Amphitheatre (formerly USANA Amphitheatre)").slug,
                          "utah-first-amphitheatre")
         self.assertEqual(match_venue("Urban Lounge").slug, "urban-lounge")
-        self.assertIsNone(match_venue("Velour Live Music Gallery"))
+        self.assertIsNone(match_venue("Some Unlisted Room"))
+        self.assertEqual(match_venue("Velour Live Music Gallery").slug, "velour")
+
+    def test_venues_match_inside_their_region(self):
+        self.assertEqual(match_venue("Egyptian Theatre", city="Ogden").slug, "peerys-egyptian-theater")
+        self.assertEqual(match_venue("Egyptian Theatre", city="Park City").slug, "egyptian-theatre-park-city")
+        self.assertEqual(match_venue("Egyptian Theatre", city="Salt Lake City").slug, "egyptian-theatre-park-city")
+        self.assertEqual(match_venue("Egyptian Theatre").slug, "egyptian-theatre-park-city")
+        self.assertIsNone(match_venue("The Break", city="Saratoga Springs"))
+        self.assertEqual(match_venue("The Break", city="Murray").slug, "the-break-murray")
+        self.assertIsNone(match_venue("The Boiler Room", city="Ogden, UT"))
+        self.assertIsNone(match_venue("Outlaw Country Night"))
+        self.assertEqual(match_venue("The Speakeasy", city="Salt Lake City").slug, "edison-house")
+        self.assertEqual(match_venue("The Speakeasy", city="Provo").slug, "the-speakeasy-provo")
+        self.assertEqual(match_venue("The Monarch - Ogden").slug, "the-monarch")
+        self.assertIsNone(match_venue("Ogden"))
+
+    def test_namesake_in_another_town_keeps_its_town(self):
+        s = resolve(Show(title="Kaleb Harris", starts_at=parse_dt("2026-12-30T20:00:00-07:00"),
+                         venue_name="The Break", city="Saratoga Springs", source="x"))
+        self.assertIsNone(s.venue_slug)
+        self.assertEqual(s.venue_name, "The Break (Saratoga Springs)")
+
+    def test_utah_county_and_ogden_kept(self):
+        for venue, city, slug in (("Velour", "Provo", "velour"), ("Ogden Amphitheatre", "Ogden", "ogden-amphitheater"),
+                                  ("A Backyard", "Springville", None)):
+            s = resolve(Show(title="Band", starts_at=parse_dt("2026-12-30"), venue_name=venue, city=city, source="x"))
+            self.assertEqual((s.city, s.venue_slug), (city, slug))
 
     def test_bare_date_gets_evening_time(self):
         self.assertEqual(parse_dt("2026-12-01").hour, 19)
 
     def test_out_of_county_dropped(self):
-        s = Show(title="Band", starts_at=parse_dt("2026-12-01"), venue_name="Velour", city="Provo", source="x")
+        s = Show(title="Band", starts_at=parse_dt("2026-12-01"), venue_name="Kenley Amphitheater", city="Layton", source="x")
         self.assertIsNone(resolve(s))
 
     def test_resolve_fills_venue_and_fingerprint(self):
@@ -263,7 +290,7 @@ class TestPastedLists(unittest.TestCase):
             at(-6, 19, "Culinary Dropout", "Salt Lake City"),      # already past
             at(1, 19, "Culinary Dropout", "Salt Lake City"),
             at(3, 20, "Tailgate Tavern"),
-            at(0, 20, "The Break", "Saratoga Springs"),            # outside the county
+            at(0, 20, "The Break", "Tooele"),                      # outside the area
             at(358, 19, "Culinary Dropout", "Salt Lake City"),     # a past date pushed to next year
         ]
         db = mock.MagicMock()
@@ -287,9 +314,9 @@ class TestPastedLists(unittest.TestCase):
         self.assertEqual(values["details"]["pasted"], "yes")
 
     def test_outside_area(self):
-        for city in ("Saratoga Springs", "Lehi, UT", "North Salt Lake", "Ogden"):
+        for city in ("Layton", "Tooele, UT", "North Salt Lake", "Logan"):
             self.assertTrue(run_email.outside_area(city), city)
-        for city in (None, "", "SLC", "Salt Lake City, UT", "Murray", "Park City", "South Salt Lake"):
+        for city in (None, "", "SLC", "Salt Lake City, UT", "Murray", "Park City", "South Salt Lake", "Lehi, UT", "Ogden"):
             self.assertFalse(run_email.outside_area(city), city)
 
     def test_failed_read_stays_open(self):
@@ -299,6 +326,51 @@ class TestPastedLists(unittest.TestCase):
         with mock.patch.object(run_email.ai_extract, "extract", side_effect=RuntimeError("busy")):
             self.assertEqual(run_email.read_pasted_lists(db, []), 0)
         db._patch.assert_not_called()
+
+
+class TestListingPage(unittest.TestCase):
+    PAGE = """<main><h1>Events in Ogden</h1><h3>Monday, Dec. 28</h3><p>7 PM Open Mic, Roosters B Street Brewery</p>
+    <h3>Saturday, Jan. 2</h3><p>9 PM Max Steele, Brewskis, $5</p></main>"""
+
+    def run_read(self, previous=None):
+        now = parse_dt("2026-12-27T12:00:00-07:00")
+
+        def show(title, when, venue, city=None):
+            return Show(title=title, artists=[title], starts_at=parse_dt(when), venue_name=venue, city=city, source="feed:o")
+        found = [show("Max Steele", "2027-01-02T21:00:00-07:00", "Brewskis"),
+                 show("Kip Congo", "2027-12-26T19:00:00-07:00", "Angry Goat"),   # a past date read as next year's
+                 show("Karaoke", "2026-12-31T20:00:00-07:00", "Kamikazes"),
+                 show("Nate Cook", "2026-12-30T19:00:00-07:00", "Saddlebag Saloon", "Eden")]
+        with mock.patch.object(listing.fetch, "get", return_value=mock.Mock(text=self.PAGE)), \
+                mock.patch.object(listing.ai_extract, "available", return_value=True), \
+                mock.patch.object(listing.ai_extract, "extract", return_value=found):
+            return listing.read({"url": "https://o.example/list", "city": "Ogden"}, "feed:o", lambda s: previous, now)
+
+    def test_reads_week_and_drops_the_rest(self):
+        res = self.run_read()
+        self.assertEqual([(s.title, s.city) for s in res.shows], [("Max Steele", "Ogden"), ("Nate Cook", "Eden")])
+        self.assertEqual(resolve(res.shows[0]).venue_slug, "brewskis")
+        self.assertIsNone(resolve(res.shows[1]))       # Eden isn't covered
+        self.assertTrue(self.run_read(res.content_hash).skipped_unchanged)
+
+    def test_chunks_start_at_day_headings(self):
+        text = "Intro\n" + "".join(f"{d}, Dec. {n}\n" + "x" * 3000 + "\n" for n, d in enumerate(["Monday", "Tuesday", "Friday"], 20))
+        self.assertEqual([c.split(",")[0] for c in listing.by_day(text)], ["Monday", "Tuesday", "Friday"])
+
+
+class TestArtsCenters(unittest.TestCase):
+    def test_plays_dropped_and_unclear_held(self):
+        shows = [Show(title=t, starts_at=parse_dt("2027-01-30"), venue_name="Covey Center", source="x") for t in (
+            "Utah Metropolitan Ballet: Coppelia", "HUMBUG! The Musical", "Ted Vigil - John Denver Tribute",
+            "Symphonic Band Spring Concert", "West Side Story in Concert", "Banff Film Festival 2027")]
+        self.assertEqual([(s.title, s.status) for s in music_filter.hold_unclear(shows)], [
+            ("Ted Vigil - John Denver Tribute", "pending"), ("Symphonic Band Spring Concert", "published"),
+            ("West Side Story in Concert", "published")])
+
+    def test_weber_state_concerts_are_not_games(self):
+        self.assertFalse(music_filter.is_sports("Weber State Symphony Orchestra"))
+        self.assertTrue(music_filter.is_sports("Weber State Wildcats Basketball"))
+        self.assertTrue(music_filter.is_sports("Weber State vs. Utah State"))
 
 
 class TestMerge(unittest.TestCase):
@@ -429,10 +501,13 @@ class TestKrcl(unittest.TestCase):
         self.assertEqual(self.by["Fall Harvest Festival"].city, "Salt Lake City")
         self.assertEqual(self.by["The Wildwoods"].ticket_url, "https://www.24tix.com/event/58221926385")
 
-    def test_outside_county_is_dropped(self):
+    def test_utah_county_kept_and_outside_area_dropped(self):
         shows = [resolve(s, self.venues) for s in self.shows]
         titles = {s.title for s in shows if s}
-        self.assertNotIn("2nd Annual Country Christmas Fundraiser Concert", titles)
+        self.assertIn("2nd Annual Country Christmas Fundraiser Concert", titles)    # Eagle Mountain
+        far = next(s for s in self.shows if s.title.startswith("2nd Annual"))
+        far.venue_name, far.city = "Cedar Haven Ranch", "Layton"
+        self.assertIsNone(resolve(far, self.venues))
         self.assertIn("American West Symphony October Concert", titles)
 
 

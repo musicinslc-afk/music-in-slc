@@ -310,7 +310,7 @@ class DB:
                 continue
             # Listings saved before a venue alias was added carry the venue's other name, so the
             # night is keyed by the venue it matches today
-            venue = match_venue(row.get("venue_name"), venues)
+            venue = match_venue(row.get("venue_name"), venues, row.get("city"))
             night = f"{venue.slug}|{fp.split('|')[1]}" if venue and fp.count("|") >= 2 else _night(fp)
             nights.setdefault(night, []).append({**row, "fingerprint": fp, "_canonical": venue.name if venue else None})
         removed = 0

@@ -16,7 +16,7 @@
   const GROUPS = [
     ["Clubs", ["Club", "All-ages club", "Music hall"]],
     ["Bars & pubs", ["Bar", "Pub", "Lounge"]],
-    ["Breweries & food halls", ["Brewery", "Food hall", "Market"]],
+    ["Breweries & food halls", ["Brewery", "Food hall", "Market", "Restaurant", "Coffee shop", "Cafe"]],
     ["Theaters & halls", ["Theater", "Concert hall", "Concert complex", "Event hall"]],
     ["Arenas & outdoors", ["Arena", "Amphitheater", "Stadium", "Outdoor plaza", "Fairgrounds"]],
   ];
@@ -137,7 +137,7 @@
       GROUPS.filter(([g]) => present.has(g)).map(([g]) => `<button class="chip" type="button" data-kind="${S.esc(g)}">${S.esc(g)}</button>`).join("");
     document.querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { state.kind = b.dataset.kind; render(); });
     const total = venues.reduce((n, v) => n + v.shows.length, 0);
-    $("venue-sub").textContent = `${venues.length} rooms in Salt Lake County and Park City · ${total.toLocaleString("en-US")} shows coming up`;
+    $("venue-sub").textContent = `${venues.length} rooms in Salt Lake County, Park City, Utah County and Ogden · ${total.toLocaleString("en-US")} shows coming up`;
     render();
     await P.start().catch((err) => console.error(err));
     render();

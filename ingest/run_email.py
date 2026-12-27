@@ -29,7 +29,7 @@ from bs4 import BeautifulSoup
 from slclive import ai_extract, enrich, listing_extras, music_filter, settings
 from slclive.db import DB
 from slclive.links import artist_key
-from slclive.normalize import TZ, clean, in_salt_lake_county, load_venues, resolve
+from slclive.normalize import TZ, in_coverage_area, load_venues, resolve, town
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 MAX_IMAGE_BYTES = 4_500_000
@@ -111,9 +111,9 @@ def keep_band_links(db: DB, show, trusted: bool) -> None:
 
 def outside_area(city: str | None) -> bool:
     """True when the message names a town the calendar doesn't cover. Checked before venue
-    matching, so a show at The Break in Saratoga Springs isn't filed under The Break in Murray."""
-    c = re.sub(r",?\s*(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
-    if not c or in_salt_lake_county(c) or c in ("slc", "s.l.c.", "salt lake"):
+    matching, so a show in Tooele or Layton isn't filed under a covered venue of the same name."""
+    c = town(city)
+    if not c or in_coverage_area(c) or c in ("slc", "s.l.c.", "salt lake"):
         return False
     return True
 

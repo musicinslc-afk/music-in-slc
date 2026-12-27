@@ -1,6 +1,6 @@
 # Music in SLC
 
-A concert calendar for every live music show in Salt Lake County.
+A concert calendar for live music in Salt Lake County, Park City, Utah County and Ogden.
 
 - **Scrapes** venue calendars and the Ticketmaster feed every 6 hours, with SeatGeek as an optional backstop.
 - **Reads the musicinslc@gmail.com inbox** every hour, including flyer images, and turns show announcements into listings.
@@ -108,7 +108,7 @@ Edit `web/config.js` with the Supabase URL and anon key, plus the Last.fm key if
 
 ### 7. Check the venue list
 
-`ingest/config/venues.yaml` lists 50 Salt Lake County venues with their best-known calendar pages. Open each URL in a browser before launch; venue sites move often. Anything that fails shows up red in **Source health** with the error. To add a venue, copy an entry, give it a unique `slug`, and add any alternate spellings ticket sites use under `aliases` so duplicates merge.
+`ingest/config/venues.yaml` lists the venues in Salt Lake County, Park City, Utah County and Ogden with their best-known calendar pages. Open each URL in a browser before launch; venue sites move often. Anything that fails shows up red in **Source health** with the error. To add a venue, copy an entry, give it a unique `slug`, and add any alternate spellings ticket sites use under `aliases` so duplicates merge.
 
 Strategies:
 - `auto` uses the venue's layout parser if it has one (`parser:`), then JSON-LD event data from the page (most ticketing widgets publish it), then links to 24tix event pages, then an iCal feed if you set `ics_url`, then falls back to Claude reading the page.
@@ -118,8 +118,13 @@ Strategies:
 - `mato_venue:` the venue's page slug on ma.to, read by the Mato source.
 - `music_starts: "21:00"` for a venue whose events carry no start time: used unless the description says when the music starts.
 - `read_every_hours: N` for a site that limits requests: scheduled scrapes skip it until N hours after the last try. A run with `--only` still reads it.
+- `review_unclear: true` for arts centers: plays, dance and film are dropped, clear concerts publish, and titles that could be either (often just an artist's name) wait for review.
 - `music_only: true` for mixed-use rooms: only events that clearly say music are kept, so drag shows, screenings, trivia and food trucks stay off the calendar.
 - `recurring:` standing weekly nights for venues that post no dated calendar, listed four weeks ahead with a note to check with the venue. Each entry takes `title`, `day`, `time`, and optionally `genres`, `free`, `url` and `description`.
+
+A feed with `reader: page` and a `city` is a local what's-on page covering many venues, read by Claude (The Ogdenite, for Ogden bars that post no calendar).
+
+Venue matching stays inside a show's region (Salt Lake and Park City, Utah County, or Ogden; see `REGIONS` in `settings.py`), so rooms that share a name don't mix.
 
 Venues page: each venue's `kind`, `capacity` (approximate) and `website` show on the Venues page. The picture comes from `image:` if set, else the website's preview image, the `wikipedia:` article's photo, or the first photo on the site. The **Venue directory** workflow rebuilds `web/venues.json` every Monday and whenever the venue list changes, then republishes the site.
 

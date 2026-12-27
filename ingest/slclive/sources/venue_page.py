@@ -187,6 +187,8 @@ def scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> PageR
             fill_start(show, venue.music_starts)
     if venue.music_only:
         result.shows = music_filter.apply(result.shows, lineup="schedule images" in result.method)
+    if venue.review_unclear:
+        result.shows = music_filter.hold_unclear(result.shows)
     return result
 
 

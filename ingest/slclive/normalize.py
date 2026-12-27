@@ -143,6 +143,7 @@ class Venue:
     expect_shows_within_days: Optional[int] = None   # coverage watchdog: flag if nothing upcoming
     music_only: bool = False                # mixed-use room: keep live music, drop the rest
     read_every_hours: Optional[int] = None  # leave a site that limits requests alone for this long between reads
+    review_unclear: bool = False            # arts center: drop plays, dance and film, hold unclear titles for review
     music_starts: Optional[str] = None      # "21:00": used when the venue's events come with no start time
     seasonal: bool = False                  # watchdog stays quiet in the off season (Oct through Mar)
     kind: Optional[str] = None              # for the Venues page: Bar, Club, Theater, Arena...
@@ -189,10 +190,33 @@ def load_feeds() -> list[dict]:
     return list(_config().get("feeds") or [])
 
 
-def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> Optional[Venue]:
+def town(city: Optional[str]) -> str:
+    """'Provo, UT' -> 'provo'"""
+    return re.sub(r",?\s*\b(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
+
+
+def region_of(city: Optional[str]) -> Optional[str]:
+    name = town(city)
+    return next((r for r, cities in settings.REGIONS.items() if name in cities), None)
+
+
+# Ticket sites file Park City shows under Salt Lake City, so those two are matched together
+_NEAR_SLC = {"salt_lake", "park_city", None}
+
+
+def _in_reach(venue: Venue, region: Optional[str]) -> bool:
+    """Whether a show in `region` could be at this venue."""
+    if region is None:
+        return True
+    return region_of(venue.city) in (_NEAR_SLC if region in _NEAR_SLC else {region})
+
+
+def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None,
+                city: Optional[str] = None) -> Optional[Venue]:
     if not name:
         return None
-    venues = list(venues or load_venues())
+    region = region_of(city)
+    venues = [v for v in (venues or load_venues()) if _in_reach(v, region)]
     key = _venue_key(name)
     for v in venues:
         if key in v.keys:
@@ -204,6 +228,9 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
         return None
     best, best_score = None, 0.0
     for v in venues:
+        # With no city given, "Outlaw Country Night" isn't enough to place a show in Ogden
+        if region is None and region_of(v.city) not in _NEAR_SLC and _venue_key(v.city) not in key:
+            continue
         for k in v.keys:
             if key in k and any(c + key in k or key + c in k for c in _CITY_KEYS):
                 continue
@@ -214,11 +241,11 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
     return best
 
 
-def in_salt_lake_county(city: Optional[str]) -> bool:
-    """True for cities the calendar covers: Salt Lake County and the Park City area."""
+def in_coverage_area(city: Optional[str]) -> bool:
+    """True for cities the calendar covers: Salt Lake County, Park City, Utah County and Ogden."""
     if not city:
         return True  # unknown city: keep, venue matching and review will sort it out
-    return clean(city).lower() in settings.COVERED_CITIES
+    return town(city) in settings.COVERED_CITIES
 
 
 # ---------------------------------------------------------------------------
@@ -258,7 +285,7 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.artists = split_artists(show.title)
     show.artists = [a for a in (clean(x) for x in show.artists) if a][:12]
 
-    venue = match_venue(show.venue_name, venues)
+    venue = match_venue(show.venue_name, venues, show.city)
     if venue:
         show.venue_id = venue.id
         show.venue_slug = venue.slug
@@ -266,8 +293,13 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.city = venue.city
         if not show.age_restriction and venue.age_policy in ("all_ages", "21_plus"):
             show.age_restriction = venue.age_policy
-    elif not in_salt_lake_county(show.city):
+    elif not in_coverage_area(show.city):
         return None
+    else:
+        # A listed venue's namesake in another town keeps its town, so the two stay apart on the site
+        namesake = match_venue(show.venue_name, venues)
+        if namesake and show.city and _venue_key(show.venue_name) in namesake.keys:
+            show.venue_name = f"{show.venue_name} ({show.city})"
 
     if not show.genres:
         show.genres = map_genres(show.raw_genres)
