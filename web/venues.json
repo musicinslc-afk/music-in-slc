@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T11:24-07:00",
+ "updated": "2026-12-26T17:28-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -13,6 +13,24 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=801+Event+Center%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "abgs",
+   "name": "ABG's",
+   "aliases": [
+    "ABGs",
+    "ABG's Bar",
+    "ABG's Libation Emporium",
+    "ABG's Provo"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "190 W Center St",
+   "city": "Provo",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=ABG%27s%2C+190+W+Center+St%2C+Provo%2C+UT"
   },
   {
    "slug": "abravanel-hall",
@@ -44,6 +62,55 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Aces+High+Saloon%2C+1588+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "american-fork-amphitheater",
+   "name": "American Fork Amphitheater",
+   "aliases": [
+    "American Fork Amphitheatre"
+   ],
+   "kind": "Amphitheater",
+   "capacity": null,
+   "address": "851 E 700 N",
+   "city": "American Fork",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=American+Fork+Amphitheater%2C+851+E+700+N%2C+American+Fork%2C+UT"
+  },
+  {
+   "slug": "angelus-theatre",
+   "name": "Angelus Theatre",
+   "aliases": [
+    "Angelus Theater",
+    "The Angelus Theatre"
+   ],
+   "kind": "Theater",
+   "capacity": null,
+   "address": "165 N Main St",
+   "city": "Spanish Fork",
+   "age_policy": null,
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Angelus+Theatre%2C+165+N+Main+St%2C+Spanish+Fork%2C+UT"
+  },
+  {
+   "slug": "angry-goat",
+   "name": "Angry Goat Pub & Kitchen",
+   "aliases": [
+    "The Angry Goat",
+    "Angry Goat",
+    "The Angry Goat Pub & Kitchen",
+    "Angry Pub & Kitchen"
+   ],
+   "kind": "Pub",
+   "capacity": null,
+   "address": "2570 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Angry+Goat+Pub+%26+Kitchen%2C+2570+Washington+Blvd%2C+Ogden%2C+UT"
+  },
+  {
    "slug": "the-beehive",
    "name": "The Beehive",
    "aliases": [],
@@ -55,6 +122,21 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Beehive%2C+666+S+State+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "black-lung-society",
+   "name": "Black Lung Society",
+   "aliases": [
+    "The Black Lung Society"
+   ],
+   "kind": "All-ages club",
+   "capacity": null,
+   "address": "3701 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": "https://www.blacklungsociety.com/",
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Black+Lung+Society%2C+3701+Washington+Blvd%2C+Ogden%2C+UT"
   },
   {
    "slug": "boilerroom",
@@ -110,6 +192,41 @@
    "website": "https://thebreakmurray.com/",
    "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
+  },
+  {
+   "slug": "brewskis",
+   "name": "Brewskis",
+   "aliases": [
+    "Brewski's",
+    "Brewskis Ogden"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "244 25th St",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": "https://brewskisogden.com/",
+   "image": "https://brewskisogden.com/wp-content/uploads/2023/04/rsw_1535m.jpeg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Brewskis%2C+244+25th+St%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "byu-music-building",
+   "name": "BYU Music Building",
+   "aliases": [
+    "BYU Music Building Concert Hall",
+    "Music Building Concert Hall",
+    "BYU Concert Hall",
+    "BYU School of Music",
+    "Madsen Recital Hall"
+   ],
+   "kind": "Concert hall",
+   "capacity": null,
+   "address": "1100 N 900 E",
+   "city": "Provo",
+   "age_policy": "all_ages",
+   "website": "https://onstage.byu.edu/",
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=BYU+Music+Building%2C+1100+N+900+E%2C+Provo%2C+UT"
   },
   {
    "slug": "the-cabin-park-city",
@@ -322,6 +439,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Corner+Store+Pub+%26+Grill%2C+1325+Lowell+Ave%2C+Park+City%2C+UT"
   },
   {
+   "slug": "covey-center",
+   "name": "Covey Center for the Arts",
+   "aliases": [
+    "Covey Center",
+    "Covey Center For The Arts Provo"
+   ],
+   "kind": "Theater",
+   "capacity": 670,
+   "address": "425 W Center St",
+   "city": "Provo",
+   "age_policy": "all_ages",
+   "website": "https://www.provo.org/community/covey-center-for-the-arts",
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Covey+Center+for+the+Arts%2C+425+W+Center+St%2C+Provo%2C+UT"
+  },
+  {
    "slug": "delta-center",
    "name": "Delta Center",
    "aliases": [],
@@ -471,7 +604,7 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://parkcityshows.com/",
-   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/t2l91dx6rir75yx4aot2.jpg",
+   "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/q9i1pe29oei9xvv0cc2u.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Egyptian+Theatre%2C+328+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -529,6 +662,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Flanagan%27s+on+Main%2C+438+Main+St%2C+Park+City%2C+UT"
   },
   {
+   "slug": "fort-buenaventura",
+   "name": "Fort Buenaventura",
+   "aliases": [
+    "Fort Buenaventura Park",
+    "Ogden Music Festival"
+   ],
+   "kind": "Outdoor plaza",
+   "capacity": null,
+   "address": "2450 A Ave",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": "https://www.ofoam.org/",
+   "image": "https://www.ofoam.org/images/slides/hero5.jpeg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Fort+Buenaventura%2C+2450+A+Ave%2C+Ogden%2C+UT"
+  },
+  {
    "slug": "four-sound-bar",
    "name": "Four Sound Bar",
    "aliases": [
@@ -545,6 +694,25 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Four+Sound+Bar%2C+837+S+Main+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "funk-n-dive",
+   "name": "Funk 'n Dive Bar",
+   "aliases": [
+    "Funk 'n Dive",
+    "Funk n Dive",
+    "Funk n Dive Bar",
+    "Funk and Dive",
+    "Funk & Dive"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "2550 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": "https://funkanddive.com/",
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Funk+%27n+Dive+Bar%2C+2550+Washington+Blvd%2C+Ogden%2C+UT"
   },
   {
    "slug": "gallivan-center",
@@ -749,6 +917,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=International+Bar%2C+342+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "java-junkie",
+   "name": "Java Junkie",
+   "aliases": [
+    "Java Junkie Provo",
+    "Java Junkie Coffee"
+   ],
+   "kind": "Coffee shop",
+   "capacity": null,
+   "address": "16 W Center St",
+   "city": "Provo",
+   "age_policy": null,
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Java+Junkie%2C+16+W+Center+St%2C+Provo%2C+UT"
+  },
+  {
    "slug": "junction-commons",
    "name": "Junction Commons",
    "aliases": [
@@ -782,6 +966,25 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Junior%27s+Tavern%2C+30+E+Broadway%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "kamikazes",
+   "name": "Kamikazes",
+   "aliases": [
+    "Kamikaze's",
+    "Kamikazes Ogden",
+    "Kamikaze's Ogden",
+    "Kamikazes - House Of Rock",
+    "Kamikazes House of Rock"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "2404 Adams Ave",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Kamikazes%2C+2404+Adams+Ave%2C+Ogden%2C+UT"
   },
   {
    "slug": "keys-on-main",
@@ -860,6 +1063,22 @@
    "website": "https://www.lakeeffectslc.com/",
    "image": "https://cdn.prod.website-files.com/64d0f7875e381f4844d82ae8/65b5d47cef338f6b24e497e4_DSCF5490-Enhanced-NR.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Lake+Effect%2C+155+W+200+S%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "lavell-edwards-stadium",
+   "name": "LaVell Edwards Stadium",
+   "aliases": [
+    "Lavell Edwards Stadium - BYU",
+    "Stadium of Fire"
+   ],
+   "kind": "Stadium",
+   "capacity": null,
+   "address": "1700 N Canyon Rd",
+   "city": "Provo",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/BYU_Football.jpg/960px-BYU_Football.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "map": "https://www.google.com/maps/search/?api=1&query=LaVell+Edwards+Stadium%2C+1700+N+Canyon+Rd%2C+Provo%2C+UT"
   },
   {
    "slug": "liquid-joes",
@@ -959,6 +1178,24 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Miner%27s+Park%2C+Park+City%2C+UT"
   },
   {
+   "slug": "the-monarch",
+   "name": "The Monarch",
+   "aliases": [
+    "The Monarch Ogden",
+    "Monarch",
+    "The Monarch Venues",
+    "25th & Ogden"
+   ],
+   "kind": "Event hall",
+   "capacity": null,
+   "address": "455 25th St",
+   "city": "Ogden",
+   "age_policy": "varies",
+   "website": "https://www.themonarchogden.com/",
+   "image": "https://static1.squarespace.com/static/67548031c2a7aa1eb794395d/t/68f11f1ba48bc6716ba0bc68/1760632603050/Monarch-logo-nav2.png?format=1500w",
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Monarch%2C+455+25th+St%2C+Ogden%2C+UT"
+  },
+  {
    "slug": "mother-cafe-bar",
    "name": "Mother Café & Bar",
    "aliases": [
@@ -1028,6 +1265,25 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Newpark+Amphitheater%2C+Park+City%2C+UT"
   },
   {
+   "slug": "noorda-center",
+   "name": "Noorda Center for the Performing Arts",
+   "aliases": [
+    "Noorda Center",
+    "The Noorda",
+    "The Noorda Center for the Performing Arts",
+    "UVU Noorda Center for the Performing Arts",
+    "Noorda Center for the Performing Arts at Utah Valley University"
+   ],
+   "kind": "Theater",
+   "capacity": null,
+   "address": "800 W University Pkwy",
+   "city": "Orem",
+   "age_policy": "all_ages",
+   "website": "https://www.uvu.edu/thenoorda/",
+   "image": "https://www.uvu.edu/thenoorda/images/homepage/signature-series.jpg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Noorda+Center+for+the+Performing+Arts%2C+800+W+University+Pkwy%2C+Orem%2C+UT"
+  },
+  {
    "slug": "op-rockwell",
    "name": "O.P. Rockwell",
    "aliases": [
@@ -1046,6 +1302,58 @@
    "website": "https://oprockwell.com/",
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=O.P.+Rockwell%2C+268+Main+St%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "ogden-amphitheater",
+   "name": "Ogden Amphitheater",
+   "aliases": [
+    "Ogden Amphitheatre",
+    "Ogden Twilight",
+    "The Ogden Amphitheater"
+   ],
+   "kind": "Amphitheater",
+   "capacity": null,
+   "address": "343 E 25th St",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": "https://www.ogdentwilight.com/",
+   "image": "https://static1.squarespace.com/static/5e6289f1f019e72ba57836ac/t/65e0b6363d7f1d04242bbfb1/1709225532987/Ogd.jpeg?format=1500w",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ogden+Amphitheater%2C+343+E+25th+St%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "the-outlaw-ogden",
+   "name": "The Outlaw",
+   "aliases": [
+    "Outlaw Saloon",
+    "The Outlaw Saloon",
+    "The Outlaw Ogden"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "1254 W 2100 S",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": "https://outlawsaloon.com/",
+   "image": "https://img1.wsimg.com/isteam/ip/17b58353-6629-483a-9a5b-bc3344b832a0/IMG_0001.JPG",
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Outlaw%2C+1254+W+2100+S%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "owl-bar",
+   "name": "The Owl Bar at Sundance",
+   "aliases": [
+    "Owl Bar",
+    "The Owl Bar",
+    "Owl Bar at Sundance Mountain Resort",
+    "The Owl Bar at Sundance Mountain Resort"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "8841 N Alpine Loop Rd",
+   "city": "Sundance",
+   "age_policy": null,
+   "website": "https://www.sundanceresort.com/",
+   "image": "https://www.sundanceresort.com/site/assets/files/8379/home-illustration_540x280.240x240.jpeg",
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Owl+Bar+at+Sundance%2C+8841+N+Alpine+Loop+Rd%2C+Sundance%2C+UT"
   },
   {
    "slug": "park-city-library",
@@ -1128,6 +1436,24 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Pearl+on+Main%2C+7711+S+Main+St%2C+Midvale%2C+UT"
+  },
+  {
+   "slug": "peerys-egyptian-theater",
+   "name": "Peery's Egyptian Theater",
+   "aliases": [
+    "Peery's Egyptian Theatre",
+    "Peerys Egyptian Theater",
+    "Egyptian Theater Ogden",
+    "Ogden Egyptian Theater"
+   ],
+   "kind": "Theater",
+   "capacity": 800,
+   "address": "2415 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": "https://ogdenpet.com/",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Peery%27s_Egyptian_Theatre_Ogden_Utah.jpg/960px-Peery%27s_Egyptian_Theatre_Ogden_Utah.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "map": "https://www.google.com/maps/search/?api=1&query=Peery%27s+Egyptian+Theater%2C+2415+Washington+Blvd%2C+Ogden%2C+UT"
   },
   {
    "slug": "pendry-park-city",
@@ -1249,6 +1575,39 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Rice-Eccles+Stadium%2C+451+S+1400+E%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "the-rise-provo",
+   "name": "The Rise",
+   "aliases": [
+    "The Rise Provo",
+    "The Rise Utah",
+    "The Rise Venue"
+   ],
+   "kind": "Music hall",
+   "capacity": null,
+   "address": "247 W Center St",
+   "city": "Provo",
+   "age_policy": null,
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Rise%2C+247+W+Center+St%2C+Provo%2C+UT"
+  },
+  {
+   "slug": "roosters-b-street",
+   "name": "Roosters B Street Brewery",
+   "aliases": [
+    "Roosters B Street",
+    "Roosters B Street Brewery & Taproom"
+   ],
+   "kind": "Brewery",
+   "capacity": null,
+   "address": "2325 B Ave",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Roosters+B+Street+Brewery%2C+2325+B+Ave%2C+Ogden%2C+UT"
+  },
+  {
    "slug": "the-royal",
    "name": "The Royal",
    "aliases": [],
@@ -1275,6 +1634,39 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Sandy+Amphitheater%2C+1245+E+9400+S%2C+Sandy%2C+UT"
+  },
+  {
+   "slug": "scera-center",
+   "name": "SCERA Center for the Arts",
+   "aliases": [
+    "SCERA Center",
+    "SCERA"
+   ],
+   "kind": "Theater",
+   "capacity": null,
+   "address": "745 S State St",
+   "city": "Orem",
+   "age_policy": "all_ages",
+   "website": "https://scera.org/",
+   "image": "https://scera.org/wp-content/themes/scera/images/backtotop.png",
+   "map": "https://www.google.com/maps/search/?api=1&query=SCERA+Center+for+the+Arts%2C+745+S+State+St%2C+Orem%2C+UT"
+  },
+  {
+   "slug": "scera-shell",
+   "name": "SCERA Shell Outdoor Theatre",
+   "aliases": [
+    "SCERA Shell",
+    "SCERA Shell Outdoor Theater",
+    "SCERA Center for the Arts - SCERA Shell Outdoor Theatre"
+   ],
+   "kind": "Amphitheater",
+   "capacity": 3500,
+   "address": "600 S 400 E",
+   "city": "Orem",
+   "age_policy": "all_ages",
+   "website": "https://scera.org/",
+   "image": "https://scera.org/wp-content/themes/scera/images/backtotop.png",
+   "map": "https://www.google.com/maps/search/?api=1&query=SCERA+Shell+Outdoor+Theatre%2C+600+S+400+E%2C+Orem%2C+UT"
   },
   {
    "slug": "silver-lake-lawn",
@@ -1309,6 +1701,23 @@
    "website": "https://ma.to/venue/skyslc",
    "image": "https://mato.s3.us-east-1.amazonaws.com/1647446396-original.webp",
    "map": "https://www.google.com/maps/search/?api=1&query=SKY+SLC%2C+149+W+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "slackwater-ogden",
+   "name": "Slackwater Ogden",
+   "aliases": [
+    "Slackwater Pub & Pizzeria",
+    "Slackwater Pizzeria Ogden",
+    "Slackwater Pizzeria & Pub"
+   ],
+   "kind": "Restaurant",
+   "capacity": null,
+   "address": "209 24th St",
+   "city": "Ogden",
+   "age_policy": null,
+   "website": "https://www.slackwaterpizzeria.com/",
+   "image": "https://static1.squarespace.com/static/63ec11882e240b552a9119e6/t/63ec11ce2d82291f98073146/1676415438552/Slackwater_Logos+%28dragged%29+5.png?format=1500w",
+   "map": "https://www.google.com/maps/search/?api=1&query=Slackwater+Ogden%2C+209+24th+St%2C+Ogden%2C+UT"
   },
   {
    "slug": "snow-park-amphitheater",
@@ -1347,6 +1756,40 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Soundwell%2C+149+W+200+S%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "the-speakeasy-provo",
+   "name": "The Speakeasy",
+   "aliases": [
+    "The Speakeasy Provo",
+    "Speakeasy Provo",
+    "The Speakeasy (Provo)"
+   ],
+   "kind": "Event space",
+   "capacity": null,
+   "address": "55 N University Ave #180",
+   "city": "Provo",
+   "age_policy": null,
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Speakeasy%2C+55+N+University+Ave+%23180%2C+Provo%2C+UT"
+  },
+  {
+   "slug": "springville-arts-park",
+   "name": "Springville Arts Park",
+   "aliases": [
+    "Arts Park Amphitheatre",
+    "Spring Acres Arts Park",
+    "Arts Park"
+   ],
+   "kind": "Amphitheater",
+   "capacity": null,
+   "address": "700 S 1300 E",
+   "city": "Springville",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Springville+Arts+Park%2C+700+S+1300+E%2C+Springville%2C+UT"
+  },
+  {
    "slug": "the-spur-park-city",
    "name": "The Spur Bar & Grill",
    "aliases": [
@@ -1380,6 +1823,24 @@
    "map": "https://www.google.com/maps/search/?api=1&query=The+State+Room%2C+638+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "sundance-amphitheater",
+   "name": "Sundance Outdoor Amphitheater",
+   "aliases": [
+    "Sundance Mountain Resort Outdoor Amphitheatre",
+    "Sundance Mountain Resort Outdoor Amphitheater",
+    "Sundance Summer Amphitheater",
+    "Sundance Resort Amphitheater"
+   ],
+   "kind": "Amphitheater",
+   "capacity": null,
+   "address": "8841 N Alpine Loop Rd",
+   "city": "Sundance",
+   "age_policy": "varies",
+   "website": "https://www.sundanceresort.com/activities/concerts/",
+   "image": "https://www.sundanceresort.com/site/assets/files/8379/home-illustration_540x280.240x240.jpeg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Sundance+Outdoor+Amphitheater%2C+8841+N+Alpine+Loop+Rd%2C+Sundance%2C+UT"
+  },
+  {
    "slug": "tailgate-tavern",
    "name": "Tailgate Tavern",
    "aliases": [
@@ -1397,6 +1858,57 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Tailgate+Tavern%2C+3550+S+State+St%2C+South+Salt+Lake%2C+UT"
   },
   {
+   "slug": "talisman-brewing",
+   "name": "Talisman Brewing",
+   "aliases": [
+    "Talisman Brewing Company",
+    "Talisman Brewing Co.",
+    "Talisman"
+   ],
+   "kind": "Brewery",
+   "capacity": null,
+   "address": "1258 Gibson Ave",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Talisman+Brewing%2C+1258+Gibson+Ave%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "thanksgiving-point",
+   "name": "Thanksgiving Point Waterfall Amphitheater",
+   "aliases": [
+    "Thanksgiving Point",
+    "Waterfall Amphitheater",
+    "Ashton Gardens",
+    "Thanksgiving Point Ashton Gardens"
+   ],
+   "kind": "Amphitheater",
+   "capacity": null,
+   "address": "3900 Garden Dr",
+   "city": "Lehi",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Thanksgiving+Point+Waterfall+Amphitheater%2C+3900+Garden+Dr%2C+Lehi%2C+UT"
+  },
+  {
+   "slug": "thirsty-horse",
+   "name": "The Thirsty Horse",
+   "aliases": [
+    "Thirsty Horse",
+    "Thirsty Horse Saloon"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "3611 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Thirsty+Horse%2C+3611+Washington+Blvd%2C+Ogden%2C+UT"
+  },
+  {
    "slug": "thirsty-squirrel",
    "name": "Thirsty Squirrel at Solitude",
    "aliases": [
@@ -1412,6 +1924,38 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Thirsty+Squirrel+at+Solitude%2C+12000+Big+Cottonwood+Canyon+Rd%2C+Solitude%2C+UT"
+  },
+  {
+   "slug": "two-bit-bistro",
+   "name": "Two Bit Bistro",
+   "aliases": [
+    "Two-Bit Bistro",
+    "2 Bit Bistro"
+   ],
+   "kind": "Restaurant",
+   "capacity": null,
+   "address": "2510 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": null,
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Two+Bit+Bistro%2C+2510+Washington+Blvd%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "uccu-center",
+   "name": "UCCU Center",
+   "aliases": [
+    "UCCU Center at UVU",
+    "UVU UCCU Center"
+   ],
+   "kind": "Arena",
+   "capacity": 8500,
+   "address": "800 W University Pkwy",
+   "city": "Orem",
+   "age_policy": "all_ages",
+   "website": "https://www.uccucenter.com/",
+   "image": "https://www.uccucenter.com/events/images/12.8.2026_allstar_homepage_slider_825x465.png",
+   "map": "https://www.google.com/maps/search/?api=1&query=UCCU+Center%2C+800+W+University+Pkwy%2C+Orem%2C+UT"
   },
   {
    "slug": "the-union-event-center",
@@ -1475,6 +2019,46 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+State+Fairpark%2C+155+N+1000+W%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "browning-center",
+   "name": "Val A. Browning Center",
+   "aliases": [
+    "Browning Center",
+    "Val A Browning Center",
+    "Val A. Browning Center for the Performing Arts",
+    "Browning Center for the Performing Arts",
+    "Browning Center at Weber State",
+    "Browning Center at Weber State University",
+    "Austad Auditorium",
+    "Val A Browning Center for the Performing Arts at the Weber State University"
+   ],
+   "kind": "Concert hall",
+   "capacity": null,
+   "address": "3950 W Campus Dr",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": "https://www.weber.edu/events",
+   "image": "https://apps.weber.edu/wsuimages/artscalendar/Spring-2025/Arts_Calendar_Image_Choir.png",
+   "map": "https://www.google.com/maps/search/?api=1&query=Val+A.+Browning+Center%2C+3950+W+Campus+Dr%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "velour",
+   "name": "Velour Live Music Gallery",
+   "aliases": [
+    "Velour",
+    "Velour Provo",
+    "Velour Live",
+    "Velour Live Music"
+   ],
+   "kind": "All-ages club",
+   "capacity": null,
+   "address": "135 N University Ave",
+   "city": "Provo",
+   "age_policy": "all_ages",
+   "website": "https://velourlive.com/",
+   "image": "https://assets.cdn.filesafe.space/cXFHBaiGCw3u4xeIV9pN/media/6966ec817fc451d940f84ef3.jpeg",
+   "map": "https://www.google.com/maps/search/?api=1&query=Velour+Live+Music+Gallery%2C+135+N+University+Ave%2C+Provo%2C+UT"
+  },
+  {
    "slug": "the-westerner",
    "name": "The Westerner",
    "aliases": [
@@ -1507,6 +2091,22 @@
    "website": "https://www.woodbineslc.com/",
    "image": "https://static.wixstatic.com/media/0b11d2_723f18dc9c1340c2ba18c50cca111d72%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/0b11d2_723f18dc9c1340c2ba18c50cca111d72%7Emv2.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Woodbine+Food+Hall%2C+545+W+700+S%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "zs-sweets",
+   "name": "Z's Sweets",
+   "aliases": [
+    "Z Sweets",
+    "Zs Sweets"
+   ],
+   "kind": "Cafe",
+   "capacity": null,
+   "address": "3920 Washington Blvd",
+   "city": "Ogden",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Z%27s+Sweets%2C+3920+Washington+Blvd%2C+Ogden%2C+UT"
   }
  ]
 }
