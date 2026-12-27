@@ -20,7 +20,7 @@ from slclive.normalize import TZ, Venue, headliner_key, load_venues, match_venue
 import json  # noqa: E402
 
 from slclive.sources import jsonld, krcl, listing, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
-from slclive.sources.venue_parsers import gcal_links, hogwallow, next_date, parse_clock, recurring, soundwell, wix_events  # noqa: E402
+from slclive.sources.venue_parsers import event_calendar_app, gcal_links, hogwallow, next_date, parse_clock, recurring, soundwell, wix_events  # noqa: E402
 from slclive import music_filter  # noqa: E402
 from slclive.sources import mato  # noqa: E402
 from slclive import coverage  # noqa: E402
@@ -356,6 +356,21 @@ class TestListingPage(unittest.TestCase):
     def test_chunks_start_at_day_headings(self):
         text = "Intro\n" + "".join(f"{d}, Dec. {n}\n" + "x" * 3000 + "\n" for n, d in enumerate(["Monday", "Tuesday", "Friday"], 20))
         self.assertEqual([c.split(",")[0] for c in listing.by_day(text)], ["Monday", "Tuesday", "Friday"])
+
+
+class TestEventCalendarApp(unittest.TestCase):
+    def test_reads_every_page_and_skips_closed_nights(self):
+        def ev(title, start):
+            return {"summary": title, "timezoneStart": start, "description": "<p>*</p>", "url": "https://v.example/x"}
+        first = json.dumps({"pages": {"nextPage": "https://api.example/2"}, "events": [
+            ev("Old Show", "2026-12-20T19:30:00"), ev("Closed / Holiday Break (Dec 21 - Jan 7)", "2026-12-28T19:30:00")]})
+        second = json.dumps({"pages": {"nextPage": None}, "events": [ev("Open Mic Night", "2027-01-13T20:00:00")]})
+        shows = event_calendar_app(first, "u", "Velour", "venue:velour", date(2026, 12, 26), lambda u: second)
+        self.assertEqual([(s.title, s.starts_at.hour, s.description) for s in shows], [("Open Mic Night", 20, None)])
+
+    def test_placeholders_dropped(self):
+        for title in ("Owl Bar Live Music", "Closed / Holiday Break (Dec 21 - Jan 7)"):
+            self.assertIsNone(resolve(Show(title=title, starts_at=parse_dt("2027-01-02"), venue_name="Velour", source="x")))
 
 
 class TestArtsCenters(unittest.TestCase):

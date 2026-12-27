@@ -1126,9 +1126,9 @@ venues:
     city: Provo
     age_policy: all_ages
     default_genres: [indie]
-    calendar_urls: [https://velourlive.com/shows]
-    strategy: render
-    schedule_images: true
+    calendar_urls: ["https://api.eventcalendarapp.com/events?id=10761&widgetUuid=02e112b7-44aa-41fc-9d2d-1d0fe0e960d0"]   # the feed behind velourlive.com/shows
+    parser: event_calendar_app
+    strategy: auto
     expect_shows_within_days: 21
 
   - slug: abgs
@@ -1182,10 +1182,7 @@ venues:
     address: 425 W Center St
     city: Provo
     age_policy: all_ages
-    calendar_urls: [https://provo.org/community/covey-center-for-the-arts/what-s-happening/events/-toggle-all]
-    strategy: auto
-    review_unclear: true   # also ballet, plays and comedy
-    expect_shows_within_days: 60
+    strategy: feeds_only   # provo.org turns automated readers away; shows come from ticket feeds, email and submissions
 
   - slug: byu-music-building
     name: BYU Music Building
@@ -1195,9 +1192,7 @@ venues:
     address: 1100 N 900 E
     city: Provo
     age_policy: all_ages
-    calendar_urls: [https://onstage.byu.edu/bravo]   # the touring series; student recitals run to hundreds a year
-    strategy: auto
-    review_unclear: true
+    strategy: feeds_only   # onstage.byu.edu turns automated readers away; shows come from ticket feeds, email and submissions
 
   - slug: lavell-edwards-stadium
     name: LaVell Edwards Stadium
@@ -1267,6 +1262,7 @@ venues:
     address: 8841 N Alpine Loop Rd
     city: Sundance
     calendar_urls: [https://www.sundanceresort.com/events/owl-bar-live-music]
+    skip_event_data: true  # its event data says only "Owl Bar Live Music"; the page text names each act
     strategy: auto
     expect_shows_within_days: 14
 
@@ -1350,8 +1346,8 @@ venues:
   - slug: browning-center
     name: Val A. Browning Center
     kind: Concert hall
-    website: https://www.weber.edu/browningcenter
-    aliases: [Browning Center, Val A Browning Center, Val A. Browning Center for the Performing Arts, Browning Center for the Performing Arts, Browning Center at Weber State, Browning Center at Weber State University, Austad Auditorium, Val A Browning Center for the Performing Arts at the Weber State University]
+    website: https://www.weber.edu/browning-center/
+    aliases: [Browning Center, "Browning Center at WSU, Austad Auditorium", Val A Browning Center, Val A. Browning Center for the Performing Arts, Browning Center for the Performing Arts, Browning Center at Weber State, Browning Center at Weber State University, Austad Auditorium, Val A Browning Center for the Performing Arts at the Weber State University]
     address: 3950 W Campus Dr
     city: Ogden
     age_policy: all_ages

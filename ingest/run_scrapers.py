@@ -42,6 +42,8 @@ def store(db: DB, shows, venues, source: str, dry_run: bool, review_unknown_venu
     for raw in shows:
         if music_filter.is_sports(raw.title):
             continue
+        if raw.starts_at < datetime.now(TZ) - timedelta(days=1):
+            continue   # some pages keep the whole year's past dates
         show = resolve(raw, venues)
         if not show:
             continue

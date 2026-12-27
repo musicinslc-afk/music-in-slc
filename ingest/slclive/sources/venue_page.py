@@ -215,7 +215,7 @@ def _scrape(venue: Venue, previous_hash: Callable[[str], Optional[str]]) -> Page
                 result.shows.extend(found)
                 result.method = f"parser:{venue.parser}"
                 continue
-        found = jsonld.parse(html, url, source=source, default_venue=venue.name)
+        found = [] if venue.skip_event_data else jsonld.parse(html, url, source=source, default_venue=venue.name)
         # A venue page sometimes lists shows at sister venues; keep them, normalize sorts it out
         if found:
             result.shows.extend(found)

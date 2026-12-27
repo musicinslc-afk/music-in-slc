@@ -143,6 +143,7 @@ class Venue:
     expect_shows_within_days: Optional[int] = None   # coverage watchdog: flag if nothing upcoming
     music_only: bool = False                # mixed-use room: keep live music, drop the rest
     read_every_hours: Optional[int] = None  # leave a site that limits requests alone for this long between reads
+    skip_event_data: bool = False           # its event data names no performers: have the AI reader read the page
     review_unclear: bool = False            # arts center: drop plays, dance and film, hold unclear titles for review
     music_starts: Optional[str] = None      # "21:00": used when the venue's events come with no start time
     seasonal: bool = False                  # watchdog stays quiet in the off season (Oct through Mar)
@@ -252,9 +253,11 @@ def in_coverage_area(city: Optional[str]) -> bool:
 # Final pass
 # ---------------------------------------------------------------------------
 # Ticket sites list passes, gift cards and parking next to real shows
-TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist)\b", re.I)
+TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist|owl bar live music)\b", re.I)
 _NOT_A_SHOW = re.compile(
     r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|annual pass|membership|parking|"
+    # Placeholders: a schedule entry with no performer, a night the venue is shut
+    r"owl bar live music|closed(?=\s*/|\s+for\b|\s+until\b)|"
     r"(all ages|21\+|vip) pass|merch(andise)? only|presale registration|"
     # Ticket sellers such as 24tix also sell sports nights
     r"(pro )?wrestling|boxing|mma|ufc|roller derby|basketball|football|volleyball|hockey|rodeo|"
