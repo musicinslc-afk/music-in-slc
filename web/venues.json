@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T18:13-07:00",
+ "updated": "2026-12-28T13:18-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -154,7 +154,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://theboilerslc.com/",
-   "image": "https://theboilerslc.com/wp-content/uploads/2025/10/parties.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -190,7 +190,7 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
-   "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
   {
@@ -828,7 +828,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://heatslc.com/",
-   "image": "https://heatslc.com/wp-content/uploads/2026/02/Indoor-Night-Club.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Heat+Nightclub%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1125,7 +1125,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-1024x233.png",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
@@ -1231,7 +1231,7 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
-   "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -2073,7 +2073,7 @@
    "city": "West Valley City",
    "age_policy": "21_plus",
    "website": "https://westernerslc.com/",
-   "image": "https://westernerslc.com/wp-content/uploads/2026/11/christmas-eve-1-1024x577.png",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
   },
   {
