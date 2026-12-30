@@ -191,6 +191,11 @@ def load_feeds() -> list[dict]:
     return list(_config().get("feeds") or [])
 
 
+def load_guides() -> list[dict]:
+    """Local guides the calendar is checked against (see `guides:` in venues.yaml)."""
+    return list(_config().get("guides") or [])
+
+
 def town(city: Optional[str]) -> str:
     """'Provo, UT' -> 'provo'"""
     return re.sub(r",?\s*\b(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()

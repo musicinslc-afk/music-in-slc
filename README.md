@@ -149,6 +149,16 @@ The top of the admin page has a **Paste a list** box for shows someone sends you
 
 Setup: run `supabase/migrations/011_read_pasted_lists_now.sql` in the Supabase SQL editor so the box starts the inbox job right away (it uses the GitHub token from migration 008). Without it, pasted lists are read at the next hourly run.
 
+## Local guides: the coverage check
+
+Many DJ rooms post only on Instagram, which doesn't allow automated reading, so no scraper can cover them. Local guides do. When The Blend (@theblendslc) posts its Week in Sound, screenshot every slide and email the pictures to musicinslc@gmail.com in one message. A guide's text can also go in **Paste a list**.
+
+Any message that names five or more rooms is treated as a guide (`ingest/slclive/guides.py`). Every slide is read, up to 20. Each show is compared with the calendar and new ones wait for review. A show that may already be listed under another name says so in its notes, and a "lineup TBA" entry is skipped when that room already has a listing that night. The result ("14 of 47 already on the calendar, 33 missing", with the shows and any rooms not on the venue list) appears in **Source health** as `guide:emailed` or `guide:pasted`.
+
+- **Monday digest** adds this week's guide results, rooms that have shows but no entry in `venues.yaml`, and listed rooms with nothing coming up that no source reads.
+- **Daily heads-up**: on days other than Tuesday, an email goes out only when a show in the next three days is waiting for review.
+- **Thursday reminder**: sent when no guide has been read in the last four days. Guides are listed under `guides:` in `venues.yaml`.
+
 ## Show and venue pages
 
 The **Publish website** workflow runs `ingest/build_pages.py`, which writes `show/<id>.html` for every show from the last 30 days onward, `venue/<slug>.html` for every venue in the directory, and `sitemap.xml`. Upcoming shows with a venue street address carry Google event data; add a missing address in `ingest/config/venues.yaml`. The pages are not committed. Publishing runs after every scrape and inbox read as well as on code changes, so a new, approved or hidden show catches up within about an hour (or run the workflow by hand). Until a new show has its page, Share uses its calendar address. The build reads with the public key, so canceled shows, which visitors can't read, lose their pages. If fewer than 20 upcoming shows come back, nothing is published and the last good site stays up.

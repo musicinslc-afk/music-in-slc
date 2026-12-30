@@ -44,6 +44,13 @@ feeds:
     reader: page
     city: Ogden
 
+# Local guides that cover rooms with no calendar of their own, posted where automated reading isn't
+# allowed. Emailed screenshots of one are read into the review queue and compared with the calendar
+# (see slclive/guides.py). The Thursday email and the Monday digest ask for one when none has come in.
+guides:
+  - name: The Blend, Week in Sound
+    url: https://www.instagram.com/theblendslc/
+
 venues:
   - slug: kilby-court
     name: Kilby Court
@@ -561,7 +568,7 @@ venues:
     name: Heat Nightclub
     kind: Club
     website: https://heatslc.com/
-    aliases: [Heat, Heat SLC, Heat Nightclub SLC, The Heat Nightclub, Heat Night Club]
+    aliases: [Heat, Club Heat, Boiler Room / Heat, Heat SLC, Heat Nightclub SLC, The Heat Nightclub, Heat Night Club]
     address: 32 E Exchange Pl   # downstairs from the Boiler Room
     city: Salt Lake City
     age_policy: 21_plus
@@ -1112,6 +1119,192 @@ venues:
     age_policy: 21_plus
     default_genres: [electronic]
     strategy: feeds_only   # touring DJs; without this entry its shows match City Park Bandstand by mistake
+
+# DJ rooms added 2026-12-30 after a check against The Blend's weekly guide. None posts a calendar we can
+# read, so listing them lets guide, Mato and emailed shows attach to the right room.
+  - slug: ontop-slc
+    name: ONTOP SLC
+    kind: Club
+    aliases: [OnTop, OnTop Lounge, On Top Lounge, ONTOP Lounge]
+    address: 328 S State St
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: sayonara
+    name: Sayonara
+    kind: Bar
+    aliases: [Sayonara SLC, Sayonara Bar]
+    address: 324 S State St Ste 150
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-green-room
+    name: The Green Room
+    kind: Bar
+    aliases: [Green Room, Green Room SLC]
+    address: 17 E 400 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # vinyl and DJ bar; shows come from local guides, feeds, email and submissions
+
+  - slug: why-kiki
+    name: Why Kiki
+    kind: Bar
+    aliases: [Why KiKi, WhyKiki, Planet Kiki]
+    address: 69 W 100 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also drag shows and brunches
+    strategy: feeds_only   # silent discos come through Mato; the rest from local guides and email
+
+  - slug: engine-room
+    name: Engine Room
+    kind: Bar and restaurant
+    aliases: [The Engine Room, Engine Room SLC]
+    address: 1388 S 300 W #400
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # occasional DJs; shows come from local guides, email and submissions
+
+  - slug: hk-brewing
+    name: HK Brewing Collective
+    kind: Brewery
+    aliases: [HK Brewing, HK Brewing Collective Taproom, HK Brewing Collective Taproom & Bar]
+    address: 370 Aspen Ave
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also trivia and drag bingo
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: flanker
+    name: Flanker Kitchen + Sporting Club
+    kind: Bar and restaurant
+    aliases: [Flanker, Flanker SLC, Flanker Kitchen & Sporting Club, Flanker Kitchen and Sporting Club]
+    address: 6 N Rio Grande St Ste 35
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also games and karaoke
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: project-pierpont
+    name: Project Pierpont
+    kind: Club
+    aliases: [Project Pierpont SLC]
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: ibiza-slc-ultra-lounge
+    name: IBIZA SLC Ultra Lounge
+    kind: Club
+    aliases: [Ibiza, Ibiza SLC, Ibiza Ultra Lounge, Ibiza + Dubai, Ibiza & Dubai]
+    address: 180 W 400 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic, latin]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: club-karamba
+    name: Club Karamba
+    kind: Club
+    aliases: [Karamba, Famous Karamba, Karamba SLC]
+    address: 1051 E 2100 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [latin]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: sunday-school
+    name: Sunday School
+    kind: Rooftop bar
+    aliases: [Sunday School SLC, Sunday School Rooftop]
+    address: 505 Gale St Apt 200
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-rest
+    name: The Rest
+    kind: Bar
+    aliases: [The Rest SLC]
+    city: Salt Lake City
+    age_policy: 21_plus
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-sanctuary
+    name: The Sanctuary
+    kind: Event hall
+    aliases: [Sanctuary SLC, The Sanctuary SLC]
+    city: Salt Lake City
+    age_policy: varies
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-gateway
+    name: The Gateway
+    kind: Outdoor plaza
+    aliases: [Gateway SLC, The Gateway Plaza, Olympic Plaza at The Gateway]
+    address: 400 W 200 S
+    city: Salt Lake City
+    age_policy: all_ages
+    music_only: true       # also markets and festivals
+    strategy: feeds_only   # free concerts and Last Hurrah; shows come from feeds, local guides and email
+
+  - slug: bardoof
+    name: BarDoof
+    kind: Club
+    aliases: [Bardoof, Bar Doof]
+    address: 145 Pierpont Ave
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: gem-event-center
+    name: GEM Event Center
+    kind: Club
+    aliases: [GEM, GEM SLC, GEM The Chapel, The Chapel at GEM]
+    address: 132 Pierpont Ave
+    city: Salt Lake City
+    age_policy: varies
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: blue-gene-s
+    name: Blue Gene's
+    kind: Bar
+    aliases: [Blue Genes, Blue Gene's SLC]
+    address: 239 S 500 E
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # mostly karaoke, some DJ parties; shows come from feeds, local guides and email
+
+  - slug: the-garden-event-center
+    name: The Garden Event Center
+    kind: Event hall
+    aliases: [Garden Event Center, Garden Event Center SLC]
+    address: 1420 Major St
+    city: Salt Lake City
+    age_policy: varies
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: secret-warehouse
+    name: Secret Warehouse
+    kind: Event hall
+    aliases: [Mutiny Secret Warehouse, Mutiny Warehouse]
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # ticket holders get the address; shows come from Ticketmaster, local guides and email
 
 # Utah County. Few small rooms here post a dated calendar, so standing weekly nights are listed
 # where local coverage confirms them, and the rest comes from ticket feeds, email and submissions.
