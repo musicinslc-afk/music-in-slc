@@ -3,6 +3,7 @@ name: Weekly approval email
 on:
   schedule:
     - cron: "13 15 * * 2"    # Tuesdays, 8:13 or 9:13 in Salt Lake depending on daylight time
+    - cron: "13 15 * * 0,1,3-6"    # other days: only if a show in the next 3 days waits for review
   workflow_dispatch:
 
 jobs:
@@ -23,4 +24,5 @@ jobs:
           INBOX_APP_PASSWORD: ${{ secrets.INBOX_APP_PASSWORD }}
           APPROVALS_TO: ${{ vars.APPROVALS_TO }}
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python run_approvals.py
+          SOON: ${{ github.event.schedule == '13 15 * * 0,1,3-6' && '--soon' || '' }}
+        run: python run_approvals.py $SOON
