@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T13:18-07:00",
+ "updated": "2026-12-30T09:55-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -111,6 +111,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Angry+Goat+Pub+%26+Kitchen%2C+2570+Washington+Blvd%2C+Ogden%2C+UT"
   },
   {
+   "slug": "bardoof",
+   "name": "BarDoof",
+   "aliases": [
+    "Bardoof",
+    "Bar Doof"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "145 Pierpont Ave",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=BarDoof%2C+145+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "the-beehive",
    "name": "The Beehive",
    "aliases": [],
@@ -139,6 +155,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Black+Lung+Society%2C+3701+Washington+Blvd%2C+Ogden%2C+UT"
   },
   {
+   "slug": "blue-gene-s",
+   "name": "Blue Gene's",
+   "aliases": [
+    "Blue Genes",
+    "Blue Gene's SLC"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "239 S 500 E",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Blue+Gene%27s%2C+239+S+500+E%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "boilerroom",
    "name": "Boilerroom",
    "aliases": [
@@ -154,7 +186,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://theboilerslc.com/",
-   "image": null,
+   "image": "https://theboilerslc.com/wp-content/uploads/2025/10/parties.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -190,7 +222,7 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
-   "image": null,
+   "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
   {
@@ -368,6 +400,23 @@
    "website": "https://mountaintownmusic.org/venue/grand-valley-bank-presents-jazz-in-the-park/",
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=City+Park+Bandstand%2C+1354+Park+Ave%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "club-karamba",
+   "name": "Club Karamba",
+   "aliases": [
+    "Karamba",
+    "Famous Karamba",
+    "Karamba SLC"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "1051 E 2100 S",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Club+Karamba%2C+1051+E+2100+S%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "clubhouse-south-temple",
@@ -608,6 +657,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Egyptian+Theatre%2C+328+Main+St%2C+Park+City%2C+UT"
   },
   {
+   "slug": "engine-room",
+   "name": "Engine Room",
+   "aliases": [
+    "The Engine Room",
+    "Engine Room SLC"
+   ],
+   "kind": "Bar and restaurant",
+   "capacity": null,
+   "address": "1388 S 300 W",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Engine+Room%2C+1388+S+300+W%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "epic-brewing",
    "name": "Epic Brewing",
    "aliases": [
@@ -660,6 +725,24 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Flanagan%27s+on+Main%2C+438+Main+St%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "flanker",
+   "name": "Flanker Kitchen + Sporting Club",
+   "aliases": [
+    "Flanker",
+    "Flanker SLC",
+    "Flanker Kitchen & Sporting Club",
+    "Flanker Kitchen and Sporting Club"
+   ],
+   "kind": "Bar and restaurant",
+   "capacity": null,
+   "address": "6 N Rio Grande St Ste 35",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Flanker+Kitchen+%2B+Sporting+Club%2C+6+N+Rio+Grande+St+Ste+35%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "fort-buenaventura",
@@ -730,6 +813,57 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Gallivan+Center%2C+239+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "the-garden-event-center",
+   "name": "The Garden Event Center",
+   "aliases": [
+    "Garden Event Center",
+    "Garden Event Center SLC"
+   ],
+   "kind": "Event hall",
+   "capacity": null,
+   "address": "1420 Major St",
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Garden+Event+Center%2C+1420+Major+St%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "the-gateway",
+   "name": "The Gateway",
+   "aliases": [
+    "Gateway SLC",
+    "The Gateway Plaza",
+    "Olympic Plaza at The Gateway"
+   ],
+   "kind": "Outdoor plaza",
+   "capacity": null,
+   "address": "400 W 200 S",
+   "city": "Salt Lake City",
+   "age_policy": "all_ages",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Gateway%2C+400+W+200+S%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "gem-event-center",
+   "name": "GEM Event Center",
+   "aliases": [
+    "GEM",
+    "GEM SLC",
+    "GEM The Chapel",
+    "The Chapel at GEM"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "132 Pierpont Ave",
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=GEM+Event+Center%2C+132+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "gracies",
    "name": "Gracie's",
    "aliases": [
@@ -795,6 +929,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=The+Green+Pig+Pub%2C+31+E+400+S%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "the-green-room",
+   "name": "The Green Room",
+   "aliases": [
+    "Green Room",
+    "Green Room SLC"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "17 E 400 S",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Green+Room%2C+17+E+400+S%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "handlebar",
    "name": "HandleBar",
    "aliases": [
@@ -817,6 +967,8 @@
    "name": "Heat Nightclub",
    "aliases": [
     "Heat",
+    "Club Heat",
+    "Boiler Room / Heat",
     "Heat SLC",
     "Heat Nightclub SLC",
     "The Heat Nightclub",
@@ -828,7 +980,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://heatslc.com/",
-   "image": null,
+   "image": "https://heatslc.com/wp-content/uploads/2026/02/Indoor-Night-Club.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Heat+Nightclub%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -847,6 +999,23 @@
    "website": "https://mountaintownmusic.org/venue/hidden-ace/",
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Hidden+Ace%2C+1702+Glencoe+Mountain+Way%2C+Park+City%2C+UT"
+  },
+  {
+   "slug": "hk-brewing",
+   "name": "HK Brewing Collective",
+   "aliases": [
+    "HK Brewing",
+    "HK Brewing Collective Taproom",
+    "HK Brewing Collective Taproom & Bar"
+   ],
+   "kind": "Brewery",
+   "capacity": null,
+   "address": "370 Aspen Ave",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=HK+Brewing+Collective%2C+370+Aspen+Ave%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "hog-wallow",
@@ -880,6 +1049,25 @@
    "website": "https://www.hopkinsbrewingcompany.com/",
    "image": "https://images.getbento.com/accounts/47c6a86449547faed082095e82035fa4/media/images/59663Logo_2.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
    "map": "https://www.google.com/maps/search/?api=1&query=Hopkins+Brewing+Company%2C+1048+E+2100+S%2C+Salt+Lake+City%2C+UT"
+  },
+  {
+   "slug": "ibiza-slc-ultra-lounge",
+   "name": "IBIZA SLC Ultra Lounge",
+   "aliases": [
+    "Ibiza",
+    "Ibiza SLC",
+    "Ibiza Ultra Lounge",
+    "Ibiza + Dubai",
+    "Ibiza & Dubai"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "180 W 400 S",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=IBIZA+SLC+Ultra+Lounge%2C+180+W+400+S%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "ice-haus",
@@ -1093,7 +1281,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.liquidjoes.net/",
-   "image": "https://static1.squarespace.com/static/68eddc5ec521c03e4d05e018/t/68effdc7eb695f7ccdb2d4a0/1760558535730/EST.+1995+%281%29.png?format=1500w",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Liquid+Joe%27s%2C+1249+E+3300+S%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1125,7 +1313,7 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/North-northwest_at_Maverik_Center%2C_Aug_17.jpg/960px-North-northwest_at_Maverik_Center%2C_Aug_17.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-1024x233.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
   {
@@ -1192,7 +1380,7 @@
    "city": "Ogden",
    "age_policy": "varies",
    "website": "https://www.themonarchogden.com/",
-   "image": "https://static1.squarespace.com/static/67548031c2a7aa1eb794395d/t/68f11f1ba48bc6716ba0bc68/1760632603050/Monarch-logo-nav2.png?format=1500w",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Monarch%2C+455+25th+St%2C+Ogden%2C+UT"
   },
   {
@@ -1231,7 +1419,7 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
-   "image": null,
+   "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1317,8 +1505,26 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.ogdentwilight.com/",
-   "image": "https://static1.squarespace.com/static/5e6289f1f019e72ba57836ac/t/65e0b6363d7f1d04242bbfb1/1709225532987/Ogd.jpeg?format=1500w",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Ogden+Amphitheater%2C+343+E+25th+St%2C+Ogden%2C+UT"
+  },
+  {
+   "slug": "ontop-slc",
+   "name": "ONTOP SLC",
+   "aliases": [
+    "OnTop",
+    "OnTop Lounge",
+    "On Top Lounge",
+    "ONTOP Lounge"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": "328 S State St",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=ONTOP+SLC%2C+328+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "the-outlaw-ogden",
@@ -1511,6 +1717,21 @@
    "map": "https://www.google.com/maps/search/?api=1&query=Plumhouse+Social+Club%2C+569+W+600+S%2C+Salt+Lake+City%2C+UT"
   },
   {
+   "slug": "project-pierpont",
+   "name": "Project Pierpont",
+   "aliases": [
+    "Project Pierpont SLC"
+   ],
+   "kind": "Club",
+   "capacity": null,
+   "address": null,
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Project+Pierpont%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "quarry-village",
    "name": "Quarry Village",
    "aliases": [
@@ -1558,6 +1779,21 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Red+Lotus+Entertainment%2C+2601+S+2700+W%2C+Suite+600%2C+West+Valley+City%2C+UT"
+  },
+  {
+   "slug": "the-rest",
+   "name": "The Rest",
+   "aliases": [
+    "The Rest SLC"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": null,
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Rest%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "rice-eccles-stadium",
@@ -1621,6 +1857,22 @@
    "map": "https://www.google.com/maps/search/?api=1&query=The+Royal%2C+4760+S+900+E%2C+Murray%2C+UT"
   },
   {
+   "slug": "the-sanctuary",
+   "name": "The Sanctuary",
+   "aliases": [
+    "Sanctuary SLC",
+    "The Sanctuary SLC"
+   ],
+   "kind": "Event hall",
+   "capacity": null,
+   "address": null,
+   "city": "Salt Lake City",
+   "age_policy": "varies",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=The+Sanctuary%2C+Salt+Lake+City%2C+UT"
+  },
+  {
    "slug": "sandy-amphitheater",
    "name": "Sandy Amphitheater",
    "aliases": [
@@ -1634,6 +1886,22 @@
    "website": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Sandy+Amphitheater%2C+1245+E+9400+S%2C+Sandy%2C+UT"
+  },
+  {
+   "slug": "sayonara",
+   "name": "Sayonara",
+   "aliases": [
+    "Sayonara SLC",
+    "Sayonara Bar"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "324 S State St Ste 150",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Sayonara%2C+324+S+State+St+Ste+150%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "scera-center",
@@ -1667,6 +1935,22 @@
    "website": "https://scera.org/",
    "image": "https://scera.org/wp-content/themes/scera/images/backtotop.png",
    "map": "https://www.google.com/maps/search/?api=1&query=SCERA+Shell+Outdoor+Theatre%2C+600+S+400+E%2C+Orem%2C+UT"
+  },
+  {
+   "slug": "secret-warehouse",
+   "name": "Secret Warehouse",
+   "aliases": [
+    "Mutiny Secret Warehouse",
+    "Mutiny Warehouse"
+   ],
+   "kind": "Event hall",
+   "capacity": null,
+   "address": null,
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Secret+Warehouse%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "silver-lake-lawn",
@@ -1716,7 +2000,7 @@
    "city": "Ogden",
    "age_policy": null,
    "website": "https://www.slackwaterpizzeria.com/",
-   "image": "https://static1.squarespace.com/static/63ec11882e240b552a9119e6/t/63ec11ce2d82291f98073146/1676415438552/Slackwater_Logos+%28dragged%29+5.png?format=1500w",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Slackwater+Ogden%2C+209+24th+St%2C+Ogden%2C+UT"
   },
   {
@@ -1804,7 +2088,7 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": "https://www.thespurbarandgrill.com/",
-   "image": "https://images.squarespace-cdn.com/content/v1/536baeebe4b0610483543a32/1508459881722-Y7O8AISH871ZDNQ1X2QV/spur+whiskey.jpg",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Spur+Bar+%26+Grill%2C+352+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -1839,6 +2123,22 @@
    "website": "https://www.sundanceresort.com/activities/concerts/",
    "image": "https://www.sundanceresort.com/site/assets/files/8379/home-illustration_540x280.240x240.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=Sundance+Outdoor+Amphitheater%2C+8841+N+Alpine+Loop+Rd%2C+Sundance%2C+UT"
+  },
+  {
+   "slug": "sunday-school",
+   "name": "Sunday School",
+   "aliases": [
+    "Sunday School SLC",
+    "Sunday School Rooftop"
+   ],
+   "kind": "Rooftop bar",
+   "capacity": null,
+   "address": "505 Gale St Apt 200",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Sunday+School%2C+505+Gale+St+Apt+200%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "tailgate-tavern",
@@ -2015,7 +2315,7 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.utahstatefairpark.com/",
-   "image": "https://cdn.saffire.com/images.ashx?t=ig&rid=UtahStateFair&i=fairpark-logo.png",
+   "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+State+Fairpark%2C+155+N+1000+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -2073,8 +2373,25 @@
    "city": "West Valley City",
    "age_policy": "21_plus",
    "website": "https://westernerslc.com/",
-   "image": null,
+   "image": "https://westernerslc.com/wp-content/uploads/2026/11/NYE-Cover-Photo-1024x577.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
+  },
+  {
+   "slug": "why-kiki",
+   "name": "Why Kiki",
+   "aliases": [
+    "Why KiKi",
+    "WhyKiki",
+    "Planet Kiki"
+   ],
+   "kind": "Bar",
+   "capacity": null,
+   "address": "69 W 100 S",
+   "city": "Salt Lake City",
+   "age_policy": "21_plus",
+   "website": null,
+   "image": null,
+   "map": "https://www.google.com/maps/search/?api=1&query=Why+Kiki%2C+69+W+100+S%2C+Salt+Lake+City%2C+UT"
   },
   {
    "slug": "woodbine-food-hall",
