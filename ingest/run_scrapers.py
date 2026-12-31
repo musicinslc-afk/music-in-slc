@@ -168,6 +168,14 @@ def main() -> int:
     except Exception as e:
         print(f"FAIL {'duplicates':38} {type(e).__name__}: {e}", file=sys.stderr)
 
+    # Shows sold on Ticketmaster that a venue page was read as giving away
+    try:
+        cleared = db.clear_false_free()
+        if cleared:
+            print(f"ok   {'free labels':38} removed={cleared}", file=sys.stderr)
+    except Exception as e:
+        print(f"FAIL {'free labels':38} {type(e).__name__}: {e}", file=sys.stderr)
+
     # Games that reached the calendar or the queue before the sports filter existed are taken off
     try:
         cleared = db.reject_sports()

@@ -15,7 +15,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -521,6 +521,20 @@ class DB:
                 row.update(changes)
                 fixed += 1
         return fixed, removed
+
+    def clear_false_free(self) -> int:
+        """Take the Free label off stored listings whose tickets are sold by a paid seller, leaving the
+        price blank. Returns how many were corrected."""
+        cleared = 0
+        for row in self._load_existing().values():
+            if "id" not in row or row.get("status") not in ("published", "pending"):
+                continue
+            if false_free(row.get("ticket_url"), row.get("price_min"), row.get("is_free"), row.get("sources")):
+                changes = {"is_free": False, "price_min": row.get("price_min") or None}
+                self._patch("events", {"id": row["id"]}, changes)
+                row.update(changes)
+                cleared += 1
+        return cleared
 
     def has_own_genres(self, show: Show, venue: Optional[Venue]) -> bool:
         """True when the stored listing already has genres that aren't just a venue default, so the

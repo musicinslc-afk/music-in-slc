@@ -1344,6 +1344,34 @@ class TestCleanup(unittest.TestCase):
                          ["published", "rejected", "published", "published"])
         self.assertEqual(db.tidy_stored(), (0, 0))
 
+    def test_ticketmaster_shows_are_not_free(self):
+        tm = "https://www.ticketmaster.com/the-interrupters-salt-lake-city-utah-04-24-2027/event/1E00652AB1E58D81"
+
+        def show(**kw):
+            return resolve(Show(**{"title": "The Interrupters", "starts_at": parse_dt("2027-04-24T18:30:00-06:00"),
+                                   "venue_name": "The Union Event Center", "source": "venue:the-union-event-center",
+                                   "ticket_url": tm, **kw}))
+        for kw in ({"is_free": True}, {"price_min": 0}, {"is_free": True, "price_min": 0}):
+            s = show(**kw)
+            self.assertEqual((s.is_free, s.price_min), (False, None))
+        self.assertEqual(show(price_min=35).price_min, 35)
+        self.assertTrue(show(is_free=True, source="email").is_free)
+        self.assertTrue(show(is_free=True, ticket_url=None).is_free)
+        self.assertTrue(show(price_min=0, ticket_url="https://ma.to/event/x").is_free)
+        self.assertTrue(show(is_free=True, ticket_url="https://notticketmaster.com/x").is_free)
+
+    def test_stored_false_free_labels(self):
+        tm = "https://www.ticketmaster.com/event/1"
+        db = self.stored({"title": "Meshuggah", "is_free": True, "price_min": 0, "ticket_url": tm},
+                         {"title": "Submitted", "is_free": True, "ticket_url": tm, "sources": ["submission", "ticketmaster"]},
+                         {"title": "Lake Effect", "is_free": True, "ticket_url": None},
+                         {"title": "Paid", "is_free": False, "price_min": 30, "ticket_url": tm},
+                         {"title": "Hidden", "is_free": True, "ticket_url": tm, "status": "rejected"})
+        self.assertEqual(db.clear_false_free(), 1)
+        self.assertEqual([r["is_free"] for r in db._existing.values()], [False, True, True, False, True])
+        self.assertIsNone(db._existing["0"]["price_min"])
+        self.assertEqual(db.clear_false_free(), 0)
+
     def test_same_event_described_differently(self):
         def row(title):
             s = resolve(Show(title=title, starts_at=parse_dt("2026-12-23T19:00:00-07:00"), venue_name="The DLC", source="x"))

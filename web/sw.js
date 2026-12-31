@@ -67,7 +67,9 @@ async function data(request) {
   const cache = await caches.open(DATA);
   const key = dataKey(request.url);
   try {
-    const res = await fetch(request);
+    // On a very slow connection the saved shows appear after a wait; with none saved, keep waiting
+    const live = fetch(request);
+    const res = (await cache.match(key)) ? await Promise.race([live, timeout(10000)]) : await live;
     if (res.ok) {
       const body = await res.clone().blob();
       const headers = new Headers(res.headers);

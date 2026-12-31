@@ -29,8 +29,27 @@
 
   let genresPromise;
   function loadGenres() {
-    genresPromise ||= fetch("genres.json").then((r) => r.json()).then((d) => d.genres);
+    // A failed read isn't kept, so the next call tries again
+    genresPromise ||= fetch("genres.json").then((r) => r.json()).then((d) => d.genres)
+      .catch((err) => { genresPromise = null; throw err; });
     return genresPromise;
+  }
+
+  // Runs a load, and once more if it fails or takes too long, as on a weak phone signal
+  async function withRetry(load, ms = 20000) {
+    const attempt = () => {
+      let timer;
+      const late = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("The connection is slow or dropped.")), ms);
+      });
+      return Promise.race([load(), late]).finally(() => clearTimeout(timer));
+    };
+    try { return await attempt(); } catch { return attempt(); }
+  }
+
+  // Extras such as band links: use them if they come in time, and carry on without them if not
+  function within(promise, fallback, ms = 8000) {
+    return Promise.race([promise.catch(() => fallback), new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
   }
 
   async function loadEvents() {
@@ -355,7 +374,7 @@
   }
 
   window.SLC = {
-    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, loadVenues, submitShow, submitRequest,
+    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, withRetry, within, loadVenues, submitShow, submitRequest,
     loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
