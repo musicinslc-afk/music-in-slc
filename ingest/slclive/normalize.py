@@ -209,6 +209,15 @@ def load_guides() -> list[dict]:
     return list(_config().get("guides") or [])
 
 
+def moved_to(venue: Optional[Venue], day: str, headliner: str, venues: Iterable[Venue]) -> Optional[Venue]:
+    """The venue a show is really at: its own, or the one it moved to (see `moves:` in venues.yaml).
+    `headliner` is the headliner_key at the end of a fingerprint."""
+    for m in (_config().get("moves") or []) if venue else []:
+        if (venue.slug, day, headliner.split("~")[0]) == (m["from"], m["date"], headliner_key(m["artist"])):
+            return next((v for v in venues if v.slug == m["to"]), venue)
+    return venue
+
+
 def town(city: Optional[str]) -> str:
     """'Provo, UT' -> 'provo'"""
     return re.sub(r",?\s*\b(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
@@ -319,7 +328,9 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.artists = bill_from_description(show.title, show.description) or split_artists(show.title)
     show.artists = [a for a in (clean(x) for x in show.artists) if a][:12]
 
-    venue = match_venue(show.venue_name, venues, show.city)
+    venues = list(venues or load_venues())
+    venue = moved_to(match_venue(show.venue_name, venues, show.city), show.starts_at.date().isoformat(),
+                     headliner_key(show.title, show.artists), venues)
     if venue:
         show.venue_id = venue.id
         show.venue_slug = venue.slug
