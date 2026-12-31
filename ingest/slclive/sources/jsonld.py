@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from ..models import Show
-from ..normalize import clean, parse_dt
+from ..normalize import clean, parse_dt, is_bare_date
 
 
 def _as_list(x) -> list:
@@ -220,6 +220,7 @@ def parse(html: str, page_url: str, source: str, default_venue: Optional[str] = 
                 image_kind="flyer" if isinstance(image, str) and image.strip() else None,
                 source_url=urljoin(page_url, event_url) if event_url else page_url,
                 cancelled="Cancelled" in status,
+                time_guessed=is_bare_date(ev.get("startDate")),
                 source=source,
             ))
     return shows

@@ -178,6 +178,7 @@ def _to_show(item: dict, *, source: str, default_venue: Optional[str], status: s
         flyer_index = 0
     return Show(
         title=title,
+        time_guessed=not start_time,
         artists=[a for a in (clean(x) for x in item.get("artists") or []) if a],
         starts_at=starts,
         doors_at=doors,
