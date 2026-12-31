@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import email
 import imaplib
+import io
 import json
 import re
 import sys
@@ -23,16 +24,17 @@ from datetime import datetime, timedelta
 from email.header import decode_header, make_header
 from email.message import Message
 from email.utils import parseaddr
+from collections import Counter
 
 from bs4 import BeautifulSoup
 
-from slclive import ai_extract, enrich, listing_extras, music_filter, settings
+from slclive import ai_extract, enrich, guides, listing_extras, music_filter, settings
 from slclive.db import DB
 from slclive.links import artist_key
-from slclive.normalize import TZ, clean, in_salt_lake_county, load_venues, resolve
+from slclive.normalize import TZ, in_coverage_area, load_venues, resolve, town
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-MAX_IMAGE_BYTES = 4_500_000
+MAX_IMAGE_BYTES = 3_500_000     # 5 MB once encoded for the reader; larger pictures are shrunk
 MAX_MESSAGES_PER_RUN = 60
 MAX_PASTED_PER_RUN = 20
 
@@ -41,7 +43,7 @@ PASTE_CONTEXT = (
     "a text message a band or venue sent. It was pasted on {pasted}. Dates without a year fall near "
     "that day: a date shortly before it has already happened, so leave it out rather than moving it "
     "to next year. Times such as \"7-10\" or \"8-10\" are evening start and end times (19:00, 20:00). "
-    "When a line names one performer and a venue, that performer is the headliner of that show."
+    "When a line names one performer and a venue, that performer is the headliner of that show. " + guides.READER_NOTE
 )
 
 
@@ -54,6 +56,22 @@ def _decode(value: str | None) -> str:
         return value
 
 
+def fit_image(media_type: str, data: bytes) -> tuple[str, bytes] | None:
+    """A phone screenshot can be over the reader's size limit. Shrink it instead of losing it."""
+    if len(data) <= MAX_IMAGE_BYTES:
+        return media_type, data
+    try:
+        from PIL import Image
+        picture = Image.open(io.BytesIO(data)).convert("RGB")
+        picture.thumbnail((2000, 2000))
+        out = io.BytesIO()
+        picture.save(out, "JPEG", quality=88)
+        return "image/jpeg", out.getvalue()
+    except Exception as e:
+        print(f"     a {len(data) // 1000} KB image couldn't be read: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
 def message_parts(msg: Message) -> tuple[str, list[tuple[str, bytes]]]:
     """Return (plain text, [(media_type, bytes)]) for a message, preferring text/plain."""
     plain, html, images = [], [], []
@@ -62,8 +80,10 @@ def message_parts(msg: Message) -> tuple[str, list[tuple[str, bytes]]]:
         if part.is_multipart():
             continue
         payload = part.get_payload(decode=True) or b""
-        if ctype in IMAGE_TYPES and 2_000 < len(payload) <= MAX_IMAGE_BYTES:
-            images.append((ctype, payload))
+        if ctype in IMAGE_TYPES and len(payload) > 2_000:
+            image = fit_image(ctype, payload)
+            if image:
+                images.append(image)
         elif ctype == "text/plain" and part.get_content_disposition() != "attachment":
             plain.append(payload.decode(part.get_content_charset() or "utf-8", "replace"))
         elif ctype == "text/html" and part.get_content_disposition() != "attachment":
@@ -83,7 +103,7 @@ def is_trusted(sender: str) -> bool:
 def attach_flyer(db: DB, show, images: list[tuple[str, bytes]]) -> None:
     """Store the attached image the reader picked as this show's flyer."""
     n = show.flyer_index
-    if not (1 <= n <= len(images[:6])):
+    if not (1 <= n <= len(images)):
         return
     media_type, data = images[n - 1]
     try:
@@ -111,9 +131,9 @@ def keep_band_links(db: DB, show, trusted: bool) -> None:
 
 def outside_area(city: str | None) -> bool:
     """True when the message names a town the calendar doesn't cover. Checked before venue
-    matching, so a show at The Break in Saratoga Springs isn't filed under The Break in Murray."""
-    c = re.sub(r",?\s*(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
-    if not c or in_salt_lake_county(c) or c in ("slc", "s.l.c.", "salt lake"):
+    matching, so a show in Tooele or Layton isn't filed under a covered venue of the same name."""
+    c = town(city)
+    if not c or in_coverage_area(c) or c in ("slc", "s.l.c.", "salt lake"):
         return False
     return True
 
@@ -155,6 +175,7 @@ def read_pasted_lists(db: DB, venues) -> int:
             except Exception as e:
                 print(f"FAIL pasted list {r['id']}: {type(e).__name__}: {e}", file=sys.stderr)
                 continue  # left open, so it is retried next run
+        report = guides.Report() if guides.is_guide(shows) else None
         has_year = bool(re.search(r"\b20\d\d\b", text))
         kept = past = 0
         for raw_show in shows:
@@ -167,16 +188,22 @@ def read_pasted_lists(db: DB, venues) -> int:
                 continue
             if outside_area(raw_show.city):
                 continue
+            nameless = guides.no_lineup(raw_show)
             show = resolve(raw_show, venues)
             if not show:
                 continue
             show.submitter_email = r.get("email")
             show.submitter_notes = f"Pasted list from {sender}"[:500]
+            if report and not guides.compare(db, show, nameless, report):
+                kept += 1
+                continue
             save_show(db, show, venues, trusted=False)
             kept += 1
         details = {**(r.get("details") or {}), "read_at": datetime.now(TZ).isoformat(timespec="seconds"),
                    "shows_found": kept, "already_past": past, "left_out": len(shows) - kept - past}
         db._patch("requests", {"id": r["id"]}, {"status": "done", "details": details})
+        if report and report.total:
+            guides.log(db, "pasted", report)
         total += kept
         print(f"ok   pasted list from {sender}: {kept} shows, {past} already past", file=sys.stderr)
     return total
@@ -228,25 +255,37 @@ def main() -> int:
                 source="email",
                 status="published" if trusted else "pending",
                 context="This is an email sent to a local concert calendar's inbox. It may be a venue "
-                        "newsletter, a band asking to be listed, a forwarded flyer, or unrelated mail.",
+                        "newsletter, a band asking to be listed, a forwarded flyer, screenshots of a local "
+                        "guide's weekly lineup, or unrelated mail. " + guides.READER_NOTE,
             )
         except Exception as e:
             print(f"FAIL {subject[:60]!r}: {type(e).__name__}: {e}", file=sys.stderr)
             continue  # not marked processed, so it is retried next run
 
         kept = 0
+        report = guides.Report() if guides.is_guide(shows) else None
+        per_image = Counter(s.flyer_index for s in shows)
         for raw_show in shows:
             if music_filter.is_sports(raw_show.title) or outside_area(raw_show.city):
                 continue
+            if per_image[raw_show.flyer_index] >= 3:
+                raw_show.flyer_index = 0    # a page of listings, not this show's flyer
+            nameless = guides.no_lineup(raw_show)
             show = resolve(raw_show, venues)
             if not show:
                 continue
             show.submitter_email = sender
             show.submitter_notes = f"From email: {subject}"[:500]
+            if report and not guides.compare(db, show, nameless, report):
+                kept += 1
+                continue
             attach_flyer(db, show, images)
             save_show(db, show, venues, trusted)
             kept += 1
         db.mark_email(message_id, subject, sender, kept)
+        if report and report.total:
+            guides.log(db, "emailed", report)
+            print(f"     guide: {report.summary()}", file=sys.stderr)
         total += kept
         print(f"ok   {subject[:60]!r} from {sender}: {kept} shows{' (trusted)' if trusted else ''}", file=sys.stderr)
 

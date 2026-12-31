@@ -160,6 +160,20 @@ def price_label(e: dict) -> str:
     return f"${money(low)}–{money(high)}" if high and high > low else f"${money(low)}"
 
 
+SELLERS = ("ticketmaster.com", "livenation.com", "axs.com", "24tix.com", "eventbrite.com", "seatgeek.com",
+           "ticketsauce.com", "tixr.com", "etix.com", "dice.fm", "seetickets.us", "ticketweb.com", "showclix.com",
+           "tickettailor.com", "ticketleap.com", "holdmyticket.com", "universe.com", "prekindle.com", "stubhub.com")
+
+
+def link_label(url: str) -> str:
+    """Matches linkLabel() in web/data.js."""
+    u = urllib.parse.urlsplit(url)
+    host = re.sub(r"^www\.", "", u.hostname or "")
+    sells = (any(host == d or host.endswith("." + d) for d in SELLERS) or re.match(r"(tickets|tix)\.", host)
+             or re.search(r"/(tickets|buy-tickets)\b", u.path, re.I))
+    return "Tickets" if sells else "Event page"
+
+
 def norm_venue(name) -> str:
     """Matches norm() in web/venues.js."""
     return re.sub(r"[^a-z0-9]+", "", re.sub(r"^the\s+", "", str(name or "").lower()))
@@ -216,7 +230,8 @@ SCRIPTS_VENUE = [SUPABASE_LIB, *SCRIPTS_BASE, "plans.js", "venuepage.js"]
 
 
 GUIDE_LINKS = (("tonight.html", "Tonight"), ("this-weekend.html", "This weekend"), ("free.html", "Free shows"),
-               ("all-ages.html", "All-ages shows"), ("new-years-eve.html", "New Year's Eve"))
+               ("all-ages.html", "All-ages shows"))
+NYE_LINK = ("new-years-eve.html", "New Year's Eve")     # joins the lists in November and December
 GUIDE_FOOTER = ('<p class="footer-links guide-links">'
                 + " ".join(f'<a href="{href}">{label}</a>' for href, label in GUIDE_LINKS) + "</p>")
 
@@ -229,8 +244,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
     here = ' aria-current="page"'
     nav = "".join(
         f'<a href="{href}"{here if href == current else ""}>{label}</a>'
-        for href, label in (("./", "Calendar"), ("week.html", "This week"),
-                            ("venues.html", "Venues"), ("me.html", "Me")))
+        for href, label in (("./", "Calendar"), ("venues.html", "Venues"), ("me.html", "My Plans")))
     tags = "\n".join(f'<script src="{s if s.startswith("https:") else s + v}"></script>' for s in scripts)
     return f"""<!doctype html>
 <html lang="en">
@@ -280,7 +294,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
   <div class="wrap">
     <p>Times are Mountain time. Always confirm with the venue before you go.</p>
     {GUIDE_FOOTER}
-    <p class="footer-links"><a href="me.html#weekly-email">Weekly email</a> <a href="privacy.html">Privacy</a></p>
+    <p class="footer-links"><a href="me.html#weekly-email" data-weekly-email hidden>Weekly email</a> <a href="privacy.html">Privacy</a></p>
   </div>
 </footer>
 
@@ -434,8 +448,8 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
     where = esc(e["venue_name"])
     if venue:
         where = f'<a href="venue/{venue["slug"]}.html">{where}</a>'
-    if e.get("city") and e["city"] != "Salt Lake City":
-        where += f' <span>· {esc(e["city"])}</span>'
+    if city:
+        where += f' <span>· {esc(city)}</span>'
     when_line = f"{long_date(start)} · {time_label(start)}"
     if e.get("doors_at"):
         when_line += f" (doors {time_label(when(e['doors_at']))})"
@@ -444,7 +458,7 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
     shown_address = ", ".join(p for p in (street, city) if p) if street else e["venue_name"]
     actions = []
     if ticket and not cancelled and not past:
-        actions.append(f'<a class="btn primary" href="{esc(ticket)}" target="_blank" rel="noopener">Tickets and info</a>')
+        actions.append(f'<a class="btn primary" href="{esc(ticket)}" target="_blank" rel="noopener" data-out>{link_label(ticket)}</a>')
     if not cancelled and not past:
         actions.append('<button class="btn" type="button" data-act="ics">Add to calendar</button>')
     actions.append('<button class="btn" type="button" data-act="share">Share</button>')
@@ -526,8 +540,11 @@ def venue_page(v: dict, shows: list[dict], version: str) -> str:
         links.append(f'<a class="btn" href="{esc(site)}" target="_blank" rel="noopener">Website</a>')
     if map_url:
         links.append(f'<a class="btn" href="{esc(map_url)}" target="_blank" rel="noopener">Map</a>')
+    elsewhere = safe_url(v.get("listings")) or site or safe_url(v.get("social"))
     listing = (f'<ul class="pd-list">{"".join(show_row(e) for e in shows)}</ul>' if shows
-               else '<p class="empty">No shows listed right now.</p>')
+               else '<div class="empty"><strong>No shows listed right now</strong>'
+                    + (f'<a class="btn" href="{esc(elsewhere)}" target="_blank" rel="noopener">Check their listings</a>'
+                       if elsewhere else "") + "</div>")
     art = (f'<img class="sp-venue-pic" src="{esc(picture)}" alt="" referrerpolicy="no-referrer" '
            'onerror="this.remove()">' if picture else "")
     main = f"""<p class="sp-back"><a href="venues.html">← All venues</a></p>
@@ -580,7 +597,7 @@ def guide_specs(now: datetime) -> list[dict]:
     return [
         {"slug": "tonight", "h1": "Live music tonight in Salt Lake City",
          "title": "Live Music Tonight in Salt Lake City · Music in SLC",
-         "lede": f"Every show we know of for {long_date(now)}, across Salt Lake County and Park City.",
+         "lede": f"Every show we know of for {long_date(now)}, across Salt Lake County, Park City, Utah County and Ogden.",
          "description": f"Concerts and live music tonight in Salt Lake City, {short_date(now)}: times, venues, "
                         "prices and ages for every show.",
          "keep": lambda e: local_day(e) == today, "dated": True},
@@ -613,7 +630,8 @@ def guide_specs(now: datetime) -> list[dict]:
 
 def guide_row(e: dict) -> str:
     start = when(e["starts_at"])
-    meta = [m for m in (time_label(start), e.get("venue_name"), price_label(e), AGE.get(e.get("age_restriction"))) if m]
+    city = re.sub(r",?\s*\b(ut|utah)\.?\s*$", "", e.get("city") or "", flags=re.I)
+    meta = [m for m in (time_label(start), e.get("venue_name"), city, price_label(e), AGE.get(e.get("age_restriction"))) if m]
     support = [a for a in (e.get("artists") or [])[1:] if a and a.lower() != e["title"].lower()]
     with_ = f'<span class="pd-with">with {esc(", ".join(support[:4]))}</span>' if support else ""
     return (f'<li data-start="{esc(start.isoformat(timespec="seconds"))}"><a href="show/{e["id"]}.html">'
@@ -637,14 +655,14 @@ def guide_page(spec: dict, shows: list[dict], now: datetime, version: str) -> st
                     'so check back or <a href="./">browse the full calendar</a>.</p>')
     current = ' aria-current="page"'
     chips = "".join(f'<a class="chip"{current if href == spec["slug"] + ".html" else ""} href="{href}">{label}</a>'
-                    for href, label in GUIDE_LINKS)
+                    for href, label in (*GUIDE_LINKS, *([NYE_LINK] if now.month >= 11 else [])))
     main = f"""<div class="guide" data-built="{esc(now.date().isoformat())}"{' data-dated="true"' if spec.get("dated") else ""}>
-  <nav class="quick guide-nav" aria-label="Show lists">{chips}</nav>
+  <nav class="guide-nav" aria-label="Show lists">{chips}</nav>
   <h1 class="guide-title">{esc(spec["h1"])}</h1>
   <p class="guide-lede">{esc(spec["lede"])} <span class="guide-count">{count}.</span></p>
   <p class="notice guide-stale" hidden>This list was made on an earlier day. <a href="./">See today's shows on the calendar.</a></p>
   {sections}
-  <aside class="guide-signup">
+  <aside class="guide-signup" data-weekly-email hidden>
     <p><strong>Get the week's best shows by email.</strong> One email on Thursdays with picks, free shows and the weekend lineup.</p>
     <a class="btn primary" href="me.html#weekly-email">Sign up</a>
   </aside>
@@ -686,7 +704,7 @@ def prerender_week(web: Path, upcoming: list[dict], now: datetime) -> int:
         heading = esc(long_date(datetime.combine(d, datetime.min.time())))
         body = (f'<ul class="pd-list">{"".join(guide_row(e) for e in rows)}</ul>' if rows
                 else '<p class="none">No shows listed</p>')
-        html += (f'<section class="wday prerender"><h2 class="wday-title">'
+        html += (f'<section class="wday prerender" data-day="{d.isoformat()}"><h2 class="wday-title">'
                  f'{label + ": " if label else ""}{heading}</h2>{body}</section>')
     page.write_text(text.replace(
         WEEK_PLACEHOLDER, f'<section class="week-grid" id="week" aria-label="Shows by day">{html}</section>'),

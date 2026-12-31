@@ -35,9 +35,9 @@ SITE_URL = os.environ.get("SITE_URL", "https://example.com")
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", INBOX_ADDRESS)
 USER_AGENT = f"SLCLiveBot/1.0 (+{SITE_URL}; {CONTACT_EMAIL})"
 
-# Centered on downtown SLC; 30 miles reaches Park City's Main Street, Canyons Village and
-# Deer Valley. Shows the wider circle picks up elsewhere are dropped by the city check.
-GEO_LAT, GEO_LNG, GEO_RADIUS_MILES = 40.66, -111.92, 30
+# Centered on the Salt Lake Valley; 50 miles reaches Ogden to the north, Santaquin to the south
+# and Park City. Shows the circle picks up elsewhere are dropped by the city check.
+GEO_LAT, GEO_LNG, GEO_RADIUS_MILES = 40.66, -111.92, 50
 
 SALT_LAKE_COUNTY_CITIES = {
     "salt lake city", "south salt lake", "west valley city", "west valley", "west jordan",
@@ -53,7 +53,24 @@ PARK_CITY_AREA_CITIES = {
     "deer valley", "canyons village",
 }
 
+UTAH_COUNTY_CITIES = {
+    "provo", "orem", "lehi", "american fork", "pleasant grove", "lindon", "vineyard", "springville",
+    "spanish fork", "mapleton", "payson", "salem", "santaquin", "saratoga springs", "eagle mountain",
+    "alpine", "highland", "cedar hills", "elk ridge", "woodland hills", "genola", "goshen",
+    "cedar fort", "fairfield", "sundance", "provo canyon",
+}
+
+# Ogden itself, not the rest of Weber County or any of Davis County
+OGDEN_CITIES = {"ogden", "north ogden", "south ogden"}
+
+# Two rooms in different regions can share a name (The Break in Murray and in Saratoga Springs),
+# so venue matching stays inside the region a show's city is in.
+REGIONS = {
+    "salt_lake": SALT_LAKE_COUNTY_CITIES, "park_city": PARK_CITY_AREA_CITIES,
+    "utah_county": UTAH_COUNTY_CITIES, "ogden": OGDEN_CITIES,
+}
+
 # Everywhere the calendar covers
-COVERED_CITIES = SALT_LAKE_COUNTY_CITIES | PARK_CITY_AREA_CITIES
+COVERED_CITIES = set().union(*REGIONS.values())
 
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")

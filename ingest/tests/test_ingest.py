@@ -19,8 +19,8 @@ from slclive.models import Show  # noqa: E402
 from slclive.normalize import TZ, Venue, headliner_key, load_venues, match_venue, parse_dt, resolve, split_artists  # noqa: E402
 import json  # noqa: E402
 
-from slclive.sources import jsonld, krcl, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
-from slclive.sources.venue_parsers import gcal_links, hogwallow, next_date, parse_clock, recurring, soundwell, wix_events  # noqa: E402
+from slclive.sources import jsonld, krcl, listing, seatgeek, stateroom, ticketmaster, ticketsauce  # noqa: E402
+from slclive.sources.venue_parsers import event_calendar_app, gcal_links, hogwallow, next_date, parse_clock, recurring, soundwell, wix_events  # noqa: E402
 from slclive import music_filter  # noqa: E402
 from slclive.sources import mato  # noqa: E402
 from slclive import coverage  # noqa: E402
@@ -172,13 +172,49 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(match_venue("Utah First Credit Union Amphitheatre (formerly USANA Amphitheatre)").slug,
                          "utah-first-amphitheatre")
         self.assertEqual(match_venue("Urban Lounge").slug, "urban-lounge")
-        self.assertIsNone(match_venue("Velour Live Music Gallery"))
+        self.assertIsNone(match_venue("Some Unlisted Room"))
+        self.assertEqual(match_venue("Velour Live Music Gallery").slug, "velour")
+
+    def test_venues_match_inside_their_region(self):
+        self.assertEqual(match_venue("Egyptian Theatre", city="Ogden").slug, "peerys-egyptian-theater")
+        self.assertEqual(match_venue("Egyptian Theatre", city="Park City").slug, "egyptian-theatre-park-city")
+        self.assertEqual(match_venue("Egyptian Theatre", city="Salt Lake City").slug, "egyptian-theatre-park-city")
+        self.assertEqual(match_venue("Egyptian Theatre").slug, "egyptian-theatre-park-city")
+        self.assertIsNone(match_venue("The Break", city="Saratoga Springs"))
+        self.assertEqual(match_venue("The Break", city="Murray").slug, "the-break-murray")
+        self.assertIsNone(match_venue("The Boiler Room", city="Ogden, UT"))
+        self.assertIsNone(match_venue("Outlaw Country Night"))
+        self.assertEqual(match_venue("The Speakeasy", city="Salt Lake City").slug, "edison-house")
+        self.assertEqual(match_venue("The Speakeasy", city="Provo").slug, "the-speakeasy-provo")
+        self.assertEqual(match_venue("The Monarch - Ogden").slug, "the-monarch")
+        self.assertIsNone(match_venue("Ogden"))
+
+    def test_namesake_in_another_town_keeps_its_town(self):
+        s = resolve(Show(title="Kaleb Harris", starts_at=parse_dt("2026-12-30T20:00:00-07:00"),
+                         venue_name="The Break", city="Saratoga Springs", source="x"))
+        self.assertIsNone(s.venue_slug)
+        self.assertEqual(s.venue_name, "The Break (Saratoga Springs)")
+
+    def test_website_area_filters_use_the_same_towns(self):
+        import re
+        from slclive import settings
+        from pathlib import Path
+        js = (Path(__file__).resolve().parents[2] / "web" / "data.js").read_text()
+        block = js.split("const AREA_TOWNS = {")[1].split("};")[0]
+        for area, towns in re.findall(r"(\w+): \[(.*?)\]", block, re.S):
+            self.assertEqual(set(re.findall(r'"([^"]+)"', towns)), settings.REGIONS[area], area)
+
+    def test_utah_county_and_ogden_kept(self):
+        for venue, city, slug in (("Velour", "Provo", "velour"), ("Ogden Amphitheatre", "Ogden", "ogden-amphitheater"),
+                                  ("A Backyard", "Springville", None)):
+            s = resolve(Show(title="Band", starts_at=parse_dt("2026-12-30"), venue_name=venue, city=city, source="x"))
+            self.assertEqual((s.city, s.venue_slug), (city, slug))
 
     def test_bare_date_gets_evening_time(self):
         self.assertEqual(parse_dt("2026-12-01").hour, 19)
 
     def test_out_of_county_dropped(self):
-        s = Show(title="Band", starts_at=parse_dt("2026-12-01"), venue_name="Velour", city="Provo", source="x")
+        s = Show(title="Band", starts_at=parse_dt("2026-12-01"), venue_name="Kenley Amphitheater", city="Layton", source="x")
         self.assertIsNone(resolve(s))
 
     def test_resolve_fills_venue_and_fingerprint(self):
@@ -263,7 +299,7 @@ class TestPastedLists(unittest.TestCase):
             at(-6, 19, "Culinary Dropout", "Salt Lake City"),      # already past
             at(1, 19, "Culinary Dropout", "Salt Lake City"),
             at(3, 20, "Tailgate Tavern"),
-            at(0, 20, "The Break", "Saratoga Springs"),            # outside the county
+            at(0, 20, "The Break", "Tooele"),                      # outside the area
             at(358, 19, "Culinary Dropout", "Salt Lake City"),     # a past date pushed to next year
         ]
         db = mock.MagicMock()
@@ -287,9 +323,9 @@ class TestPastedLists(unittest.TestCase):
         self.assertEqual(values["details"]["pasted"], "yes")
 
     def test_outside_area(self):
-        for city in ("Saratoga Springs", "Lehi, UT", "North Salt Lake", "Ogden"):
+        for city in ("Layton", "Tooele, UT", "North Salt Lake", "Logan"):
             self.assertTrue(run_email.outside_area(city), city)
-        for city in (None, "", "SLC", "Salt Lake City, UT", "Murray", "Park City", "South Salt Lake"):
+        for city in (None, "", "SLC", "Salt Lake City, UT", "Murray", "Park City", "South Salt Lake", "Lehi, UT", "Ogden"):
             self.assertFalse(run_email.outside_area(city), city)
 
     def test_failed_read_stays_open(self):
@@ -299,6 +335,66 @@ class TestPastedLists(unittest.TestCase):
         with mock.patch.object(run_email.ai_extract, "extract", side_effect=RuntimeError("busy")):
             self.assertEqual(run_email.read_pasted_lists(db, []), 0)
         db._patch.assert_not_called()
+
+
+class TestListingPage(unittest.TestCase):
+    PAGE = """<main><h1>Events in Ogden</h1><h3>Monday, Dec. 28</h3><p>7 PM Open Mic, Roosters B Street Brewery</p>
+    <h3>Saturday, Jan. 2</h3><p>9 PM Max Steele, Brewskis, $5</p></main>"""
+
+    def run_read(self, previous=None):
+        now = parse_dt("2026-12-27T12:00:00-07:00")
+
+        def show(title, when, venue, city=None):
+            return Show(title=title, artists=[title], starts_at=parse_dt(when), venue_name=venue, city=city, source="feed:o")
+        found = [show("Max Steele", "2027-01-02T21:00:00-07:00", "Brewskis"),
+                 show("Kip Congo", "2027-12-26T19:00:00-07:00", "Angry Goat"),   # a past date read as next year's
+                 show("Karaoke", "2026-12-31T20:00:00-07:00", "Kamikazes"),
+                 show("Nate Cook", "2026-12-30T19:00:00-07:00", "Saddlebag Saloon", "Eden")]
+        with mock.patch.object(listing.fetch, "get", return_value=mock.Mock(text=self.PAGE)), \
+                mock.patch.object(listing.ai_extract, "available", return_value=True), \
+                mock.patch.object(listing.ai_extract, "extract", return_value=found):
+            return listing.read({"url": "https://o.example/list", "city": "Ogden"}, "feed:o", lambda s: previous, now)
+
+    def test_reads_week_and_drops_the_rest(self):
+        res = self.run_read()
+        self.assertEqual([(s.title, s.city) for s in res.shows], [("Max Steele", "Ogden"), ("Nate Cook", "Eden")])
+        self.assertEqual(resolve(res.shows[0]).venue_slug, "brewskis")
+        self.assertIsNone(resolve(res.shows[1]))       # Eden isn't covered
+        self.assertTrue(self.run_read(res.content_hash).skipped_unchanged)
+
+    def test_chunks_start_at_day_headings(self):
+        text = "Intro\n" + "".join(f"{d}, Dec. {n}\n" + "x" * 3000 + "\n" for n, d in enumerate(["Monday", "Tuesday", "Friday"], 20))
+        self.assertEqual([c.split(",")[0] for c in listing.by_day(text)], ["Monday", "Tuesday", "Friday"])
+
+
+class TestEventCalendarApp(unittest.TestCase):
+    def test_reads_every_page_and_skips_closed_nights(self):
+        def ev(title, start):
+            return {"summary": title, "timezoneStart": start, "description": "<p>*</p>", "url": "https://v.example/x"}
+        first = json.dumps({"pages": {"nextPage": "https://api.example/2"}, "events": [
+            ev("Old Show", "2026-12-20T19:30:00"), ev("Closed / Holiday Break (Dec 21 - Jan 7)", "2026-12-28T19:30:00")]})
+        second = json.dumps({"pages": {"nextPage": None}, "events": [ev("Open Mic Night", "2027-01-13T20:00:00")]})
+        shows = event_calendar_app(first, "u", "Velour", "venue:velour", date(2026, 12, 26), lambda u: second)
+        self.assertEqual([(s.title, s.starts_at.hour, s.description) for s in shows], [("Open Mic Night", 20, None)])
+
+    def test_placeholders_dropped(self):
+        for title in ("Owl Bar Live Music", "Closed / Holiday Break (Dec 21 - Jan 7)"):
+            self.assertIsNone(resolve(Show(title=title, starts_at=parse_dt("2027-01-02"), venue_name="Velour", source="x")))
+
+
+class TestArtsCenters(unittest.TestCase):
+    def test_plays_dropped_and_unclear_held(self):
+        shows = [Show(title=t, starts_at=parse_dt("2027-01-30"), venue_name="Covey Center", source="x") for t in (
+            "Utah Metropolitan Ballet: Coppelia", "HUMBUG! The Musical", "Ted Vigil - John Denver Tribute",
+            "Symphonic Band Spring Concert", "West Side Story in Concert", "Banff Film Festival 2027")]
+        self.assertEqual([(s.title, s.status) for s in music_filter.hold_unclear(shows)], [
+            ("Ted Vigil - John Denver Tribute", "pending"), ("Symphonic Band Spring Concert", "published"),
+            ("West Side Story in Concert", "published")])
+
+    def test_weber_state_concerts_are_not_games(self):
+        self.assertFalse(music_filter.is_sports("Weber State Symphony Orchestra"))
+        self.assertTrue(music_filter.is_sports("Weber State Wildcats Basketball"))
+        self.assertTrue(music_filter.is_sports("Weber State vs. Utah State"))
 
 
 class TestMerge(unittest.TestCase):
@@ -391,6 +487,58 @@ class TestStateRoom(unittest.TestCase):
         self.assertEqual(show.status, "pending")
         self.assertEqual(self.shows["Powder Blue Ween Tribute"].venue_name, "The State Room")
 
+    PAGE = """<!--<div class="tsrevent-info"><span>Show</span>5PM</div>-->
+<dl class="dp-description dp-field-time-doors"><dt class="dp-description__label">Doors</dt>
+<dd class="dp-description__description">
+\t\t7PM\t</dd></dl>
+<dl class="dp-description dp-field-time-music"><dt class="dp-description__label">Show</dt>
+<dd class="dp-description__description">8 pm</dd></dl>"""
+
+    def test_show_page_times(self):
+        from unittest import mock
+        from datetime import time
+        self.assertEqual(stateroom.page_times(self.PAGE), (time(19), time(20)))
+        self.assertEqual(stateroom.page_times("<p>No event found.</p>"), (None, None))
+        shows = list(self.shows.values())
+        page = type("R", (), {"text": self.PAGE})()
+        with mock.patch.object(stateroom.fetch, "get", lambda url: page):
+            stateroom.use_page_times(shows)
+        ween = self.shows["Powder Blue Ween Tribute"]
+        self.assertEqual((ween.doors_at, ween.starts_at),
+                         (datetime(2099, 10, 23, 19, 0, tzinfo=TZ), datetime(2099, 10, 23, 20, 0, tzinfo=TZ)))
+        self.assertTrue(ween.time_confirmed)
+        self.assertFalse(self.shows["#IMOMSOHARD"].time_confirmed)     # waits for review: page not read
+        self.assertNotIn("time_confirmed", ween.to_row())
+
+    def test_lotus_listed_at_two_times_becomes_one(self):
+        """January 2027: the calendar moved Lotus from 8pm to 6pm, which made a second listing."""
+        page = "https://thestateroompresents.com/state-room-presents/lotus"
+        base = {"venue_name": "The Commonwealth Room", "city": "South Salt Lake", "status": "published", "artists": ["Lotus"]}
+        db = DB(dry_run=True)
+        db._existing = {
+            "commonwealth-room|2027-01-26|lotus": {**base, "id": "8pm", "title": "Lotus - 21+",
+                "starts_at": "2027-01-27T03:00:00+00:00", "sources": ["stateroom", "ticketmaster"],
+                "ticket_url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7KGV", "source_url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7KGV"},
+            "commonwealth-room|2027-01-26|lotus~lotus": {**base, "id": "6pm", "title": "Lotus",
+                "starts_at": "2027-01-27T01:00:00+00:00", "sources": ["stateroom"], "ticket_url": page, "source_url": page}}
+        show = resolve(Show(title="Lotus", starts_at=datetime(2027, 1, 26, 20, 0, tzinfo=TZ), venue_name="The Commonwealth Room",
+                            doors_at=datetime(2027, 1, 26, 19, 0, tzinfo=TZ), ticket_url=page, source_url=page,
+                            source="stateroom", time_confirmed=True), load_venues())
+        self.assertEqual(db.upsert_show(show), "updated")
+        self.assertEqual({r["id"]: datetime.fromisoformat(r["starts_at"]).astimezone(TZ).hour for r in db._existing.values()},
+                         {"8pm": 20, "6pm": 20})
+        db.dry_run, gone = False, []
+        db._get, db._post, db._patch = (lambda *a, **k: []), (lambda *a, **k: []), (lambda *a, **k: None)
+        db.s = type("S", (), {"delete": lambda self, url, params, **k: gone.append(params["id"]) or type("R", (), {"status_code": 204})()})()
+        self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertEqual(gone, ["eq.6pm"])
+
+    def test_same_page_is_one_show_whatever_the_name(self):
+        page = "https://thestateroompresents.com/state-room-presents/moe-3"
+        a = {"title": "moe.", "starts_at": "2027-04-04T01:00:00+00:00", "source_url": "https://krcl.org/events/", "ticket_url": page}
+        self.assertTrue(same_show(a, {"title": "moe. (Night 1)", "starts_at": "2027-04-04T02:00:00+00:00", "source_url": page}))
+        self.assertFalse(same_show({**a, "ticket_url": None}, {"title": "Another Act", "starts_at": a["starts_at"], "source_url": page}))
+
     def test_eccles_waits_for_review_and_cancelled_is_marked(self):
         self.assertEqual(self.shows["#IMOMSOHARD"].status, "pending")
         self.assertEqual(self.shows["Pigeons Playing Ping Pong"].status, "published")
@@ -429,10 +577,13 @@ class TestKrcl(unittest.TestCase):
         self.assertEqual(self.by["Fall Harvest Festival"].city, "Salt Lake City")
         self.assertEqual(self.by["The Wildwoods"].ticket_url, "https://www.24tix.com/event/58221926385")
 
-    def test_outside_county_is_dropped(self):
+    def test_utah_county_kept_and_outside_area_dropped(self):
         shows = [resolve(s, self.venues) for s in self.shows]
         titles = {s.title for s in shows if s}
-        self.assertNotIn("2nd Annual Country Christmas Fundraiser Concert", titles)
+        self.assertIn("2nd Annual Country Christmas Fundraiser Concert", titles)    # Eagle Mountain
+        far = next(s for s in self.shows if s.title.startswith("2nd Annual"))
+        far.venue_name, far.city = "Cedar Haven Ranch", "Layton"
+        self.assertIsNone(resolve(far, self.venues))
         self.assertIn("American West Symphony October Concert", titles)
 
 
@@ -1046,6 +1197,120 @@ class TestSameShow(unittest.TestCase):
         self.assertEqual(db.upsert_show(b), "inserted")
 
 
+class TestRenamedDuplicates(unittest.TestCase):
+    """Real Kilby Court listings from December 2026 that reached the calendar two and three times."""
+    TIX = "https://www.24tix.com/events/"
+
+    def row(self, title, when="2026-12-31 19:00", desc=None, url=None, artists=()):
+        s = resolve(Show(title=title, artists=list(artists), starts_at=parse_dt(when), venue_name="Kilby Court",
+                         source="x", description=desc, ticket_url=url))
+        return {"title": s.title, "artists": s.artists, "starts_at": s.starts_at, "fingerprint": s.fingerprint,
+                "description": desc, "ticket_url": url, "status": "published", "venue_name": s.venue_name}
+
+    def nye(self):
+        return [self.row("Hurtado Album Release", desc="Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
+                self.row("Seeking The Sun and Stage Fright", desc="Seeking The Sun and Stage Fright share a New Year's Eve show bill at @kilbycourt."),
+                self.row("A New Years Revolution", desc="A live concert at Kilby Court featuring hurtado, Stage Fright and Seeking the Sun on December 31.")]
+
+    def test_one_bill_under_three_names(self):
+        a, b, c = self.nye()
+        self.assertTrue(same_show(a, b))
+        self.assertTrue(same_show(b, c))
+
+    def test_all_three_become_one(self):
+        a, b, c = self.nye()
+        a["artists"] = ["Hurtado Album Release"]    # as stored before openers were read
+        for order in ([a, b, c], [c, b, a], [b, c, a], [a, c, b]):
+            kept = []
+            for r in order:
+                if not any(same_show(k, r) for k in kept):
+                    kept.append(r)
+            self.assertEqual(len(kept), 1)
+
+    def test_slash_bill_and_album_release(self):
+        self.assertTrue(same_show(
+            self.row("Drunk In June Album Release", "2027-01-12 18:00", "Drunk In June Album Release with Herring, Fairly Often"),
+            self.row("Drunk in June/Fairly Often/Herring", "2027-01-12 19:00")))
+
+    def test_same_ticket_page_retitled(self):
+        self.assertTrue(same_show(self.row("CAMO", url=self.TIX + "abc"), self.row("Something Else", url=self.TIX + "abc?ref=1")))
+        self.assertFalse(same_show(self.row("CAMO", url="https://kilbycourt.com/"), self.row("Moss Lantern", url="https://kilbycourt.com/")))
+        self.assertTrue(same_show(self.row("CAMO"), self.row("CAMO Live @ Kilby Court")))
+
+    def test_different_bills_stay_apart(self):
+        self.assertFalse(same_show(self.row("Moss Lantern and Junebug"), self.row("Rhea Vance", desc="Rhea Vance with Junebug")))
+        self.assertFalse(same_show(self.row("Rhea Vance Album Release"), self.row("Moss Lantern Album Release")))
+        self.assertFalse(same_show(self.row("Jazz and Blues"), self.row("Rhea Vance", desc="A night of jazz and blues")))
+        self.assertFalse(same_show(self.row("CAMO", url=self.TIX + "abc"), self.row("CAMO", "2026-12-31 22:00", url=self.TIX + "abc")))
+
+    def test_new_years_eve_2026_pairs(self):
+        """Real pairs that were both on the calendar on December 31, 2026."""
+        self.assertTrue(same_show(
+            self.row("New Year's Eve Karaoke with DJ Mr White & Jamal", artists=["DJ Mr White", "Jamal"]),
+            self.row("Happy New Year @ Piper Down: $100 Karaoke Contest, Midnight Toast hosted by DJ Mr White & Jaimal",
+                     artists=["DJ Mr White", "Jaimal"])))
+        self.assertTrue(same_show(
+            self.row("New Year\u2019s Eve with Dillon Francis", artists=["New Year\u2019s Eve", "Dillon Francis"]),
+            self.row("Dillon Francis, Miles Cannon B2B Boomsayer", artists=["Dillon Francis", "Miles Cannon", "Boomsayer"])))
+        self.assertTrue(same_show(
+            self.row("FERVOR NYE: Dollboysticky, mrgizmoe, dannyelviss", artists=["Dollboysticky", "mrgizmoe", "dannyelviss"]),
+            self.row("Dani, Dollboysticky, Gizmoe", artists=["Dani", "Dollboysticky", "Gizmoe"])))
+        self.assertTrue(same_show(self.row("New Years Eve House Party IV", "2026-12-31 20:00"),
+                                  self.row("HOUSE PARTY IV - NEW YEAR'S EVE", "2026-12-31 21:00")))
+
+    def test_moved_show_is_filed_at_its_new_venue(self):
+        def at(venue, title="Josh Baker: SLC NYE 12/31 - Ages 18+", when="2026-12-31 19:00"):
+            return resolve(Show(title=title, artists=["Josh Baker"], starts_at=parse_dt(when), venue_name=venue, source="ticketmaster"))
+        self.assertEqual(at("The Complex").venue_slug, "secret-warehouse")
+        self.assertEqual(at("The Complex", when="2027-03-01 19:00").venue_slug, "the-complex")
+
+        db = DB(dry_run=True)
+        db.dry_run = False
+        base = {"starts_at": "2027-01-01T02:00:00+00:00", "city": "Salt Lake City", "status": "published", "artists": ["Josh Baker"]}
+        db._existing = {
+            "the-complex|2026-12-31|joshbaker": {**base, "id": "old", "title": "Josh Baker: SLC NYE", "venue_name": "The Complex",
+                                                 "sources": ["ticketmaster"], "fingerprint": "the-complex|2026-12-31|joshbaker"},
+            "secret-warehouse|2026-12-31|joshbaker": {**base, "id": "new", "title": "Josh Baker, Tommy Phillips", "venue_name": "Secret Warehouse",
+                                                      "sources": ["email"], "fingerprint": "secret-warehouse|2026-12-31|joshbaker"}}
+        with mock.patch.object(db, "_absorb") as absorb:
+            self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertEqual([r["id"] for r in absorb.call_args.args], ["new", "old"])
+
+    def test_holiday_nights_with_different_acts_stay_apart(self):
+        a = self.row("New Year's Eve with Rhea Vance", artists=["New Year's Eve", "Rhea Vance"])
+        self.assertFalse(same_show(a, self.row("Moss Lantern, Junebug", artists=["Moss Lantern", "Junebug"])))
+        self.assertFalse(same_show(a, self.row("NYE: Moss Lantern", artists=["New Year's Eve", "Moss Lantern"])))
+        # One resident DJ on two bills, with different guests
+        self.assertFalse(same_show(self.row("Winter Formal", artists=["DJ Mr White", "Rhea Vance"]),
+                                   self.row("Karaoke Contest", artists=["DJ Mr White", "Junebug"])))
+
+    def test_check_sees_what_the_merge_misses(self):
+        from slclive import quality
+        rows = [self.row("Rhea Vance"), self.row("Winter Formal"), self.row("Late Set", "2026-12-31 22:30")]
+        found = quality.check(rows)
+        self.assertEqual(found["duplicates"], [])
+        self.assertEqual(len(found["possible"]), 1)
+        self.assertIn("Winter Formal", found["possible"][0])
+
+        same_calendar = [{**r, "sources": ["venue:the-complex"]} for r in rows]
+        self.assertEqual(quality.check(same_calendar)["possible"], [])
+        self.assertEqual(len(quality.check([{**r, "sources": ["email"]} for r in rows])["possible"]), 1)
+
+    def test_seat_upgrades_and_jazz_games_are_not_shows(self):
+        from slclive.music_filter import is_sports
+        self.assertIsNone(resolve(Show(title="Premium Seating: Creed", starts_at=parse_dt("2027-06-13"), venue_name="Kilby Court", source="x")))
+        self.assertTrue(is_sports("Knicks vs Jazz"))
+        self.assertFalse(is_sports("Battle of the Bands: Blues vs Jazz Night"))
+
+    def test_openers_read_from_description(self):
+        from slclive.normalize import bill_from_description as bill
+        self.assertEqual(self.nye()[0]["artists"], ["Hurtado Album Release", "Seeking The Sun", "Stage Fright"])
+        self.assertEqual(bill("Moss Lantern", "Moss Lantern with a full band and friends."), [])
+        self.assertEqual(bill("Hurtado Album Release", "Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
+                         ["Hurtado Album Release", "Seeking The Sun", "Stage Fright"])
+        self.assertEqual(bill("Moss Lantern", "Moss Lantern / An All Ages show at Kilby Court."), [])
+
+
 class TestDescriptions(unittest.TestCase):
     PAGE = """<html><head><meta name="description" content="Trash Moon Hootenanny Fri Nov 13"></head><body>
       <h2>Description</h2><h3>Trash Moon Hootenanny</h3>
@@ -1171,6 +1436,34 @@ class TestCleanup(unittest.TestCase):
         self.assertEqual([r["status"] for r in db._existing.values()],
                          ["published", "rejected", "published", "published"])
         self.assertEqual(db.tidy_stored(), (0, 0))
+
+    def test_ticketmaster_shows_are_not_free(self):
+        tm = "https://www.ticketmaster.com/the-interrupters-salt-lake-city-utah-04-24-2027/event/1E00652AB1E58D81"
+
+        def show(**kw):
+            return resolve(Show(**{"title": "The Interrupters", "starts_at": parse_dt("2027-04-24T18:30:00-06:00"),
+                                   "venue_name": "The Union Event Center", "source": "venue:the-union-event-center",
+                                   "ticket_url": tm, **kw}))
+        for kw in ({"is_free": True}, {"price_min": 0}, {"is_free": True, "price_min": 0}):
+            s = show(**kw)
+            self.assertEqual((s.is_free, s.price_min), (False, None))
+        self.assertEqual(show(price_min=35).price_min, 35)
+        self.assertTrue(show(is_free=True, source="email").is_free)
+        self.assertTrue(show(is_free=True, ticket_url=None).is_free)
+        self.assertTrue(show(price_min=0, ticket_url="https://ma.to/event/x").is_free)
+        self.assertTrue(show(is_free=True, ticket_url="https://notticketmaster.com/x").is_free)
+
+    def test_stored_false_free_labels(self):
+        tm = "https://www.ticketmaster.com/event/1"
+        db = self.stored({"title": "Meshuggah", "is_free": True, "price_min": 0, "ticket_url": tm},
+                         {"title": "Submitted", "is_free": True, "ticket_url": tm, "sources": ["submission", "ticketmaster"]},
+                         {"title": "Lake Effect", "is_free": True, "ticket_url": None},
+                         {"title": "Paid", "is_free": False, "price_min": 30, "ticket_url": tm},
+                         {"title": "Hidden", "is_free": True, "ticket_url": tm, "status": "rejected"})
+        self.assertEqual(db.clear_false_free(), 1)
+        self.assertEqual([r["is_free"] for r in db._existing.values()], [False, True, True, False, True])
+        self.assertIsNone(db._existing["0"]["price_min"])
+        self.assertEqual(db.clear_false_free(), 0)
 
     def test_same_event_described_differently(self):
         def row(title):

@@ -4,14 +4,16 @@
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.week.v1";
   const STATIC_TITLE = document.title;
-  const state = Object.assign({ allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
+  const state = Object.assign({ areas: [], allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
+  let loaded = false;
+  let directory = null; // venue directory, for telling which area a show is in
   const artists = new Map();
   const D = window.SLCDetails, P = window.SLCPlans;
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  $("demo-note").hidden = S.live;
+  S.sampleNote();
 
   // ?w=0 is the seven days starting today, ?w=1 the seven after that, and so on.
   function getOffset() {
@@ -33,6 +35,7 @@
   const rangeFmt = new Intl.DateTimeFormat("en-US", { timeZone: S.TZ, weekday: "short", month: "short", day: "numeric" });
 
   function keep(e) {
+    if (state.areas.length && !state.areas.includes(S.areaOf(e, directory))) return false;
     if (state.allAges && e.age_restriction !== "all_ages") return false;
     if (state.free && !(e.is_free || e.price_min === 0)) return false;
     if (state.local && hasLocal && !S.utahActs(e, artists).length) return false;
@@ -55,7 +58,7 @@
       <div class="wtime">${S.esc(S.timeLabel(e.starts_at))}${cancelled ? " · Cancelled" : ""}</div>
       <h3 class="wtitle">${title}</h3>
       ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
-      <div class="wwhere">${S.esc(e.venue_name)}</div>
+      <div class="wwhere">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</div>
       ${S.utahActs(e, artists).length ? S.utahBadge(S.utahActs(e, artists)) : ""}
       ${D.cardLinks(e, artists)}
       ${price || age ? `<div class="wmeta">${price ? `<span class="${price === "Free" ? "free" : ""}">${S.esc(price)}</span>` : ""}${price && age ? "<span>·</span>" : ""}${age ? `<span>${S.esc(age)}</span>` : ""}</div>` : ""}
@@ -65,6 +68,9 @@
   }
 
   function render() {
+    if (!loaded) return; // the loading message stays until there are shows to count
+    events = S.current(events);
+    S.showFreshness($("freshness"), events);
     const today = S.dayKey(Date.now());
     const start = S.addDays(today, offset * 7);
     const end = S.addDays(start, 6);
@@ -99,6 +105,7 @@
     $("week").innerHTML = html;
   }
 
+  S.areaChips($("areas"), state, () => { S.store.set(PREFS, state); render(); });
   function toggle(key) { state[key] = !state[key]; S.store.set(PREFS, state); render(); }
   $("f-allages").onclick = () => toggle("allAges");
   $("f-free").onclick = () => toggle("free");
@@ -108,14 +115,24 @@
   $("this-week").onclick = () => setOffset(0);
 
   try {
-    const artistsLoad = S.loadArtists();
-    events = await S.loadEvents();
-    for (const [k, v] of await artistsLoad) artists.set(k, v);
+    const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
+    events = await S.withRetry(S.loadEvents);
+    for (const [k, v] of await S.within(artistsLoad, new Map())) artists.set(k, v);
+    directory = await S.within(directoryLoad, null);
     hasLocal = events.some((e) => S.utahActs(e, artists).length);
+    loaded = true;
     render();
     details.fromHash();
+    S.keepFresh({ redraw: render, reload: async () => { events = await S.withRetry(S.loadEvents); render(); } });
     P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
   } catch (err) {
+    // The page arrives with the week written in at the last publish. Keep that, minus days gone by, over an error.
+    const today = S.dayKey(Date.now());
+    document.querySelectorAll("#week .prerender").forEach((d) => { if (d.dataset.day < today) d.remove(); });
+    if (document.querySelector("#week .prerender")) {
+      $("week").insertAdjacentHTML("beforebegin", `<p class="notice err week-stale" role="status">The latest listings didn't load, so this may be a few hours old. Check with the venue before you go.</p>`);
+      return;
+    }
     $("week").innerHTML = `<div class="empty"><strong>Shows didn't load</strong>${S.esc(err.message)}</div>`;
   }
 })();

@@ -20,7 +20,7 @@ from slclive.db import DB
 from slclive import fetch
 from slclive.links import artist_key
 from slclive.normalize import TZ, load_feeds, load_venues, resolve
-from slclive.sources import ics, krcl, mato, seatgeek, stateroom, ticketmaster, venue_page
+from slclive.sources import ics, krcl, listing, mato, seatgeek, stateroom, ticketmaster, venue_page
 
 
 def drop_shared_images(shows) -> None:
@@ -42,11 +42,13 @@ def store(db: DB, shows, venues, source: str, dry_run: bool, review_unknown_venu
     for raw in shows:
         if music_filter.is_sports(raw.title):
             continue
+        if raw.starts_at < datetime.now(TZ) - timedelta(days=1):
+            continue   # some pages keep the whole year's past dates
         show = resolve(raw, venues)
         if not show:
             continue
         if review_unknown_venues and not show.venue_slug:
-            show.status = "pending"  # a venue we don't list yet, possibly outside the county
+            show.status = "pending"  # a venue we don't list yet, possibly outside the area
         found += 1
         venue = by_slug.get(show.venue_slug)
         enrich.fill_genres(show, venue, lookup=not db.has_own_genres(show, venue))
@@ -103,6 +105,9 @@ def main() -> int:
         if wanted and feed["name"] not in wanted and name not in wanted:
             continue
         def feed_job(feed=feed, name=name):
+            if feed.get("reader") == "page":
+                res = listing.read(feed, name, db.last_hash)
+                return res.shows, res.content_hash, res.method
             return ics.parse(fetch.get(feed["url"]).text, source=name), None, "calendar feed"
         jobs.append((name, feed_job))
         review.add(name)
@@ -162,6 +167,14 @@ def main() -> int:
             print(f"ok   {'duplicates':38} merged={merged}", file=sys.stderr)
     except Exception as e:
         print(f"FAIL {'duplicates':38} {type(e).__name__}: {e}", file=sys.stderr)
+
+    # Shows sold on Ticketmaster that a venue page was read as giving away
+    try:
+        cleared = db.clear_false_free()
+        if cleared:
+            print(f"ok   {'free labels':38} removed={cleared}", file=sys.stderr)
+    except Exception as e:
+        print(f"FAIL {'free labels':38} {type(e).__name__}: {e}", file=sys.stderr)
 
     # Games that reached the calendar or the queue before the sports filter existed are taken off
     try:

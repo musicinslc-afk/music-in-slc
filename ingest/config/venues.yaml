@@ -1,4 +1,4 @@
-# Salt Lake County and Park City venues.
+# Venues in Salt Lake County, Park City, Utah County and Ogden.
 #
 # Every entry is synced to the `venues` table on each scraper run.
 # `calendar_urls` are the pages the scraper reads. Strategy "auto" tries, in order:
@@ -18,6 +18,9 @@
 # `music_only: true` is for mixed-use rooms: live music publishes, events that are clearly not
 # music (drag shows, screenings, trivia) are dropped, and anything unclear waits for review.
 #
+# `review_unclear: true` is for arts centers: plays, dance and film are dropped, clear concerts
+# publish, and titles that could be either wait for review.
+#
 # Coverage watchdog: `expect_shows_within_days: N` flags the venue in Source health and the
 # weekly digest when it has no published show in the next N days. `seasonal: true` keeps it
 # quiet from October through March.
@@ -31,10 +34,30 @@
 
 # Calendar feeds that cover many venues at once. Shows at venues listed below publish
 # directly; shows at venues not listed here go to the review queue, since a feed can
-# include venues outside Salt Lake County.
+# include venues outside the area. A feed with `reader: page` is a local publication's
+# what's-on page for one `city`, read by the AI page reader.
 feeds:
   - name: 24tix
     url: https://www.24tix.com/calendar.ics   # S&S Presents venues and other local rooms
+  - name: ogdenite
+    url: https://www.theogdenite.com/goings-on-about-otown   # weekly list of Ogden shows
+    reader: page
+    city: Ogden
+
+# Local guides that cover rooms with no calendar of their own, posted where automated reading isn't
+# allowed. Emailed screenshots of one are read into the review queue and compared with the calendar
+# (see slclive/guides.py). The Thursday email and the Monday digest ask for one when none has come in.
+guides:
+  - name: The Blend, Week in Sound
+    url: https://www.instagram.com/theblendslc/
+
+# Shows that changed venue while a ticket seller still lists the old one. Listings at `from` that night
+# led by `artist` are filed under `to`, where they merge with the listing already there.
+moves:
+  - artist: Josh Baker   # SeatGeek and NightOut both say "moved from Rockwell at The Complex"
+    date: "2026-12-31"
+    from: the-complex
+    to: secret-warehouse
 
 venues:
   - slug: kilby-court
@@ -240,6 +263,7 @@ venues:
   - slug: murray-theater
     name: Murray Theater
     kind: Theater
+    website: https://murray.utah.gov/2192/Murray-Theater
     wikipedia: Murray Theater
     address: 4961 S State St
     city: Murray
@@ -258,10 +282,11 @@ venues:
   - slug: the-beehive
     name: The Beehive
     kind: Club
+    website: https://www.thebeehiveslc.com/
     capacity: 250
     address: 666 S State St
     city: Salt Lake City
-    age_policy: 21_plus
+    age_policy: all_ages   # their site says all ages
     strategy: feeds_only
 
   - slug: utah-state-fairpark
@@ -553,7 +578,7 @@ venues:
     name: Heat Nightclub
     kind: Club
     website: https://heatslc.com/
-    aliases: [Heat, Heat SLC, Heat Nightclub SLC, The Heat Nightclub, Heat Night Club]
+    aliases: [Heat, Club Heat, Boiler Room / Heat, Heat SLC, Heat Nightclub SLC, The Heat Nightclub, Heat Night Club]
     address: 32 E Exchange Pl   # downstairs from the Boiler Room
     city: Salt Lake City
     age_policy: 21_plus
@@ -613,6 +638,7 @@ venues:
   - slug: sandy-amphitheater
     name: Sandy Amphitheater
     kind: Amphitheater
+    website: https://www.sandyamp.com/
     wikipedia: Sandy Amphitheater
     capacity: 2700
     aliases: [Sandy Amphitheatre]
@@ -731,6 +757,8 @@ venues:
   - slug: the-cabin-park-city
     name: The Cabin
     kind: Club
+    website: https://www.thecabinparkcity.com/
+    calendar_urls: ["https://www.tixr.com/groups/thecabinparkcity"]   # linked as Events on their site
     aliases: [The Cabin Park City, Cabin Park City]
     address: 427 Main St
     city: Park City
@@ -952,6 +980,8 @@ venues:
   - slug: church-and-state
     name: Church & State
     kind: Event space
+    website: https://www.cs1893.com/
+    social: https://www.instagram.com/churchandstate1893/
     aliases: [Church and State, Church & State SLC, Church and State Marketplace]
     address: 370 S 300 E
     city: Salt Lake City
@@ -1104,6 +1134,570 @@ venues:
     age_policy: 21_plus
     default_genres: [electronic]
     strategy: feeds_only   # touring DJs; without this entry its shows match City Park Bandstand by mistake
+
+# DJ rooms added 2026-12-30 after a check against The Blend's weekly guide. None posts a calendar we can
+# read, so listing them lets guide, Mato and emailed shows attach to the right room.
+  - slug: ontop-slc
+    name: ONTOP SLC
+    kind: Club
+    aliases: [OnTop, OnTop Lounge, On Top Lounge, ONTOP Lounge]
+    address: 328 S State St
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: sayonara
+    name: Sayonara
+    kind: Bar
+    aliases: [Sayonara SLC, Sayonara Bar]
+    address: 324 S State St Ste 150
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-green-room
+    name: The Green Room
+    kind: Bar
+    aliases: [Green Room, Green Room SLC]
+    address: 17 E 400 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # vinyl and DJ bar; shows come from local guides, feeds, email and submissions
+
+  - slug: why-kiki
+    name: Why Kiki
+    kind: Bar
+    aliases: [Why KiKi, WhyKiki, Planet Kiki]
+    address: 69 W 100 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also drag shows and brunches
+    strategy: feeds_only   # silent discos come through Mato; the rest from local guides and email
+
+  - slug: engine-room
+    name: Engine Room
+    kind: Bar and restaurant
+    aliases: [The Engine Room, Engine Room SLC]
+    address: 1388 S 300 W #400
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # occasional DJs; shows come from local guides, email and submissions
+
+  - slug: hk-brewing
+    name: HK Brewing Collective
+    kind: Brewery
+    aliases: [HK Brewing, HK Brewing Collective Taproom, HK Brewing Collective Taproom & Bar]
+    address: 370 Aspen Ave
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also trivia and drag bingo
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: flanker
+    name: Flanker Kitchen + Sporting Club
+    kind: Bar and restaurant
+    aliases: [Flanker, Flanker SLC, Flanker Kitchen & Sporting Club, Flanker Kitchen and Sporting Club]
+    address: 6 N Rio Grande St Ste 35
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true       # also games and karaoke
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: project-pierpont
+    name: Project Pierpont
+    kind: Club
+    aliases: [Project Pierpont SLC]
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: ibiza-slc-ultra-lounge
+    name: IBIZA SLC Ultra Lounge
+    kind: Club
+    aliases: [Ibiza, Ibiza SLC, Ibiza Ultra Lounge, Ibiza + Dubai, Ibiza & Dubai]
+    address: 180 W 400 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic, latin]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: club-karamba
+    name: Club Karamba
+    kind: Club
+    aliases: [Karamba, Famous Karamba, Karamba SLC]
+    address: 1051 E 2100 S
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [latin]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: sunday-school
+    name: Sunday School
+    kind: Rooftop bar
+    aliases: [Sunday School SLC, Sunday School Rooftop]
+    address: 505 Gale St Apt 200
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-rest
+    name: The Rest
+    kind: Bar
+    aliases: [The Rest SLC]
+    city: Salt Lake City
+    age_policy: 21_plus
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-sanctuary
+    name: The Sanctuary
+    kind: Event hall
+    aliases: [Sanctuary SLC, The Sanctuary SLC]
+    city: Salt Lake City
+    age_policy: varies
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: the-gateway
+    name: The Gateway
+    kind: Outdoor plaza
+    aliases: [Gateway SLC, The Gateway Plaza, Olympic Plaza at The Gateway]
+    address: 400 W 200 S
+    city: Salt Lake City
+    age_policy: all_ages
+    music_only: true       # also markets and festivals
+    strategy: feeds_only   # free concerts and Last Hurrah; shows come from feeds, local guides and email
+
+  - slug: bardoof
+    name: BarDoof
+    kind: Club
+    aliases: [Bardoof, Bar Doof]
+    address: 145 Pierpont Ave
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: gem-event-center
+    name: GEM Event Center
+    kind: Club
+    aliases: [GEM, GEM SLC, GEM The Chapel, The Chapel at GEM]
+    address: 132 Pierpont Ave
+    city: Salt Lake City
+    age_policy: varies
+    default_genres: [electronic]
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: blue-gene-s
+    name: Blue Gene's
+    kind: Bar
+    aliases: [Blue Genes, Blue Gene's SLC]
+    address: 239 S 500 E
+    city: Salt Lake City
+    age_policy: 21_plus
+    music_only: true
+    strategy: feeds_only   # mostly karaoke, some DJ parties; shows come from feeds, local guides and email
+
+  - slug: the-garden-event-center
+    name: The Garden Event Center
+    kind: Event hall
+    aliases: [Garden Event Center, Garden Event Center SLC]
+    address: 1420 Major St
+    city: Salt Lake City
+    age_policy: varies
+    strategy: feeds_only   # DJ nights; shows come from local guides, feeds, email and submissions
+
+  - slug: secret-warehouse
+    name: Secret Warehouse
+    kind: Event hall
+    aliases: [Mutiny Secret Warehouse, Mutiny Warehouse]
+    city: Salt Lake City
+    age_policy: 21_plus
+    default_genres: [electronic]
+    strategy: feeds_only   # ticket holders get the address; shows come from Ticketmaster, local guides and email
+
+# Utah County. Few small rooms here post a dated calendar, so standing weekly nights are listed
+# where local coverage confirms them, and the rest comes from ticket feeds, email and submissions.
+
+  - slug: velour
+    name: Velour Live Music Gallery
+    kind: All-ages club
+    website: https://velourlive.com/
+    wikipedia: Velour Live Music Gallery
+    aliases: [Velour, Velour Provo, Velour Live, Velour Live Music]
+    address: 135 N University Ave
+    city: Provo
+    age_policy: all_ages
+    default_genres: [indie]
+    calendar_urls: ["https://api.eventcalendarapp.com/events?id=10761&widgetUuid=02e112b7-44aa-41fc-9d2d-1d0fe0e960d0"]   # the feed behind velourlive.com/shows
+    parser: event_calendar_app
+    strategy: auto
+    expect_shows_within_days: 21
+
+  - slug: abgs
+    name: ABG's
+    kind: Bar
+    aliases: [ABGs, ABG's Bar, ABG's Libation Emporium, ABG's Provo]
+    address: 190 W Center St
+    city: Provo
+    age_policy: 21_plus
+    strategy: feeds_only   # lineups go up on Instagram
+    recurring:
+      - {title: Live Music at ABG's, day: fri, time: "22:00",
+         description: "Bands every Friday from 10 pm. ABG's posts the lineup on Instagram, so check before you go."}
+
+  - slug: the-rise-provo
+    name: The Rise
+    kind: Music hall
+    aliases: [The Rise Provo, The Rise Utah, The Rise Venue]
+    address: 247 W Center St
+    city: Provo
+    strategy: feeds_only   # booked shows come from ticket feeds, email and submissions
+    recurring:
+      - {title: Open Mic at The Rise, day: wed, time: "19:00",
+         description: "Weekly open mic, Wednesdays at 7 pm. Check with The Rise before you go."}
+
+  - slug: the-speakeasy-provo
+    name: The Speakeasy
+    kind: Event space
+    aliases: [The Speakeasy Provo, Speakeasy Provo, "The Speakeasy (Provo)"]
+    address: "55 N University Ave #180"
+    city: Provo
+    strategy: feeds_only
+
+  - slug: java-junkie
+    name: Java Junkie
+    kind: Coffee shop
+    aliases: [Java Junkie Provo, Java Junkie Coffee]
+    address: 16 W Center St
+    city: Provo
+    strategy: feeds_only
+    recurring:
+      - {title: Open Mic at Java Junkie, day: fri, time: "19:00", free: true,
+         description: "Free open mic, Fridays at 7 pm. Check with Java Junkie before you go."}
+
+  - slug: covey-center
+    name: Covey Center for the Arts
+    kind: Theater
+    capacity: 670
+    website: https://www.provo.org/community/covey-center-for-the-arts
+    aliases: [Covey Center, Covey Center For The Arts Provo]
+    address: 425 W Center St
+    city: Provo
+    age_policy: all_ages
+    strategy: feeds_only   # provo.org turns automated readers away; shows come from ticket feeds, email and submissions
+
+  - slug: byu-music-building
+    name: BYU Music Building
+    kind: Concert hall
+    website: https://onstage.byu.edu/
+    aliases: [BYU Music Building Concert Hall, Music Building Concert Hall, BYU Concert Hall, BYU School of Music, Madsen Recital Hall]
+    address: 1100 N 900 E
+    city: Provo
+    age_policy: all_ages
+    strategy: feeds_only   # onstage.byu.edu turns automated readers away; shows come from ticket feeds, email and submissions
+
+  - slug: lavell-edwards-stadium
+    name: LaVell Edwards Stadium
+    kind: Stadium
+    wikipedia: LaVell Edwards Stadium
+    aliases: [Lavell Edwards Stadium - BYU, Stadium of Fire]
+    address: 1700 N Canyon Rd
+    city: Provo
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: noorda-center
+    name: Noorda Center for the Performing Arts
+    kind: Theater
+    website: https://www.uvu.edu/thenoorda/
+    aliases: [Noorda Center, The Noorda, The Noorda Center for the Performing Arts, UVU Noorda Center for the Performing Arts, Noorda Center for the Performing Arts at Utah Valley University]
+    address: 800 W University Pkwy
+    city: Orem
+    age_policy: all_ages
+    calendar_urls: [https://www.uvu.edu/thenoorda/signature-series/]
+    strategy: auto
+    review_unclear: true
+
+  - slug: uccu-center
+    name: UCCU Center
+    kind: Arena
+    capacity: 8500
+    website: https://www.uccucenter.com/
+    aliases: [UCCU Center at UVU, UVU UCCU Center]
+    address: 800 W University Pkwy
+    city: Orem
+    age_policy: all_ages
+    strategy: feeds_only   # its own calendar is mostly UVU games; concerts are sold through ticket feeds
+
+  - slug: scera-center
+    name: SCERA Center for the Arts
+    kind: Theater
+    website: https://scera.org/
+    aliases: [SCERA Center, SCERA]
+    address: 745 S State St
+    city: Orem
+    age_policy: all_ages
+    calendar_urls: [https://scera.org/event-category/scera-center-for-the-arts/]
+    strategy: auto
+    review_unclear: true
+
+  - slug: scera-shell
+    name: SCERA Shell Outdoor Theatre
+    kind: Amphitheater
+    capacity: 3500
+    website: https://scera.org/
+    aliases: [SCERA Shell, SCERA Shell Outdoor Theater, SCERA Center for the Arts - SCERA Shell Outdoor Theatre]
+    address: 600 S 400 E
+    city: Orem
+    age_policy: all_ages
+    calendar_urls: [https://scera.org/event-category/scera-shell-outdoor-theatre/]
+    strategy: auto
+    review_unclear: true
+    seasonal: true
+
+  - slug: owl-bar
+    name: The Owl Bar at Sundance
+    kind: Bar
+    website: https://www.sundanceresort.com/
+    aliases: [Owl Bar, The Owl Bar, Owl Bar at Sundance Mountain Resort, The Owl Bar at Sundance Mountain Resort]
+    address: 8841 N Alpine Loop Rd
+    city: Sundance
+    calendar_urls: [https://www.sundanceresort.com/events/owl-bar-live-music]
+    skip_event_data: true  # its event data says only "Owl Bar Live Music"; the page text names each act
+    strategy: auto
+    expect_shows_within_days: 14
+
+  - slug: sundance-amphitheater
+    name: Sundance Outdoor Amphitheater
+    kind: Amphitheater
+    website: https://www.sundanceresort.com/activities/concerts/
+    aliases: [Sundance Mountain Resort Outdoor Amphitheatre, Sundance Mountain Resort Outdoor Amphitheater, Sundance Summer Amphitheater, Sundance Resort Amphitheater]
+    address: 8841 N Alpine Loop Rd
+    city: Sundance
+    age_policy: varies
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: thanksgiving-point
+    name: Thanksgiving Point Waterfall Amphitheater
+    kind: Amphitheater
+    aliases: [Thanksgiving Point, Waterfall Amphitheater, Ashton Gardens, Thanksgiving Point Ashton Gardens]
+    address: 3900 Garden Dr
+    city: Lehi
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: american-fork-amphitheater
+    name: American Fork Amphitheater
+    kind: Amphitheater
+    aliases: [American Fork Amphitheatre]
+    address: 851 E 700 N
+    city: American Fork
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: springville-arts-park
+    name: Springville Arts Park
+    kind: Amphitheater
+    aliases: [Arts Park Amphitheatre, Spring Acres Arts Park, Arts Park]
+    address: 700 S 1300 E
+    city: Springville
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: angelus-theatre
+    name: Angelus Theatre
+    kind: Theater
+    aliases: [Angelus Theater, The Angelus Theatre]
+    address: 165 N Main St
+    city: Spanish Fork
+    strategy: feeds_only
+
+# Ogden. Most bars post no calendar; The Ogdenite's weekly list (see `feeds:`) carries their shows.
+# Ogden Twilight is sold on 24tix, so it comes with that feed.
+
+  - slug: ogden-amphitheater
+    name: Ogden Amphitheater
+    kind: Amphitheater
+    website: https://www.ogdentwilight.com/
+    aliases: [Ogden Amphitheatre, Ogden Twilight, The Ogden Amphitheater]
+    address: 343 E 25th St
+    city: Ogden
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
+
+  - slug: peerys-egyptian-theater
+    name: Peery's Egyptian Theater
+    kind: Theater
+    capacity: 800
+    website: https://ogdenpet.com/
+    wikipedia: Peery's Egyptian Theater
+    aliases: [Peery's Egyptian Theatre, Peerys Egyptian Theater, Egyptian Theater Ogden, Ogden Egyptian Theater]
+    address: 2415 Washington Blvd
+    city: Ogden
+    age_policy: all_ages
+    calendar_urls: [https://ogdenpet.com/events/]
+    strategy: auto
+    review_unclear: true   # also films, dance and musicals
+
+  - slug: browning-center
+    name: Val A. Browning Center
+    kind: Concert hall
+    website: https://www.weber.edu/browning-center/
+    aliases: [Browning Center, "Browning Center at WSU, Austad Auditorium", Val A Browning Center, Val A. Browning Center for the Performing Arts, Browning Center for the Performing Arts, Browning Center at Weber State, Browning Center at Weber State University, Austad Auditorium, Val A Browning Center for the Performing Arts at the Weber State University]
+    address: 3950 W Campus Dr
+    city: Ogden
+    age_policy: all_ages
+    calendar_urls: [https://www.weber.edu/events]
+    strategy: auto
+    review_unclear: true
+
+  - slug: the-monarch
+    name: The Monarch
+    kind: Event hall
+    website: https://www.themonarchogden.com/
+    aliases: [The Monarch Ogden, Monarch, The Monarch Venues, 25th & Ogden]
+    address: 455 25th St
+    city: Ogden
+    age_policy: varies
+    calendar_urls: [https://www.themonarchogden.com/happenings]
+    strategy: auto
+    review_unclear: true   # also markets and workshops
+
+  - slug: kamikazes
+    name: Kamikazes
+    kind: Club
+    aliases: [Kamikaze's, Kamikazes Ogden, Kamikaze's Ogden, Kamikazes - House Of Rock, Kamikazes House of Rock]
+    address: 2404 Adams Ave
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: funk-n-dive
+    name: Funk 'n Dive Bar
+    kind: Bar
+    website: https://funkanddive.com/
+    aliases: [Funk 'n Dive, Funk n Dive, Funk n Dive Bar, Funk and Dive, Funk & Dive]
+    address: 2550 Washington Blvd
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: brewskis
+    name: Brewskis
+    kind: Bar
+    website: https://brewskisogden.com/
+    aliases: [Brewski's, Brewskis Ogden]
+    address: 244 25th St
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: the-outlaw-ogden
+    name: The Outlaw
+    kind: Bar
+    website: https://outlawsaloon.com/
+    aliases: [Outlaw Saloon, The Outlaw Saloon, The Outlaw Ogden]
+    address: 1254 W 2100 S
+    city: Ogden
+    age_policy: 21_plus
+    default_genres: [country]
+    strategy: feeds_only
+
+  - slug: black-lung-society
+    name: Black Lung Society
+    kind: All-ages club
+    website: https://www.blacklungsociety.com/
+    aliases: [The Black Lung Society]
+    address: 3701 Washington Blvd
+    city: Ogden
+    age_policy: all_ages
+    strategy: feeds_only   # its site asks automated readers to stay out
+
+  - slug: angry-goat
+    name: Angry Goat Pub & Kitchen
+    kind: Pub
+    aliases: [The Angry Goat, Angry Goat, The Angry Goat Pub & Kitchen, Angry Pub & Kitchen]
+    address: 2570 Washington Blvd
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: two-bit-bistro
+    name: Two Bit Bistro
+    kind: Restaurant
+    aliases: [Two-Bit Bistro, 2 Bit Bistro]
+    address: 2510 Washington Blvd
+    city: Ogden
+    strategy: feeds_only
+
+  - slug: slackwater-ogden
+    name: Slackwater Ogden
+    kind: Restaurant
+    website: https://www.slackwaterpizzeria.com/
+    aliases: [Slackwater Pub & Pizzeria, Slackwater Pizzeria Ogden, Slackwater Pizzeria & Pub]
+    address: 209 24th St
+    city: Ogden
+    calendar_urls: [https://www.slackwaterpizzeria.com/ogden-events]
+    strategy: auto
+
+  - slug: talisman-brewing
+    name: Talisman Brewing
+    kind: Brewery
+    aliases: [Talisman Brewing Company, Talisman Brewing Co., Talisman]
+    address: 1258 Gibson Ave
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: roosters-b-street
+    name: Roosters B Street Brewery
+    kind: Brewery
+    aliases: [Roosters B Street, Roosters B Street Brewery & Taproom]
+    address: 2325 B Ave
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: thirsty-horse
+    name: The Thirsty Horse
+    kind: Bar
+    aliases: [Thirsty Horse, Thirsty Horse Saloon]
+    address: 3611 Washington Blvd
+    city: Ogden
+    age_policy: 21_plus
+    strategy: feeds_only
+
+  - slug: zs-sweets
+    name: Z's Sweets
+    kind: Cafe
+    aliases: [Z Sweets, Zs Sweets]
+    address: 3920 Washington Blvd
+    city: Ogden
+    age_policy: all_ages
+    strategy: feeds_only
+
+  - slug: fort-buenaventura
+    name: Fort Buenaventura
+    kind: Outdoor plaza
+    website: https://www.ofoam.org/
+    aliases: [Fort Buenaventura Park, Ogden Music Festival]
+    address: 2450 A Ave
+    city: Ogden
+    age_policy: all_ages
+    strategy: feeds_only
+    seasonal: true
 
 # Add more here as you find them: breweries, coffee shops, and bars with live music
 # usually post on Instagram or send flyers, which is what the musicinslc inbox and the

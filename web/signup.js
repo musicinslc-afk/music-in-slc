@@ -1,8 +1,8 @@
-// Weekly email signup on the Me page. Calls subscribe_weekly_email() (migration 013), which only adds
+// Weekly email signup on the My Plans page. Calls subscribe_weekly_email() (migration 013), which only adds
 // an address and never says whether it was already on the list.
 (function () {
   const form = document.getElementById("email-form");
-  if (!form) return;
+  if (!form || !(window.SLC_CONFIG || {}).weeklyEmail) return;
   const input = document.getElementById("email-addr");
   const msg = document.getElementById("email-msg");
   const cfg = window.SLC_CONFIG || {};

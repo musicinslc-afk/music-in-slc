@@ -17,14 +17,15 @@ from email.message import EmailMessage
 
 from datetime import datetime, timedelta
 
-from slclive import quality, settings
+from slclive import guides, quality, settings
 from slclive.db import DB
-from slclive.normalize import TZ
+from slclive.normalize import TZ, load_guides, load_venues
 
 DIGEST_HEADER = "X-MusicInSLC-Digest"
 
 
-def build(runs: list[dict], pending: int, listings: dict[str, list[str]] | None = None) -> tuple[str, str]:
+def build(runs: list[dict], pending: int, listings: dict[str, list[str]] | None = None,
+          coverage_lines: list[str] | None = None) -> tuple[str, str]:
     gaps = sorted((r for r in runs if r["source"].startswith("coverage:") and not r["ok"]), key=lambda r: r["source"])
     failing = sorted((r for r in runs if not r["source"].startswith("coverage:") and not r["ok"]),
                      key=lambda r: r["source"])
@@ -49,6 +50,7 @@ def build(runs: list[dict], pending: int, listings: dict[str, list[str]] | None 
                 lines.append("  These are already on the calendar, so they aren't in the review queue."
                              " Hide one under Published shows on the admin page.")
             lines.append("")
+    lines += coverage_lines or []
     lines.append(f"Shows waiting for review: {pending}")
     lines.append("")
     lines.append(f"Admin page: {settings.SITE_URL.rstrip('/')}/admin.html")
@@ -56,6 +58,29 @@ def build(runs: list[dict], pending: int, listings: dict[str, list[str]] | None 
     subject = (f"Music in SLC weekly check: {problems} to look at" if problems
                else "Music in SLC weekly check: all sources and listings healthy")
     return subject, "\n".join(lines)
+
+
+def coverage_section(guide_runs: list[dict], rows: list[dict], venues, configured: list[dict]) -> list[str]:
+    """What the calendar is missing: this week's guides, rooms to add, and listed rooms nothing reads."""
+    lines = []
+    if guide_runs:
+        lines.append("Checked against local guides this week:")
+        lines += [f"  - {r['ran_at'][:10]}: {r['error'] or ''}" for r in guide_runs]
+        lines.append("")
+    elif guides.reminder(configured):
+        lines += [guides.reminder(configured), ""]
+    rooms = guides.unlisted_rooms(rows, venues)
+    if rooms:
+        lines.append("Rooms with upcoming shows that aren't on the venue list:")
+        lines += [f"  - {r}" for r in rooms[:25]]
+        if len(rooms) > 25:
+            lines.append(f"  ...and {len(rooms) - 25} more")
+        lines.append("")
+    silent = guides.silent_rooms(rows, venues)
+    if silent:
+        lines += ["Listed rooms with nothing in the next 60 days and no calendar we can read:",
+                  "  " + ", ".join(silent), ""]
+    return lines
 
 
 def main() -> int:
@@ -67,11 +92,14 @@ def main() -> int:
     runs = reader.latest_runs()
     pending = len(reader._get("events", {"select": "id", "status": "eq.pending", "limit": 1000}))
     now = datetime.now(TZ)
-    rows = reader._get("events", {"select": "title,artists,venue_name,starts_at,status,fingerprint",
-                                  "status": "eq.published", "starts_at": f"gte.{now.isoformat(timespec='seconds')}",
+    rows = reader._get("events", {"select": "title,artists,venue_name,city,starts_at,status,fingerprint,"
+                                            "description,ticket_url,source_url,sources",
+                                  "status": "in.(published,pending)", "starts_at": f"gte.{now.isoformat(timespec='seconds')}",
                                   "and": f"(starts_at.lte.{(now + timedelta(days=60)).isoformat(timespec='seconds')})",
                                   "order": "starts_at.asc", "limit": 5000})
-    subject, body = build(runs, pending, quality.check(rows))
+    subject, body = build(
+        runs, pending, quality.check(rows),
+        coverage_section(guides.recent(reader, now - timedelta(days=7)), rows, list(load_venues()), load_guides()))
     if settings.DRY_RUN or not settings.INBOX_APP_PASSWORD:
         print(subject + "\n\n" + body)
         return 0

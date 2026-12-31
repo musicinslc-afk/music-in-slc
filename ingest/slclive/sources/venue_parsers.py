@@ -349,3 +349,41 @@ def lake_effect(html: str, url: str, venue_name: str, source: str, today: Option
 
 
 PARSERS["lake_effect"] = lake_effect
+
+
+# ---------------------------------------------------------------------------
+# Event Calendar App widgets (Velour): the page embeds a widget that reads a public JSON feed,
+# which opens on the page holding today and links to the ones after it.
+# ---------------------------------------------------------------------------
+MAX_FEED_PAGES = 12
+
+
+def event_calendar_app(html: str, url: str, venue_name: str, source: str, today: Optional[date] = None,
+                       get: Optional[Callable[[str], str]] = None) -> list[Show]:
+    import json
+    from .. import fetch
+    from ..normalize import clean, parse_dt
+    get = get or (lambda u: fetch.get(u).text)
+    cutoff = datetime.combine(today or datetime.now(TZ).date(), time(0, 0), TZ)
+    shows: list[Show] = []
+    data = json.loads(html)
+    for _ in range(MAX_FEED_PAGES):
+        for e in data.get("events") or []:
+            title, starts = clean(e.get("summary")), parse_dt(e.get("timezoneStart"))
+            if not title or not starts or starts < cutoff or re.match(r"closed\b", title, re.I):
+                continue
+            blurb = clean(BeautifulSoup(e.get("description") or "", "html.parser").get_text(" "))
+            image = e.get("image") or e.get("thumbnail")
+            shows.append(Show(
+                title=title, starts_at=starts, venue_name=venue_name,
+                description=blurb[:1500] if blurb and len(blurb) > 3 else None,
+                ticket_url=e.get("ticketsLink") or e.get("url"), source_url=e.get("url"),
+                image_url=image, image_kind="flyer" if image else None, source=source))
+        following = (data.get("pages") or {}).get("nextPage")
+        if not following:
+            break
+        data = json.loads(get(following))
+    return shows
+
+
+PARSERS["event_calendar_app"] = event_calendar_app

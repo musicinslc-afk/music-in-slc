@@ -24,9 +24,8 @@
     <a class="wordmark" href="./" aria-label="Music in SLC, home"><img class="wm-ridge" src="ridge.svg" alt="" width="64" height="29"><span class="wm-in" aria-hidden="true">Music in</span><span class="wm-slc" aria-hidden="true">SLC</span></a>
     <nav class="nav" aria-label="Site">
       <a href="./">Calendar</a>
-      <a href="week.html">This week</a>
       <a href="venues.html">Venues</a>
-      <a href="me.html">Me</a>
+      <a href="me.html">My Plans</a>
       <a class="cta" href="submit.html" aria-current="page">Submit a show</a>
     </nav>
   </div>
@@ -34,7 +33,7 @@
 
 <main class="wrap form-page">
   <h1>Submit a show</h1>
-  <p>Add live music in Salt Lake County and Park City, tell us about a venue, or ask a question. Everything is checked before it goes on the calendar. You can also email a flyer to <span class="mono" id="inbox-addr">musicinslc@gmail.com</span>.</p>
+  <p>Add live music in Salt Lake County, Park City, Utah County and Ogden, tell us about a venue, or ask a question. Everything is checked before it goes on the calendar. You can also email a flyer to <span class="mono" id="inbox-addr">musicinslc@gmail.com</span>.</p>
 
   <div class="card" id="chooser">
     <fieldset>
@@ -88,11 +87,25 @@
         <div class="field">
           <label for="city">City</label>
           <select id="city" name="city" required>
-            <option>Salt Lake City</option><option>South Salt Lake</option><option>Millcreek</option><option>Murray</option>
-            <option>Holladay</option><option>Cottonwood Heights</option><option>Midvale</option><option>Sandy</option>
-            <option>Draper</option><option>West Valley City</option><option>West Jordan</option><option>South Jordan</option>
-            <option>Taylorsville</option><option>Riverton</option><option>Herriman</option><option>Bluffdale</option>
-            <option>Magna</option><option>Kearns</option><option>Alta</option><option>Brighton</option>
+            <optgroup label="Salt Lake County">
+              <option>Salt Lake City</option><option>South Salt Lake</option><option>Millcreek</option><option>Murray</option>
+              <option>Holladay</option><option>Cottonwood Heights</option><option>Midvale</option><option>Sandy</option>
+              <option>Draper</option><option>West Valley City</option><option>West Jordan</option><option>South Jordan</option>
+              <option>Taylorsville</option><option>Riverton</option><option>Herriman</option><option>Bluffdale</option>
+              <option>Magna</option><option>Kearns</option><option>Alta</option><option>Brighton</option>
+            </optgroup>
+            <optgroup label="Summit County">
+              <option>Park City</option>
+            </optgroup>
+            <optgroup label="Utah County">
+              <option>Provo</option><option>Orem</option><option>Lehi</option><option>American Fork</option>
+              <option>Pleasant Grove</option><option>Springville</option><option>Spanish Fork</option><option>Saratoga Springs</option>
+              <option>Eagle Mountain</option><option>Lindon</option><option>Vineyard</option><option>Mapleton</option>
+              <option>Payson</option><option>Santaquin</option><option>Sundance</option>
+            </optgroup>
+            <optgroup label="Ogden area">
+              <option>Ogden</option><option>North Ogden</option><option>South Ogden</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -202,12 +215,13 @@
     <div class="notice err" id="form-error" hidden></div>
     <div class="form-actions">
       <button class="btn primary" type="submit" id="submit-btn">Send for review</button>
-      <span class="hint" id="submit-hint">We check every submission before it goes live.</span>
+      <span class="hint" id="submit-hint">We check every submission before it goes live, usually within a week.</span>
     </div>
   </form>
 
   <div class="card" id="thanks" hidden>
     <div class="notice ok" id="thanks-msg">Got it. Your show is in the review queue.</div>
+    <div class="thanks-next" id="thanks-next" hidden></div>
     <div class="form-actions"><button class="btn" type="button" id="another">Submit something else</button><a class="btn ghost" href="./">Back to the calendar</a></div>
   </div>
 </main>

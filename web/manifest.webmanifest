@@ -1,7 +1,7 @@
 {
   "name": "Music in SLC",
   "short_name": "Music in SLC",
-  "description": "Every live music show in Salt Lake County and Park City in one calendar.",
+  "description": "Every live music show in Salt Lake County, Park City, Utah County and Ogden in one calendar.",
   "id": "/",
   "start_url": "/?src=app",
   "scope": "/",
@@ -17,7 +17,7 @@
   ],
   "shortcuts": [
     { "name": "This week", "url": "/week.html?src=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Me", "url": "/me.html?src=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Plans", "url": "/me.html?src=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Submit a show", "url": "/submit.html?src=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

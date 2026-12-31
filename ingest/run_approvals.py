@@ -10,6 +10,7 @@ uses. It carries the digest header, so the inbox reader skips it.
 
 Usage:
     python run_approvals.py
+    python run_approvals.py --soon        # other days: only shows in the next 3 days, and only if any wait
     DRY_RUN=1 python run_approvals.py     # print the email instead of sending it
 """
 from __future__ import annotations
@@ -20,8 +21,9 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo
 
-from slclive import review_stats, settings
+from slclive import guides, review_stats, settings
 from slclive.db import DB
+from slclive.normalize import load_guides
 from run_digest import DIGEST_HEADER
 
 LOCAL = ZoneInfo("America/Denver")
@@ -39,6 +41,8 @@ def _source(row: dict) -> str:
 
 
 REVIEW_DAYS = 30
+SOON_DAYS = 3
+GUIDE_CHECK_WEEKDAY = 3     # Thursday, before the weekend
 
 
 REQUEST_LABELS = {"show_list": "List of shows", "venue": "Venue", "special_event": "Special event",
@@ -107,6 +111,28 @@ def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | 
     return subject, "\n".join(lines)
 
 
+def build_soon(rows: list[dict], now: datetime | None = None, guide_note: str | None = None) -> tuple[str, str] | None:
+    """The daily heads-up between Tuesday emails, or None when there is nothing to say."""
+    now = now or datetime.now(timezone.utc)
+    soon = [r for r in rows if now <= _when(r["starts_at"]) <= now + timedelta(days=SOON_DAYS)]
+    if not soon:
+        if not guide_note:
+            return None
+        return "Music in SLC: weekend guide check", guide_note
+    subject, body = build(soon, now)
+    body = body.replace("waiting for your approval.", f"in the next {SOON_DAYS} days waiting for your approval.", 1)
+    if guide_note:
+        body += "\n\n" + guide_note
+    return subject.replace("to approve", "to approve soon"), body
+
+
+def guide_note(reader, now: datetime) -> str | None:
+    """On Thursdays, a reminder when no local guide has been read since the last weekend."""
+    if now.astimezone(LOCAL).weekday() != GUIDE_CHECK_WEEKDAY or guides.recent(reader, now - timedelta(days=4)):
+        return None
+    return guides.reminder(load_guides())
+
+
 def main() -> int:
     if not (settings.SUPABASE_URL and settings.SUPABASE_SERVICE_KEY):
         print("SUPABASE_URL and SUPABASE_SERVICE_KEY are needed to build the approval email", file=sys.stderr)
@@ -117,6 +143,13 @@ def main() -> int:
                   "submitter_name,submitter_email,submitter_notes",
         "status": "eq.pending", "order": "starts_at", "limit": 1000,
     })
+    if "--soon" in sys.argv[1:]:
+        now = datetime.now(timezone.utc)
+        found = build_soon(rows, now, guide_note(reader, now))
+        if not found:
+            print("nothing in the queue starts soon", file=sys.stderr)
+            return 0
+        return send(*found)
     since = (datetime.now(timezone.utc) - timedelta(days=REVIEW_DAYS)).isoformat(timespec="seconds")
     try:
         reviewed = reader._get("events", {
@@ -134,6 +167,10 @@ def main() -> int:
         print(f"requests skipped: {type(e).__name__}: {e}", file=sys.stderr)
         requests = []
     subject, body = build(rows, reviewed=reviewed, requests=requests, reports=reader.open_report_count())
+    return send(subject, body)
+
+
+def send(subject: str, body: str) -> int:
     if settings.DRY_RUN or not settings.INBOX_APP_PASSWORD:
         print(subject + "\n\n" + body)
         return 0

@@ -89,6 +89,14 @@ def wikipedia_image(title: str) -> Optional[str]:
     return None
 
 
+def listings_page(v) -> Optional[str]:
+    """The page where the venue posts its shows, when that isn't its website. Data feeds aren't for people."""
+    page = next(iter(v.calendar_urls or []), None)
+    if not v.website or not page or page == v.website or re.search(r"//api\.|\.(ics|json|xml)\b|/feed", page):
+        return None
+    return page
+
+
 def build() -> tuple[list[dict], list[str]]:
     problems: list[str] = []
     rows = []
@@ -132,6 +140,8 @@ def build() -> tuple[list[dict], list[str]]:
             "city": v.city,
             "age_policy": v.age_policy,
             "website": site,
+            "listings": listings_page(v),
+            "social": v.social,
             "image": image,
             "map": "https://www.google.com/maps/search/?api=1&query=" + quote_plus(f"{v.name}, {where or 'Salt Lake City'}, UT"),
         })

@@ -4,6 +4,9 @@
   const TZ = "America/Denver";
   const live = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 
+  // Weekly email signup, and everything that points to it, stays hidden until it is switched on in config.js
+  if (cfg.weeklyEmail) document.querySelectorAll("[data-weekly-email]").forEach((el) => { el.hidden = false; });
+
   const store = {
     get(key, fallback) {
       try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -29,8 +32,27 @@
 
   let genresPromise;
   function loadGenres() {
-    genresPromise ||= fetch("genres.json").then((r) => r.json()).then((d) => d.genres);
+    // A failed read isn't kept, so the next call tries again
+    genresPromise ||= fetch("genres.json").then((r) => r.json()).then((d) => d.genres)
+      .catch((err) => { genresPromise = null; throw err; });
     return genresPromise;
+  }
+
+  // Runs a load, and once more if it fails or takes too long, as on a weak phone signal
+  async function withRetry(load, ms = 20000) {
+    const attempt = () => {
+      let timer;
+      const late = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("The connection is slow or dropped.")), ms);
+      });
+      return Promise.race([load(), late]).finally(() => clearTimeout(timer));
+    };
+    try { return await attempt(); } catch { return attempt(); }
+  }
+
+  // Extras such as band links: use them if they come in time, and carry on without them if not
+  function within(promise, fallback, ms = 8000) {
+    return Promise.race([promise.catch(() => fallback), new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
   }
 
   async function loadEvents() {
@@ -41,20 +63,72 @@
     const all = [];
     for (let offset = 0; offset < 6000; offset += 1000) {
       const get = () => rest(`events?select=${cols}&status=in.(published,cancelled)&starts_at=gte.${since}` +
-        `&order=starts_at.asc&limit=1000&offset=${offset}`);
+        `&order=starts_at.asc,id.asc&limit=1000&offset=${offset}`);
       let r = await get();
       if (r.status === 400 && cols.includes("image_kind")) {
         cols = cols.replace(",image_kind", ""); // database not migrated yet
         r = await get();
       }
-      if (!r.ok) throw new Error(`Couldn't load shows (${r.status}). Check supabaseUrl and supabaseAnonKey in config.js.`);
+      if (!r.ok) throw new Error(`Couldn't load shows (${r.status}). Please try again in a minute.`);
       const saved = r.headers.get("x-slc-saved-at"); // set when the app served its offline copy
       if (offset === 0) window.dispatchEvent(new CustomEvent("slc:saved-data", { detail: saved }));
       const page = await r.json();
       all.push(...page);
       if (page.length < 1000) break;
     }
-    return all;
+    // The calendar is never really empty, so an empty answer is a failed load, not "no shows"
+    const shows = current([...new Map(all.map((e) => [e.id, e])).values()]);
+    if (!shows.length) throw new Error("No shows came back. Please try again in a minute.");
+    return shows;
+  }
+
+  // The one rule for which shows are still on the calendar, used by every page and count.
+  // Saved copies and pages left open can hold shows that have since passed.
+  function current(events) {
+    const since = Date.now() - 6 * 3600e3;
+    return events.filter((e) => new Date(e.starts_at).getTime() >= since);
+  }
+
+  // Only a copy of the site with no database shows this, so it is added here and never sits in the pages
+  function sampleNote() {
+    if (live) return;
+    const p = Object.assign(document.createElement("p"), { className: "demo-note",
+      textContent: "These are sample listings with made-up band names at real venues." });
+    document.querySelector("main")?.prepend(p);
+  }
+
+  // Today's date and when the listings were last checked against their sources
+  function showFreshness(el, events) {
+    if (!el) return;
+    const seen = Math.max(0, ...events.map((e) => (e.last_seen_at ? new Date(e.last_seen_at).getTime() : 0)));
+    el.hidden = !live || !seen;
+    if (el.hidden) return;
+    const day = dayKey(seen), today = dayKey(Date.now());
+    const when = day === today ? `today at ${timeLabel(seen)}`
+      : day === addDays(today, -1) ? `yesterday at ${timeLabel(seen)}` : `${monFmt.format(seen)} ${numFmt.format(seen)}`;
+    const old = Date.now() - seen > 36 * 3600e3;
+    el.classList.toggle("old", old);
+    el.textContent = `Today is ${longFmt.format(Date.now())}. Listings last updated ${when}.` +
+      (old ? " Check with the venue before you go." : "");
+  }
+
+  // Keeps an open page current: redraws when the date changes, and loads again when someone
+  // comes back to a page that has been open a while. A failed reload keeps what is on screen.
+  function keepFresh({ reload, redraw }) {
+    let day = dayKey(Date.now()), loadedAt = Date.now(), busy = false;
+    async function check() {
+      if (document.hidden || busy) return;
+      const today = dayKey(Date.now()), newDay = today !== day;
+      if (newDay) { day = today; redraw(); }
+      if (!newDay && Date.now() - loadedAt < 30 * 60e3) return;
+      busy = true;
+      loadedAt = Date.now(); // a failed try waits its turn too
+      try { await reload(); } catch { /* keep the shows already here */ } finally { busy = false; }
+    }
+    setInterval(check, 60e3);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    window.addEventListener("online", () => { loadedAt = 0; check(); });
   }
 
   // ---------- band links ----------
@@ -136,7 +210,14 @@
 
   // ---------- the venue directory, for following a venue under any of its names ----------
   const venueNorm = (s) => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "");
-  let directoryPromise;
+  let directoryPromise, directoryNow = null;
+  // The town for a card. Ticket sites file some Park City shows under Salt Lake City, so the venue's
+  // own town settles those, and fills in a show that came without one.
+  function cityLabel(e) {
+    const own = town(e.city);
+    const v = !own || own === "salt lake city" ? directoryNow?.find(e.venue_name) : null;
+    return String(v?.city || e.city || "").replace(/,?\s*\b(ut|utah)\.?\s*$/i, "").trim();
+  }
   function loadVenueDirectory() {
     directoryPromise ||= fetch("venues.json").then((r) => (r.ok ? r.json() : { venues: [] })).then((d) => {
       const byName = new Map(), bySlug = new Map();
@@ -144,9 +225,51 @@
         bySlug.set(v.slug, v);
         for (const n of [v.name, ...(v.aliases || [])]) if (!byName.has(venueNorm(n))) byName.set(venueNorm(n), v);
       }
-      return { bySlug, find: (name) => byName.get(venueNorm(name)) || null };
+      return (directoryNow = { bySlug, find: (name) => byName.get(venueNorm(name)) || null });
     }).catch(() => ({ bySlug: new Map(), find: () => null }));
     return directoryPromise;
+  }
+
+  // ---------- areas ----------
+  // Same towns as REGIONS in ingest/slclive/settings.py. Everywhere else covered is Salt Lake County.
+  const AREAS = [["slc", "SLC"], ["ogden", "Ogden"], ["park_city", "Park City"], ["utah_county", "Utah County"]];
+  const AREA_TOWNS = {
+    ogden: ["ogden", "north ogden", "south ogden"],
+    park_city: ["park city", "snyderville", "kimball junction", "jeremy ranch", "pinebrook", "summit park",
+      "deer valley", "canyons village"],
+    utah_county: ["provo", "orem", "lehi", "american fork", "pleasant grove", "lindon", "vineyard", "springville",
+      "spanish fork", "mapleton", "payson", "salem", "santaquin", "saratoga springs", "eagle mountain",
+      "alpine", "highland", "cedar hills", "elk ridge", "woodland hills", "genola", "goshen",
+      "cedar fort", "fairfield", "sundance", "provo canyon"],
+  };
+  const town = (city) => String(city || "").toLowerCase().replace(/,?\s*\b(ut|utah)\.?\s*$/, "").trim();
+  function areaOfCity(city) {
+    const t = town(city);
+    return Object.keys(AREA_TOWNS).find((a) => AREA_TOWNS[a].includes(t)) || "slc";
+  }
+  // Ticket sites file Park City shows under Salt Lake City, so the venue's own city settles those
+  function areaOf(e, directory) {
+    const t = town(e.city);
+    if (t && t !== "salt lake city") return areaOfCity(t);
+    const v = directory && directory.find(e.venue_name);
+    const area = v ? areaOfCity(v.city) : "slc";
+    return !t || area === "park_city" ? area : "slc";
+  }
+  // Area buttons, any number on at once. `state.areas` holds the ones that are on.
+  function areaChips(box, state, onChange) {
+    const known = AREAS.map(([id]) => id);
+    state.areas = (Array.isArray(state.areas) ? state.areas : []).filter((a) => known.includes(a));
+    box.innerHTML = AREAS.map(([id, label]) =>
+      `<button class="chip" type="button" data-area="${id}" aria-pressed="false">${label}</button>`).join("");
+    const sync = () => box.querySelectorAll("[data-area]").forEach((b) =>
+      b.setAttribute("aria-pressed", String(state.areas.includes(b.dataset.area))));
+    box.querySelectorAll("[data-area]").forEach((b) => b.onclick = () => {
+      const a = b.dataset.area;
+      state.areas = state.areas.includes(a) ? state.areas.filter((x) => x !== a) : [...state.areas, a];
+      sync(); onChange();
+    });
+    sync();
+    return sync;
   }
 
   // A stand-in tile for shows without a flyer: the headliner's initials on a color picked from the name
@@ -219,6 +342,16 @@
   }
   function safeUrl(u) {
     try { const x = new URL(u); return ["http:", "https:"].includes(x.protocol) ? x.href : null; } catch { return null; }
+  }
+
+  // ---------- where a show's link goes (same rules as link_label() in ingest/build_pages.py) ----------
+  const SELLERS = ["ticketmaster.com", "livenation.com", "axs.com", "24tix.com", "eventbrite.com", "seatgeek.com",
+    "ticketsauce.com", "tixr.com", "etix.com", "dice.fm", "seetickets.us", "ticketweb.com", "showclix.com",
+    "tickettailor.com", "ticketleap.com", "holdmyticket.com", "universe.com", "prekindle.com", "stubhub.com"];
+  function linkLabel(url) {
+    const u = new URL(url), host = u.hostname.replace(/^www\./, "");
+    const sells = SELLERS.some((d) => host === d || host.endsWith(`.${d}`)) || /^(tickets|tix)\./.test(host) || /\/(tickets|buy-tickets)\b/i.test(u.pathname);
+    return sells ? "Tickets" : "Event page";
   }
 
   // A wall-clock time in Salt Lake as a Date, whichever of MST/MDT applies that day.
@@ -313,8 +446,8 @@
   }
 
   window.SLC = {
-    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, loadVenues, submitShow, submitRequest,
-    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
+    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, current, sampleNote, showFreshness, keepFresh, withRetry, within, loadVenues, submitShow, submitRequest,
+    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, cityLabel, linkLabel, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
     fmtNum: (d) => numFmt.format(new Date(d)), fmtLong: (d) => longFmt.format(new Date(d)),

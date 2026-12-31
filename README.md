@@ -1,6 +1,6 @@
 # Music in SLC
 
-A concert calendar for every live music show in Salt Lake County.
+A concert calendar for live music in Salt Lake County, Park City, Utah County and Ogden.
 
 - **Scrapes** venue calendars and the Ticketmaster feed every 6 hours, with SeatGeek as an optional backstop.
 - **Reads the musicinslc@gmail.com inbox** every hour, including flyer images, and turns show announcements into listings.
@@ -108,7 +108,7 @@ Edit `web/config.js` with the Supabase URL and anon key, plus the Last.fm key if
 
 ### 7. Check the venue list
 
-`ingest/config/venues.yaml` lists 50 Salt Lake County venues with their best-known calendar pages. Open each URL in a browser before launch; venue sites move often. Anything that fails shows up red in **Source health** with the error. To add a venue, copy an entry, give it a unique `slug`, and add any alternate spellings ticket sites use under `aliases` so duplicates merge.
+`ingest/config/venues.yaml` lists the venues in Salt Lake County, Park City, Utah County and Ogden with their best-known calendar pages. Open each URL in a browser before launch; venue sites move often. Anything that fails shows up red in **Source health** with the error. To add a venue, copy an entry, give it a unique `slug`, and add any alternate spellings ticket sites use under `aliases` so duplicates merge.
 
 Strategies:
 - `auto` uses the venue's layout parser if it has one (`parser:`), then JSON-LD event data from the page (most ticketing widgets publish it), then links to 24tix event pages, then an iCal feed if you set `ics_url`, then falls back to Claude reading the page.
@@ -118,8 +118,14 @@ Strategies:
 - `mato_venue:` the venue's page slug on ma.to, read by the Mato source.
 - `music_starts: "21:00"` for a venue whose events carry no start time: used unless the description says when the music starts.
 - `read_every_hours: N` for a site that limits requests: scheduled scrapes skip it until N hours after the last try. A run with `--only` still reads it.
+- `skip_event_data: true` for a page whose event data names no performers; Claude reads the page text instead.
+- `review_unclear: true` for arts centers: plays, dance and film are dropped, clear concerts publish, and titles that could be either (often just an artist's name) wait for review.
 - `music_only: true` for mixed-use rooms: only events that clearly say music are kept, so drag shows, screenings, trivia and food trucks stay off the calendar.
 - `recurring:` standing weekly nights for venues that post no dated calendar, listed four weeks ahead with a note to check with the venue. Each entry takes `title`, `day`, `time`, and optionally `genres`, `free`, `url` and `description`.
+
+A feed with `reader: page` and a `city` is a local what's-on page covering many venues, read by Claude (The Ogdenite, for Ogden bars that post no calendar).
+
+Venue matching stays inside a show's region (Salt Lake and Park City, Utah County, or Ogden; see `REGIONS` in `settings.py`), so rooms that share a name don't mix.
 
 Venues page: each venue's `kind`, `capacity` (approximate) and `website` show on the Venues page. The picture comes from `image:` if set, else the website's preview image, the `wikipedia:` article's photo, or the first photo on the site. The **Venue directory** workflow rebuilds `web/venues.json` every Monday and whenever the venue list changes, then republishes the site.
 
@@ -142,6 +148,16 @@ A show takes the source's genres first, then the headliner's Last.fm tags, then 
 The top of the admin page has a **Paste a list** box for shows someone sends you outside email, such as a text from a band with a run of dates. Paste the text, optionally say who sent it, and tap **Read these shows**. The list is saved as a request marked pasted; the inbox job (`run_email.py`) reads it with Claude, puts each upcoming show in the review queue and closes it. The box lists the last five pasted lists with how many shows each produced, how many dates had already passed, and how many were left out (outside the area or not a show). Pasted shows always wait for review, and a show in a town outside the area is dropped even when its venue shares a name with one on the list.
 
 Setup: run `supabase/migrations/011_read_pasted_lists_now.sql` in the Supabase SQL editor so the box starts the inbox job right away (it uses the GitHub token from migration 008). Without it, pasted lists are read at the next hourly run.
+
+## Local guides: the coverage check
+
+Many DJ rooms post only on Instagram, which doesn't allow automated reading, so no scraper can cover them. Local guides do. When The Blend (@theblendslc) posts its Week in Sound, screenshot every slide and email the pictures to musicinslc@gmail.com in one message. A guide's text can also go in **Paste a list**.
+
+Any message that names five or more rooms is treated as a guide (`ingest/slclive/guides.py`). Every slide is read, up to 20. Each show is compared with the calendar and new ones wait for review. A show that may already be listed under another name says so in its notes, and a "lineup TBA" entry is skipped when that room already has a listing that night. The result ("14 of 47 already on the calendar, 33 missing", with the shows and any rooms not on the venue list) appears in **Source health** as `guide:emailed` or `guide:pasted`.
+
+- **Monday digest** adds this week's guide results, rooms that have shows but no entry in `venues.yaml`, and listed rooms with nothing coming up that no source reads.
+- **Daily heads-up**: on days other than Tuesday, an email goes out only when a show in the next three days is waiting for review.
+- **Thursday reminder**: sent when no guide has been read in the last four days. Guides are listed under `guides:` in `venues.yaml`.
 
 ## Show and venue pages
 
@@ -180,11 +196,11 @@ Profiles are stored only in the visitor's browser. Nothing about a visitor's lis
 
 ## You: taste, plans and friends
 
-**Me** is its own page (`me.html`; old `you.html` links forward there). It opens with the shows the visitor marked Going and Maybe, by night, with All, Going and Maybe tabs, plus a Friends tab listing every upcoming show a friend marked, and a Public tab listing every upcoming show that anyone whose plans are set to Everyone marked Maybe or Going, with their names on each card. Below that, Settings (sign-in, friends, who sees your plans, and Last.fm or typed-in artists) stays open until it has been set up once, then folds to one line with **Edit**. It is the only place the Last.fm connection appears. On the calendar, **My matches** and **My plans** filters appear once there's something to filter by.
+**My Plans** is its own page (`me.html`; old `you.html` links forward there). It opens with the shows the visitor marked Going and Maybe, by night, with All, Going and Maybe tabs, plus a Friends tab listing every upcoming show a friend marked, and a Public tab listing every upcoming show that anyone whose plans are set to Everyone marked Maybe or Going, with their names on each card. Below that, Settings (sign-in, friends, who sees your plans, and Last.fm or typed-in artists) stays open until it has been set up once, then folds to one line with **Edit**. It is the only place the Last.fm connection appears. The calendar, This week and Venues pages each have area buttons (SLC, Ogden, Park City, Utah County); SLC means all of Salt Lake County, and the towns in each match `REGIONS` in `settings.py`. On the calendar, **My matches** and **My plans** filters appear once there's something to filter by.
 
 - **Maybe and Going** buttons sit on every show card, the week view and the show detail view. Signed out, picks are kept in the browser. Signing in (an emailed link, no password) moves them to the visitor's account.
 - **Who can see them** is set per person: *Friends* (the default), *Everyone*, or *Just me*. Totals such as "12 going" count everyone and never name anyone.
-- **Friends** are two-way. Each person has a page at `me.html?u=<handle>`. Opening someone's page and tapping **Add friend** sends a request; they see it under Me and tap **Add back**. Friends' names then show on the shows they picked.
+- **Friends** are two-way. Each person has a page at `me.html?u=<handle>`. Opening someone's page and tapping **Add friend** sends a request; they see it under My Plans and tap **Add back**. Friends' names then show on the shows they picked.
 - The rules live in the database (`supabase/migrations/003_you_plans_and_friends.sql`), so a visitor can only read plans the owner allows, whatever the page code does.
 
 Setup: run migration 003 in the Supabase SQL editor, and under **Authentication → URL Configuration → Redirect URLs** add `https://musicinslc.com/**` (your site address) so sign-in links return to the site.
@@ -232,7 +248,7 @@ ingest/slclive/              parsing, normalizing, dedupe, AI reader, Last.fm ge
                              flyer finder (flyers.py), band links (links.py, musicbrainz.py)
 web/                         the site (show and venue pages are added at publish time)
 web/details.js               the show detail view: flyer, band links, share, add to calendar
-web/me.html, me.js           the Me page: your Going and Maybe shows, then settings
+web/me.html, me.js           the My Plans page: your Going and Maybe shows, then settings
 web/share.js                 branded share cards (one show, or your plans) and the share sheet
 web/cards.js                 show cards and nights, shared by the calendar and the You page
 web/plans.js                 Maybe and Going, sign-in, friends, and people's pages (?u=handle)
@@ -252,6 +268,6 @@ Run `supabase/migrations/009_reports_venue_follows_utah.sql` in the Supabase SQL
 
 - **Report a problem:** each show takes Wrong time, Canceled or Sold out, with an optional note and no sign-in. Open reports are on the admin page (fix the time, hide the show or mark done) and counted in the Tuesday approval email.
 - **Last confirmed:** the last day a source still listed the show (`last_seen_at`). An unchanged venue page counts as confirming the shows from its last read. Shows that only came through the form have no date until a source lists them.
-- **Follow venues:** from a show, the Venues page or a venue's own page. Follows power the My venues filter and are listed on the Me page. They're ready for the weekly picks, which aren't built yet.
+- **Follow venues:** from a show, the Venues page or a venue's own page. Follows power the My venues filter and are listed on the My Plans page. They're ready for the weekly picks, which aren't built yet.
 - **Invite a friend:** the link is the show's address with `?invite=handle`. The person opening it can mark Going, which also sends the inviter a friend request. The inviter adds them back to become friends.
 - **Utah bands:** tick Utah band under Band links on the admin page, only after checking. The Utah-shaped LOCAL badge and the Utah bands filter appear once a marked band has an upcoming show.

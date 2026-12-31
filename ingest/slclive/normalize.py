@@ -76,6 +76,19 @@ def split_artists(title: str) -> list[str]:
     return parts[:12] or [t.strip()]
 
 
+def bill_from_description(title: Optional[str], description: Optional[str]) -> list[str]:
+    """Some calendars name the openers only in the description: "TITLE with A, B / An All Ages show at
+    ROOM." Returns the title's acts and the openers, or nothing when the text isn't in that form."""
+    title, text = clean(title) or "", clean(description) or ""
+    if not title or not text.lower().startswith(title.lower() + " with "):
+        return []
+    support, slash, rest = text[len(title) + 6:].partition(" / ")
+    names = [n.strip() for n in support.split(",") if n.strip()]
+    if not slash or " show at " not in rest or not names or any(len(n) > 60 for n in names):
+        return []       # a sentence, not a list of bands
+    return split_artists(title) + names
+
+
 def headliner_key(title: str, artists: Iterable[str] | None = None) -> str:
     base = next(iter(artists), None) if artists else None
     base = base or split_artists(title)[0]
@@ -143,11 +156,14 @@ class Venue:
     expect_shows_within_days: Optional[int] = None   # coverage watchdog: flag if nothing upcoming
     music_only: bool = False                # mixed-use room: keep live music, drop the rest
     read_every_hours: Optional[int] = None  # leave a site that limits requests alone for this long between reads
+    skip_event_data: bool = False           # its event data names no performers: have the AI reader read the page
+    review_unclear: bool = False            # arts center: drop plays, dance and film, hold unclear titles for review
     music_starts: Optional[str] = None      # "21:00": used when the venue's events come with no start time
     seasonal: bool = False                  # watchdog stays quiet in the off season (Oct through Mar)
     kind: Optional[str] = None              # for the Venues page: Bar, Club, Theater, Arena...
     capacity: Optional[int] = None          # approximate
     website: Optional[str] = None           # the venue's own site, when it isn't the calendar page
+    social: Optional[str] = None            # Instagram or Facebook page, when there is no website
     image: Optional[str] = None             # picture override for the Venues page
     wikipedia: Optional[str] = None         # Wikipedia article whose photo the Venues page can use
     id: Optional[str] = None  # filled from the database
@@ -189,10 +205,47 @@ def load_feeds() -> list[dict]:
     return list(_config().get("feeds") or [])
 
 
-def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> Optional[Venue]:
+def load_guides() -> list[dict]:
+    """Local guides the calendar is checked against (see `guides:` in venues.yaml)."""
+    return list(_config().get("guides") or [])
+
+
+def moved_to(venue: Optional[Venue], day: str, headliner: str, venues: Iterable[Venue]) -> Optional[Venue]:
+    """The venue a show is really at: its own, or the one it moved to (see `moves:` in venues.yaml).
+    `headliner` is the headliner_key at the end of a fingerprint."""
+    for m in (_config().get("moves") or []) if venue else []:
+        if (venue.slug, day, headliner.split("~")[0]) == (m["from"], m["date"], headliner_key(m["artist"])):
+            return next((v for v in venues if v.slug == m["to"]), venue)
+    return venue
+
+
+def town(city: Optional[str]) -> str:
+    """'Provo, UT' -> 'provo'"""
+    return re.sub(r",?\s*\b(ut|utah)\.?$", "", (clean(city) or "").lower()).strip()
+
+
+def region_of(city: Optional[str]) -> Optional[str]:
+    name = town(city)
+    return next((r for r, cities in settings.REGIONS.items() if name in cities), None)
+
+
+# Ticket sites file Park City shows under Salt Lake City, so those two are matched together
+_NEAR_SLC = {"salt_lake", "park_city", None}
+
+
+def _in_reach(venue: Venue, region: Optional[str]) -> bool:
+    """Whether a show in `region` could be at this venue."""
+    if region is None:
+        return True
+    return region_of(venue.city) in (_NEAR_SLC if region in _NEAR_SLC else {region})
+
+
+def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None,
+                city: Optional[str] = None) -> Optional[Venue]:
     if not name:
         return None
-    venues = list(venues or load_venues())
+    region = region_of(city)
+    venues = [v for v in (venues or load_venues()) if _in_reach(v, region)]
     key = _venue_key(name)
     for v in venues:
         if key in v.keys:
@@ -204,6 +257,9 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
         return None
     best, best_score = None, 0.0
     for v in venues:
+        # With no city given, "Outlaw Country Night" isn't enough to place a show in Ogden
+        if region is None and region_of(v.city) not in _NEAR_SLC and _venue_key(v.city) not in key:
+            continue
         for k in v.keys:
             if key in k and any(c + key in k or key + c in k for c in _CITY_KEYS):
                 continue
@@ -214,20 +270,22 @@ def match_venue(name: Optional[str], venues: Iterable[Venue] | None = None) -> O
     return best
 
 
-def in_salt_lake_county(city: Optional[str]) -> bool:
-    """True for cities the calendar covers: Salt Lake County and the Park City area."""
+def in_coverage_area(city: Optional[str]) -> bool:
+    """True for cities the calendar covers: Salt Lake County, Park City, Utah County and Ogden."""
     if not city:
         return True  # unknown city: keep, venue matching and review will sort it out
-    return clean(city).lower() in settings.COVERED_CITIES
+    return town(city) in settings.COVERED_CITIES
 
 
 # ---------------------------------------------------------------------------
 # Final pass
 # ---------------------------------------------------------------------------
 # Ticket sites list passes, gift cards and parking next to real shows
-TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist)\b", re.I)
+TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist|premium seating|owl bar live music)\b", re.I)
 _NOT_A_SHOW = re.compile(
-    r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|annual pass|membership|parking|"
+    r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|premium seating|annual pass|membership|parking|"
+    # Placeholders: a schedule entry with no performer, a night the venue is shut
+    r"owl bar live music|closed(?=\s*/|\s+for\b|\s+until\b)|"
     r"(all ages|21\+|vip) pass|merch(andise)? only|presale registration|"
     # Ticket sellers such as 24tix also sell sports nights
     r"(pro )?wrestling|boxing|mma|ufc|roller derby|basketball|football|volleyball|hockey|rodeo|"
@@ -247,6 +305,19 @@ def fix_titles(text: str) -> str:
     return text
 
 
+# Ticketmaster and Live Nation sell tickets. A page that links there without giving a price can still be
+# read as free, so "free" from a scraped source is taken as "price unknown" on these links.
+_PAID_SELLER = re.compile(r"^https?://(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com(?:[/?#]|$)", re.I)
+# People say so when their show is free, and an admin checks these before they're listed
+_SAID_BY_PEOPLE = {"submission", "email"}
+
+
+def false_free(ticket_url: Optional[str], price_min, is_free, sources: Iterable[str]) -> bool:
+    """Whether a listing is called free but its tickets are sold by a paid seller."""
+    says_free = bool(is_free) or (price_min is not None and float(price_min) == 0)
+    return says_free and bool(_PAID_SELLER.match(ticket_url or "")) and not _SAID_BY_PEOPLE & set(sources or [])
+
+
 def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]:
     """Clean a show, attach its venue, fill genres and fingerprint. Returns None to drop it."""
     show.title = fix_titles(clean(show.title) or "")
@@ -255,10 +326,12 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
     if not show.title or not show.starts_at or _NOT_A_SHOW.search(show.title):
         return None
     if not show.artists:
-        show.artists = split_artists(show.title)
+        show.artists = bill_from_description(show.title, show.description) or split_artists(show.title)
     show.artists = [a for a in (clean(x) for x in show.artists) if a][:12]
 
-    venue = match_venue(show.venue_name, venues)
+    venues = list(venues or load_venues())
+    venue = moved_to(match_venue(show.venue_name, venues, show.city), show.starts_at.date().isoformat(),
+                     headliner_key(show.title, show.artists), venues)
     if venue:
         show.venue_id = venue.id
         show.venue_slug = venue.slug
@@ -266,8 +339,13 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.city = venue.city
         if not show.age_restriction and venue.age_policy in ("all_ages", "21_plus"):
             show.age_restriction = venue.age_policy
-    elif not in_salt_lake_county(show.city):
+    elif not in_coverage_area(show.city):
         return None
+    else:
+        # A listed venue's namesake in another town keeps its town, so the two stay apart on the site
+        namesake = match_venue(show.venue_name, venues)
+        if namesake and show.city and _venue_key(show.venue_name) in namesake.keys:
+            show.venue_name = f"{show.venue_name} ({show.city})"
 
     if not show.genres:
         show.genres = map_genres(show.raw_genres)
@@ -275,6 +353,9 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.genre_from = "source"
     # With none from the source, enrich.fill_genres tries the artist, then the venue's default
 
+    if false_free(show.ticket_url, show.price_min, show.is_free, [show.source]):
+        show.is_free = False
+        show.price_min = show.price_min or None
     if show.price_min == 0 and not show.price_max:
         show.is_free = True
 

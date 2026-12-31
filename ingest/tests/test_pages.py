@@ -124,7 +124,8 @@ class TestPages(unittest.TestCase):
         live = event(3)
         self.build([gone, old, live])
         self.assertTrue(block(self.page(gone), "application/ld+json")[0]["eventStatus"].endswith("EventCancelled"))
-        self.assertNotIn("Tickets and info", self.page(gone))
+        self.assertNotIn("data-out", self.page(gone))
+        self.assertIn("data-out>Tickets</a>", self.page(live))
         self.assertIn("This show has passed", self.page(old))
         self.assertIn('content="noindex"', self.page(old))
         self.assertEqual(block(self.page(old), "application/ld+json"), [])
@@ -210,6 +211,9 @@ class TestPages(unittest.TestCase):
         self.assertNotIn(f'show/{monday["id"]}.html', read("this-weekend"))
         self.assertNotIn(f'show/{monday["id"]}.html', read("all-ages"))
         self.assertIn("Eve 2026 in Salt Lake City", read("new-years-eve"))
+        self.assertIn('href="new-years-eve.html"', read("tonight"))
+        self.assertNotIn('href="new-years-eve.html"', read("tonight").split("site-footer")[1])
+        self.assertIn('class="guide-signup" data-weekly-email hidden', read("tonight"))
         self.assertIn('<link rel="canonical" href="https://musicinslc.com/free.html">', read("free"))
         locs = [el.text for el in ET.parse(self.web / "sitemap.xml").getroot().iter() if el.tag.endswith("loc")]
         for slug in ("tonight", "this-weekend", "free", "all-ages", "new-years-eve"):
@@ -234,6 +238,12 @@ class TestPages(unittest.TestCase):
         self.assertIn(f'show/{e["id"]}.html', html)
         self.assertNotIn(f'show/{event(9)["id"]}.html', html)
         self.assertEqual(stats["week_prerendered"], 1)
+
+    def test_link_labels(self):
+        for url, label in {"https://www.ticketmaster.com/event/1": "Tickets", "https://slc.ticketsauce.com/e/x": "Tickets",
+                           "https://tickets.example.com/e/1": "Tickets", "https://ma.to/event/x": "Event page",
+                           "https://notaxs.com/x": "Event page", "https://www.facebook.com/events/1": "Event page"}.items():
+            self.assertEqual(bp.link_label(url), label, url)
 
     def test_labels_match_the_site(self):
         self.assertEqual(bp.price_label({"price_min": 0}), "Free")

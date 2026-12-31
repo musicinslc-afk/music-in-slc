@@ -27,8 +27,8 @@ SPORTS = re.compile(
     r"volleyball|lacrosse|rugby|wrestling|wwe|aew|ufc|mma|boxing match|fight night|rodeo|bull riding|"
     r"monster jam|monster trucks|supercross|motocross|nascar|drag racing|roller derby|kentucky derby|derby party|"
     r"marathon|fun run|5k|10k|golf|pickleball|cornhole|esports|gymnastics|figure skating|globetrotters|"
-    r"utah jazz|utah mammoth|utah hockey club|real salt lake|rsl|utah royals|salt lake bees|utah grizzlies|"
-    r"utah utes|byu cougars|utah tech|weber state|playoffs?|tournament|championships?|game day|gameday|"
+    r"utah jazz|vs\.? (?:the )?jazz$|^jazz vs\.?|utah mammoth|utah hockey club|real salt lake|rsl|utah royals|salt lake bees|utah grizzlies|"
+    r"utah utes|byu cougars|utah tech|weber state wildcats|uvu wolverines|playoffs?|tournament|championships?|game day|gameday|"
     r"tip-?off|puck drop|season opener|home opener|tailgate party|watch party|viewing party)\b", re.I)
 VERSUS = re.compile(r"\b(vs\.?|versus)(\s|$)", re.I)
 
@@ -60,6 +60,28 @@ def classify(show: Show) -> str:
     if other_any and not music_any:
         return "not_music"
     return "unclear"
+
+
+# On an arts center's calendar beside its concerts
+STAGE = re.compile(r"\b(ballet|nutcracker|danc(e|es|ing)|choreograph\w*|the musical|musical theatre|a new musical|"
+                   r"theat(re|er) (for|presents)|on stage|play|illusionist|magician|lecture|exhibition|conference|"
+                   r"open gallery|bookbinding|season tickets?)\b", re.I)
+
+
+def hold_unclear(shows: list[Show]) -> list[Show]:
+    """For arts centers, where a title is often only the artist's name: clear music publishes,
+    plays, dance and film are dropped, and the rest wait for review."""
+    kept = []
+    for show in shows:
+        title = show.title or ""
+        # "West Side Story in Concert" and "Ballet Folklorico with live mariachi" are still music
+        if classify(show) == "not_music" or (STAGE.search(title) and not MUSIC.search(title)):
+            continue
+        if not MUSIC.search(title):
+            show.status = "pending"
+        add_genre_words(show)
+        kept.append(show)
+    return kept
 
 
 def title_is_music(title: str) -> bool:

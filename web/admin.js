@@ -103,7 +103,7 @@
   }
 
   const REJECT_REASONS = [
-    ["not_music", "Not music (sports, comedy, talks)"], ["outside_county", "Outside the county"],
+    ["not_music", "Not music (sports, comedy, talks)"], ["outside_county", "Outside the area"],
     ["duplicate", "Already listed"], ["wrong_details", "Wrong or missing details"],
     ["private", "Private event"], ["spam", "Spam or promo"], ["other", "Other"],
   ];
@@ -309,7 +309,7 @@
         const n = d.shows_found || 0;
         state = n ? `${n} show${n === 1 ? "" : "s"} sent to the queue` : "No upcoming shows found";
         if (d.already_past) state += `, ${d.already_past} already past`;
-        if (d.left_out) state += `, ${d.left_out} left out (outside the county or not a show)`;
+        if (d.left_out) state += `, ${d.left_out} left out (outside the area or not a show)`;
       }
       return `<li>${S.esc(when(r.created_at))}${r.name && r.name !== "Admin" ? ` · ${S.esc(r.name)}` : ""} · ${S.esc(first.slice(0, 60))}: <strong>${S.esc(state)}</strong></li>`;
     }).join("");

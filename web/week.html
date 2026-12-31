@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Concerts This Week in Salt Lake City · Music in SLC</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Every concert and live music show in Salt Lake City and Park City this week, day by day, with times, venues, prices and ages.">
+<meta name="description" content="Every live music show in Salt Lake County, Park City, Utah County and Ogden this week, day by day.">
 <link rel="canonical" href="https://musicinslc.com/week.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Music in SLC">
 <meta property="og:title" content="Concerts This Week in Salt Lake City · Music in SLC">
-<meta property="og:description" content="Every concert and live music show in Salt Lake City and Park City this week, day by day, with times, venues, prices and ages.">
+<meta property="og:description" content="Every live music show in Salt Lake County, Park City, Utah County and Ogden this week, day by day.">
 <meta property="og:url" content="https://musicinslc.com/week.html">
 <meta property="og:image" content="https://musicinslc.com/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
@@ -32,20 +32,24 @@
   <div class="wrap wide">
     <a class="wordmark" href="./" aria-label="Music in SLC, home"><img class="wm-ridge" src="ridge.svg" alt="" width="64" height="29"><span class="wm-in" aria-hidden="true">Music in</span><span class="wm-slc" aria-hidden="true">SLC</span></a>
     <nav class="nav" aria-label="Site">
-      <a href="./">Calendar</a>
-      <a href="week.html" aria-current="page">This week</a>
+      <a href="./" aria-current="page">Calendar</a>
       <a href="venues.html">Venues</a>
-      <a href="me.html">Me</a>
+      <a href="me.html">My Plans</a>
       <a class="cta" href="submit.html">Submit a show</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap wide">
+  <nav class="view-switch" aria-label="Calendar view">
+    <a href="./">List</a>
+    <a href="week.html" aria-current="page">Week</a>
+  </nav>
   <div class="week-head">
     <div>
       <h1 id="week-title">This week</h1>
       <p class="week-range" id="week-range"></p>
+      <p class="freshness" id="freshness" hidden></p>
     </div>
     <nav class="week-nav" aria-label="Change week">
       <button class="btn" type="button" id="prev-week">← Previous week</button>
@@ -53,7 +57,7 @@
       <button class="btn" type="button" id="next-week">Next week →</button>
     </nav>
   </div>
-  <p class="demo-note" id="demo-note" hidden>These are sample listings with made-up band names at real venues.</p>
+  <div class="areas" id="areas" role="group" aria-label="Area"></div>
   <div class="filter-row" style="padding-block: 0 16px">
     <button class="chip" type="button" id="f-allages" aria-pressed="false">All ages</button>
     <button class="chip" type="button" id="f-free" aria-pressed="false">Free</button>
@@ -67,8 +71,8 @@
   <div class="wrap wide">
     <p>Times are Mountain time. Always confirm with the venue before you go.</p>
     <p>Playing a show? <a href="submit.html">Submit it</a> or email the flyer to <span class="mono" id="inbox-addr">musicinslc@gmail.com</span>.</p>
-    <p class="footer-links guide-links"><a href="tonight.html">Tonight</a> <a href="this-weekend.html">This weekend</a> <a href="free.html">Free shows</a> <a href="all-ages.html">All-ages shows</a> <a href="new-years-eve.html">New Year's Eve</a></p>
-    <p class="footer-links"><a href="me.html#weekly-email">Weekly email</a> <a href="privacy.html">Privacy</a></p>
+    <p class="footer-links guide-links"><a href="tonight.html">Tonight</a> <a href="this-weekend.html">This weekend</a> <a href="free.html">Free shows</a> <a href="all-ages.html">All-ages shows</a></p>
+    <p class="footer-links"><a href="me.html#weekly-email" data-weekly-email hidden>Weekly email</a> <a href="privacy.html">Privacy</a></p>
   </div>
 </footer>
 

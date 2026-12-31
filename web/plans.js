@@ -407,7 +407,7 @@
       return `<p class="plans-group"><span class="plans-k">${label} · ${total}</span> ${nameList(parts)}</p>`;
     };
     const hint = !st.user && sb && st.social
-      ? `<p class="plans-hint">Saved in this browser. <a href="me.html">Sign in on your page</a> to keep plans on every device and share them with friends.</p>`
+      ? `<p class="plans-hint">Saved in this browser. <a href="me.html">Sign in under My Plans</a> to keep plans on every device and share them with friends.</p>`
       : st.profile ? `<p class="plans-hint">${visibilityNote()} <a href="me.html">Change</a></p>` : "";
     const v = st.directory?.find(e.venue_name);
     const over = Date.parse(e.starts_at) < Date.now() - 6 * 3600e3;
