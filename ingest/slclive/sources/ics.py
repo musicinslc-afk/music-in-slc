@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from ..models import Show
-from ..normalize import TZ, clean, parse_dt, split_artists
+from ..normalize import TZ, clean, parse_dt
 
 
 def _unfold(text: str) -> list[str]:
@@ -81,17 +81,6 @@ def _age(location: str) -> Optional[str]:
     return None
 
 
-def _bill(title: str, desc: Optional[str]) -> list[str]:
-    """24tix names the openers only in the description: "TITLE with A, B / An All Ages show at ROOM."""
-    if not desc or not desc.lower().startswith(title.lower() + " with "):
-        return []
-    support = re.split(r"\s+/\s+", desc[len(title) + 6:])[0].rstrip(". ")
-    names = [n.strip() for n in support.split(",") if n.strip()]
-    if not names or any(len(n) > 60 for n in names):
-        return []       # a sentence, not a list of bands
-    return split_artists(title) + names
-
-
 def parse(ics_text: str, source: str, default_venue: Optional[str] = None) -> list[Show]:
     cutoff = datetime.now(TZ) - timedelta(days=1)
     shows = []
@@ -111,7 +100,6 @@ def parse(ics_text: str, source: str, default_venue: Optional[str] = None) -> li
         status = ev.get("STATUS", ("", []))[0].strip().upper()
         shows.append(Show(
             title=title,
-            artists=_bill(title, desc),
             starts_at=starts,
             venue_name=venue or default_venue or "",
             age_restriction=age,
