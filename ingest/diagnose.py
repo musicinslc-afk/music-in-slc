@@ -162,6 +162,20 @@ def db_title(pattern: str) -> None:
         f"{(r.get('description') or '')[:160]}" for r in rows) or "none")
 
 
+def dupes() -> None:
+    """What the merge would fold together now, and what it leaves for a person to judge. Writes nothing."""
+    from slclive.db import DB, _night, possible_duplicates, same_show
+    rows = [{**r, "fingerprint": fp} for fp, r in DB(dry_run=False)._load_existing().items() if r.get("status") == "published"]
+    nights: dict[str, list[dict]] = {}
+    for r in rows:
+        nights.setdefault(_night(r["fingerprint"]), []).append(r)
+    line = lambda a, b: f"{a['starts_at'][:16]} {a['venue_name']}: {a['title'][:70]} [{','.join(a['sources'] or [])}] <> {b['title'][:70]} [{','.join(b['sources'] or [])}] {b['starts_at'][11:16]}"
+    merges = [line(a, b) for g in nights.values() for i, a in enumerate(g) for b in g[i + 1:] if same_show(a, b)]
+    left = [line(a, b) for a, b in possible_duplicates(rows)]
+    notice("would merge", f"{len(rows)} published, {len(merges)} pairs\n" + "\n".join(merges))
+    notice("possible", f"{len(left)} pairs\n" + "\n".join(left))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", action="append", default=[])
@@ -173,6 +187,7 @@ def main() -> None:
     ap.add_argument("--title", action="append", default=[], help="list stored upcoming shows whose title matches")
     ap.add_argument("--links", help="list the page's links matching this pattern instead of its markup")
     ap.add_argument("--start", help="show page markup from the first occurrence of this text")
+    ap.add_argument("--dupes", action="store_true", help="pairs the merge would fold, and same-time pairs it leaves alone")
     a = ap.parse_args()
     global START, GREP, LINKS
     START, GREP, LINKS = a.start, a.grep, a.links
@@ -182,6 +197,8 @@ def main() -> None:
         scrape(s)
     if a.db:
         db_report()
+    if a.dupes:
+        dupes()
     for v in a.venue:
         db_venue(v)
     for t in a.title:

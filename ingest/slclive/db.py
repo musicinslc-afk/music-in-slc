@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from datetime import datetime, timedelta
 from typing import Iterable, Optional
 
@@ -67,6 +68,50 @@ def _same_named_event(a: Optional[str], b: Optional[str]) -> bool:
     return len(small) >= 2 and small <= large
 
 
+# "Hurtado Album Release" and "CAMO Live @ Kilby Court" are billed under the band's name plus the occasion
+_OCCASION = re.compile(r"\s+(?:(?:album|ep|lp|single|record|cd|vinyl|tape)\s+release\b.*|release\s+(?:show|party)\b.*"
+                       r"|live\s*(?:@|at)\s*.+)$", re.I)
+_ACT_SPLIT = re.compile(r"\s*[,/+]\s*|\s+(?:and|&|w/|with|feat\.?|ft\.?|featuring|plus)\s+", re.I)
+# Words that describe a night rather than name an act
+_GENERIC = {"music", "live music", "friends", "special guests", "guests", "more", "jazz", "blues", "rock", "roll", "bass",
+            "drum", "folk", "country", "soul", "funk", "punk", "metal", "comedy", "karaoke", "open mic", "dinner",
+            "drinks", "dancing", "food", "poetry", "bluegrass", "acoustic", "local bands", "dj", "djs"}
+# Pages that sell or describe one event. A venue's calendar page or home page proves nothing.
+_EVENT_PAGE = re.compile(r"^(?:24tix\.com/events/|ma\.to/event/|ticketmaster\.com/(?:.+/)?event/|eventbrite\.com/e/)[^/]+$", re.I)
+
+
+def _words(text: Optional[str]) -> str:
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"['\u2019]", "", text)))
+
+
+def _event_pages(row: dict) -> set[str]:
+    urls = (re.sub(r"^https?://(?:www\.)?|[?#].*$", "", u).rstrip("/") for u in (row.get("ticket_url"), row.get("source_url")) if u)
+    return {u.lower() for u in urls if _EVENT_PAGE.match(u)}
+
+
+def _acts(row: dict) -> set[str]:
+    """Every act named in the title and artist list, with joined names split and the occasion removed."""
+    names = set()
+    for text in [row.get("title") or "", *(row.get("artists") or [])]:
+        for part in _ACT_SPLIT.split(_OCCASION.sub("", text)):
+            name = re.sub(r"^the ", "", _words(part))
+            if len(name) >= 4 and name not in _GENERIC:
+                names.add(name)
+    return names
+
+
+def _names_every_act(a: dict, b: dict) -> bool:
+    """Whether one listing names two or more acts and the other mentions all of them, in its title,
+    artists or description. Catches a bill sold under one name and posted elsewhere under another."""
+    for x, y in ((a, b), (b, a)):
+        acts = _acts(x)
+        text = f" {_words(' , '.join([y.get('title') or '', *(y.get('artists') or []), y.get('description') or '']))} "
+        if len(acts) >= 2 and all(f" {n} " in text for n in acts):
+            return True
+    return False
+
+
 def _untimed(row: dict) -> bool:
     """Stored at midnight because its source gave no start time."""
     at = row.get("starts_at")
@@ -85,6 +130,11 @@ def same_show(a: dict, b: dict) -> bool:
     title_a, title_b = _title_key(a), _title_key(b)
     if _close(title_a, title_b) or _same_named_event(a.get("title"), b.get("title")):
         return True
+    if _event_pages(a) & _event_pages(b):
+        return True     # one ticket page, retitled by the seller
+    lead_a, lead_b = (_words(_OCCASION.sub("", r.get("title") or "")) for r in (a, b))
+    if (lead_a and lead_a == lead_b) or _names_every_act(a, b):
+        return True
     # Two programs led by the same orchestra or host are different shows when their names differ
     named_apart = title_a not in (head_a, "") and title_b not in (head_b, "") and len(title_a) >= 4 and len(title_b) >= 4
     if not named_apart and _close(head_a, head_b):
@@ -93,6 +143,19 @@ def same_show(a: dict, b: dict) -> bool:
     ka, kb = _keys(a), _keys(b)
     shared = ka & kb
     return len(shared) >= 2 or (bool(shared) and shared == min(ka, kb, key=len))
+
+
+def possible_duplicates(rows: Iterable[dict]) -> list[tuple[dict, dict]]:
+    """Published pairs at one venue on one night, starting close together, that same_show() calls
+    different. Judged on venue and time alone, never on names, so it can catch what the merge misses."""
+    nights: dict[tuple, list[dict]] = {}
+    for r in rows:
+        if r.get("status") == "published" and _night(r.get("fingerprint") or ""):
+            nights.setdefault(_night(r["fingerprint"]), []).append(r)
+    return [(a, b) for _, group in sorted(nights.items(), key=lambda kv: kv[0].split("|")[1])
+            for i, a in enumerate(group) for b in group[i + 1:]
+            if (_untimed(a) or _untimed(b) or _minutes_apart(a.get("starts_at"), b.get("starts_at")) <= SAME_SHOW_MINUTES)
+            and not same_show(a, b)]
 
 
 def _night(fingerprint: str) -> str:
@@ -282,7 +345,8 @@ class DB:
         existing = self._load_existing()
         night = _night(show.fingerprint)
         incoming = {"fingerprint": show.fingerprint, "title": show.title, "artists": show.artists,
-                    "starts_at": show.starts_at}
+                    "starts_at": show.starts_at, "description": show.description,
+                    "ticket_url": show.ticket_url, "source_url": show.source_url}
         same = existing.get(show.fingerprint)
         if same and same_show(incoming, {**same, "fingerprint": show.fingerprint}):
             return same
@@ -317,6 +381,8 @@ class DB:
         for rows in nights.values():
             rows.sort(key=lambda r: (r["_canonical"] not in (None, r.get("venue_name")),
                                      -len(r.get("sources") or []), r.get("status") != "published",
+                                     # The seller's own listing over a what's-on site's copy of it
+                                     set(r.get("sources") or []) <= {"mato", "krcl", "seatgeek"},
                                      not r.get("image_url"), r.get("starts_at") or ""))
             gone: set[str] = set()
             for i, keep in enumerate(rows):
