@@ -16,7 +16,7 @@
   const fromSignIn = location.hash.includes("access_token") || new URLSearchParams(location.search).has("code");
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  $("demo-note").hidden = S.live;
+  S.sampleNote();
 
   // ---------- your shows ----------
   function counts() {
@@ -328,7 +328,7 @@
     $("manual-genres").innerHTML = genres.map((g) =>
       `<label><input type="checkbox" value="${g.id}"> ${S.esc(g.label)}</label>`).join("");
     const artistsLoad = S.loadArtists();
-    events = await S.loadEvents();
+    events = await S.withRetry(S.loadEvents);
     for (const [k, v] of await artistsLoad) artists.set(k, v);
     for (const e of events) e._match = T.score(e);
     syncSettings();

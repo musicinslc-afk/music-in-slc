@@ -1041,6 +1041,8 @@ body {
 
 /* ---------- last confirmed, problem reports, follows and invites ---------- */
 .confirmed { margin: 0; font-size: 12px; color: var(--muted); }
+.freshness { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.freshness.old { color: var(--warn); }
 .report .linkish { min-height: 40px; font-size: 13px; }
 .report-panel { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); background: var(--surface); }
 .report-panel[hidden] { display: none; }
@@ -1060,3 +1062,4 @@ body {
 .invite-box { display: grid; gap: 8px; justify-items: start; padding: 12px; margin-bottom: 12px; border: 2px solid var(--magenta); background: var(--surface); }
 .invite-box p { margin: 0; }
 .invite-box .btn { min-height: 44px; }
+#retry-shows { display: block; margin-top: 10px; }

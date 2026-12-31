@@ -60,20 +60,72 @@
     const all = [];
     for (let offset = 0; offset < 6000; offset += 1000) {
       const get = () => rest(`events?select=${cols}&status=in.(published,cancelled)&starts_at=gte.${since}` +
-        `&order=starts_at.asc&limit=1000&offset=${offset}`);
+        `&order=starts_at.asc,id.asc&limit=1000&offset=${offset}`);
       let r = await get();
       if (r.status === 400 && cols.includes("image_kind")) {
         cols = cols.replace(",image_kind", ""); // database not migrated yet
         r = await get();
       }
-      if (!r.ok) throw new Error(`Couldn't load shows (${r.status}). Check supabaseUrl and supabaseAnonKey in config.js.`);
+      if (!r.ok) throw new Error(`Couldn't load shows (${r.status}). Please try again in a minute.`);
       const saved = r.headers.get("x-slc-saved-at"); // set when the app served its offline copy
       if (offset === 0) window.dispatchEvent(new CustomEvent("slc:saved-data", { detail: saved }));
       const page = await r.json();
       all.push(...page);
       if (page.length < 1000) break;
     }
-    return all;
+    // The calendar is never really empty, so an empty answer is a failed load, not "no shows"
+    const shows = current([...new Map(all.map((e) => [e.id, e])).values()]);
+    if (!shows.length) throw new Error("No shows came back. Please try again in a minute.");
+    return shows;
+  }
+
+  // The one rule for which shows are still on the calendar, used by every page and count.
+  // Saved copies and pages left open can hold shows that have since passed.
+  function current(events) {
+    const since = Date.now() - 6 * 3600e3;
+    return events.filter((e) => new Date(e.starts_at).getTime() >= since);
+  }
+
+  // Only a copy of the site with no database shows this, so it is added here and never sits in the pages
+  function sampleNote() {
+    if (live) return;
+    const p = Object.assign(document.createElement("p"), { className: "demo-note",
+      textContent: "These are sample listings with made-up band names at real venues." });
+    document.querySelector("main")?.prepend(p);
+  }
+
+  // Today's date and when the listings were last checked against their sources
+  function showFreshness(el, events) {
+    if (!el) return;
+    const seen = Math.max(0, ...events.map((e) => (e.last_seen_at ? new Date(e.last_seen_at).getTime() : 0)));
+    el.hidden = !live || !seen;
+    if (el.hidden) return;
+    const day = dayKey(seen), today = dayKey(Date.now());
+    const when = day === today ? `today at ${timeLabel(seen)}`
+      : day === addDays(today, -1) ? `yesterday at ${timeLabel(seen)}` : `${monFmt.format(seen)} ${numFmt.format(seen)}`;
+    const old = Date.now() - seen > 36 * 3600e3;
+    el.classList.toggle("old", old);
+    el.textContent = `Today is ${longFmt.format(Date.now())}. Listings last updated ${when}.` +
+      (old ? " Check with the venue before you go." : "");
+  }
+
+  // Keeps an open page current: redraws when the date changes, and loads again when someone
+  // comes back to a page that has been open a while. A failed reload keeps what is on screen.
+  function keepFresh({ reload, redraw }) {
+    let day = dayKey(Date.now()), loadedAt = Date.now(), busy = false;
+    async function check() {
+      if (document.hidden || busy) return;
+      const today = dayKey(Date.now()), newDay = today !== day;
+      if (newDay) { day = today; redraw(); }
+      if (!newDay && Date.now() - loadedAt < 30 * 60e3) return;
+      busy = true;
+      loadedAt = Date.now(); // a failed try waits its turn too
+      try { await reload(); } catch { /* keep the shows already here */ } finally { busy = false; }
+    }
+    setInterval(check, 60e3);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    window.addEventListener("online", () => { loadedAt = 0; check(); });
   }
 
   // ---------- band links ----------
@@ -374,7 +426,7 @@
   }
 
   window.SLC = {
-    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, withRetry, within, loadVenues, submitShow, submitRequest,
+    cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, current, sampleNote, showFreshness, keepFresh, withRetry, within, loadVenues, submitShow, submitRequest,
     loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),

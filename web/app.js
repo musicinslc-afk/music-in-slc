@@ -20,7 +20,7 @@
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  $("demo-note").hidden = S.live;
+  S.sampleNote();
 
   // ---------- date ranges in Salt Lake time ----------
   const WHEN = [
@@ -85,18 +85,21 @@
 
   function render() {
     if (!loaded) return; // the loading or error message stays; what was typed or tapped applies once shows arrive
+    events = S.current(events);
+    S.showFreshness($("freshness"), events);
     for (const e of events) e._match = T.score(e);
     const split = !filtering();
     renderTonight(split);
     $("calendar-title").textContent = state.when === "tonight" ? "Tonight" : state.when === "weekend" ? "This weekend" : "Coming up";
     const today = S.dayKey(Date.now());
     let list = events.filter((e) => matches(e) && !(split && S.dayKey(e.starts_at) === today));
-    const n = list.length;
+    // Tonight's shows sit in their own section but still count
+    const n = list.length + (split ? events.filter((e) => S.dayKey(e.starts_at) === today).length : 0);
     $("count").textContent = `${n} show${n === 1 ? "" : "s"}`;
-    if (!n) {
+    if (!list.length) {
       $("list").innerHTML = state.onlyPlans
         ? `<div class="empty"><strong>No plans yet</strong>Tap Maybe or Going on a show and it lands here.</div>`
-        : `<div class="empty"><strong>Nothing on the bill</strong>Try a wider date range or fewer filters.</div>`;
+        : n ? "" : `<div class="empty"><strong>Nothing on the bill</strong>Try a wider date range or fewer filters.</div>`;
       return;
     }
     const byDay = new Map();
@@ -219,6 +222,7 @@
     syncControls(); render();
   }
 
+  let watching = false;
   async function load() {
     $("list").innerHTML = '<p class="empty">Loading shows…</p>';
     loadGenreChips().catch(() => {});
@@ -228,6 +232,13 @@
       for (const [k, v] of await S.within(artistsLoad, new Map())) artists.set(k, v);
       directory = await S.within(directoryLoad, null);
       loaded = true;
+      if (!watching) {
+        watching = true;
+        S.keepFresh({ redraw: () => { syncControls(); render(); }, reload: async () => {
+          events = await S.withRetry(S.loadEvents);
+          syncChips(); render();
+        } });
+      }
       hasLocal = events.some((e) => S.utahActs(e, artists).length);
       // Alphabetize without a leading "The", so The Union Event Center sits under U
       const sortKey = (v) => v.replace(/^the\s+/i, "");
