@@ -295,6 +295,19 @@ def fix_titles(text: str) -> str:
     return text
 
 
+# Ticketmaster and Live Nation sell tickets. A page that links there without giving a price can still be
+# read as free, so "free" from a scraped source is taken as "price unknown" on these links.
+_PAID_SELLER = re.compile(r"^https?://(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com(?:[/?#]|$)", re.I)
+# People say so when their show is free, and an admin checks these before they're listed
+_SAID_BY_PEOPLE = {"submission", "email"}
+
+
+def false_free(ticket_url: Optional[str], price_min, is_free, sources: Iterable[str]) -> bool:
+    """Whether a listing is called free but its tickets are sold by a paid seller."""
+    says_free = bool(is_free) or (price_min is not None and float(price_min) == 0)
+    return says_free and bool(_PAID_SELLER.match(ticket_url or "")) and not _SAID_BY_PEOPLE & set(sources or [])
+
+
 def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]:
     """Clean a show, attach its venue, fill genres and fingerprint. Returns None to drop it."""
     show.title = fix_titles(clean(show.title) or "")
@@ -328,6 +341,9 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.genre_from = "source"
     # With none from the source, enrich.fill_genres tries the artist, then the venue's default
 
+    if false_free(show.ticket_url, show.price_min, show.is_free, [show.source]):
+        show.is_free = False
+        show.price_min = show.price_min or None
     if show.price_min == 0 and not show.price_max:
         show.is_free = True
 

@@ -5,6 +5,7 @@
   const PREFS = "slc.week.v1";
   const state = Object.assign({ areas: [], allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
+  let loaded = false;
   let directory = null; // venue directory, for telling which area a show is in
   const artists = new Map();
   const D = window.SLCDetails, P = window.SLCPlans;
@@ -66,6 +67,7 @@
   }
 
   function render() {
+    if (!loaded) return; // the loading message stays until there are shows to count
     const today = S.dayKey(Date.now());
     const start = S.addDays(today, offset * 7);
     const end = S.addDays(start, 6);
@@ -111,10 +113,11 @@
 
   try {
     const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
-    events = await S.loadEvents();
-    for (const [k, v] of await artistsLoad) artists.set(k, v);
-    directory = await directoryLoad;
+    events = await S.withRetry(S.loadEvents);
+    for (const [k, v] of await S.within(artistsLoad, new Map())) artists.set(k, v);
+    directory = await S.within(directoryLoad, null);
     hasLocal = events.some((e) => S.utahActs(e, artists).length);
+    loaded = true;
     render();
     details.fromHash();
     P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });

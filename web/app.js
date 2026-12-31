@@ -12,6 +12,7 @@
   // A saved date range that has already ended is dropped
   if (state.when === "range" && !(state.to && state.to >= S.dayKey(Date.now()))) state.when = "all";
   let events = [];
+  let loaded = false; // until the shows arrive there is nothing to search, so no count or "no matches" is shown
   let genres = [];
   let directory = null; // venue directory, for telling which area a show is in
   let artists = new Map();
@@ -83,6 +84,7 @@
   }
 
   function render() {
+    if (!loaded) return; // the loading or error message stays; what was typed or tapped applies once shows arrive
     for (const e of events) e._match = T.score(e);
     const split = !filtering();
     renderTonight(split);
@@ -203,7 +205,8 @@
   P.onChange(() => { syncChips(); if (state.onlyPlans || state.onlyVenues) render(); });
 
   // ---------- load ----------
-  try {
+  // Genre names are extras: shows load and can be searched without them
+  async function loadGenreChips() {
     genres = await S.loadGenres();
     window.SLC_GENRE_LABELS = Object.fromEntries(genres.map((g) => [g.id, g.label]));
     $("genre-chips").innerHTML = genres.map((g) =>
@@ -213,23 +216,34 @@
       state.genres = state.genres.includes(g) ? state.genres.filter((x) => x !== g) : [...state.genres, g];
       update();
     });
-
-    const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
-    events = await S.loadEvents();
-    for (const [k, v] of await artistsLoad) artists.set(k, v);
-    directory = await directoryLoad;
-    hasLocal = events.some((e) => S.utahActs(e, artists).length);
-    // Alphabetize without a leading "The", so The Union Event Center sits under U
-    const sortKey = (v) => v.replace(/^the\s+/i, "");
-    const venues = [...new Set(events.map((e) => e.venue_name))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-    $("venue").insertAdjacentHTML("beforeend", venues.map((v) => `<option>${S.esc(v)}</option>`).join(""));
-    // ?venue=Name (from the Venues page) opens the calendar filtered to that venue
-    const wantVenue = params.get("venue");
-    if (wantVenue && venues.includes(wantVenue)) { state.venue = wantVenue; $("venue").value = wantVenue; }
-    syncControls(); syncChips(); render();
-    details.fromHash();
-    P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
-  } catch (err) {
-    $("list").innerHTML = `<div class="empty"><strong>Shows didn't load</strong>${S.esc(err.message)}</div>`;
+    syncControls(); render();
   }
+
+  async function load() {
+    $("list").innerHTML = '<p class="empty">Loading shows…</p>';
+    loadGenreChips().catch(() => {});
+    try {
+      const artistsLoad = S.loadArtists(), directoryLoad = S.loadVenueDirectory();
+      events = await S.withRetry(S.loadEvents);
+      for (const [k, v] of await S.within(artistsLoad, new Map())) artists.set(k, v);
+      directory = await S.within(directoryLoad, null);
+      loaded = true;
+      hasLocal = events.some((e) => S.utahActs(e, artists).length);
+      // Alphabetize without a leading "The", so The Union Event Center sits under U
+      const sortKey = (v) => v.replace(/^the\s+/i, "");
+      const venues = [...new Set(events.map((e) => e.venue_name))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+      $("venue").insertAdjacentHTML("beforeend", venues.map((v) => `<option>${S.esc(v)}</option>`).join(""));
+      // ?venue=Name (from the Venues page) opens the calendar filtered to that venue
+      const wantVenue = params.get("venue");
+      if (wantVenue && venues.includes(wantVenue)) { state.venue = wantVenue; $("venue").value = wantVenue; }
+      syncControls(); syncChips(); render();
+      details.fromHash();
+      P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
+    } catch (err) {
+      if (loaded) throw err;
+      $("list").innerHTML = `<div class="empty"><strong>Shows didn't load</strong>${S.esc(err.message)}<br><button class="btn" type="button" id="retry">Try again</button></div>`;
+      $("retry").onclick = load;
+    }
+  }
+  await load();
 })();
