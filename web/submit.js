@@ -19,7 +19,7 @@
     $("form-error").hidden = true;
     $("submit-btn").textContent = SEND[kind] || SEND.single;
     $("submit-hint").textContent = kind === "question" ? "We'll reply by email."
-      : "We check every submission before it goes live.";
+      : "We check every submission before it goes live, usually within a week.";
   }
   $("chooser").addEventListener("change", showStep);
   showStep();   // the browser may restore choices after Back
@@ -103,7 +103,7 @@
       if (!res.ok) throw new Error("The calendar didn't accept that. Check the date and try again, or email the flyer instead.");
       thank(res.demo
         ? "This is the sample site, so nothing was saved. On the live site your show goes into the review queue."
-        : `Got it. ${row.title} at ${row.venue_name} is in the review queue.`);
+        : `Got it. ${row.title} at ${row.venue_name} is in the review queue.`, kind);
       gaSent(role, kind);
     } catch (err) {
       fail(err.message);
@@ -112,7 +112,22 @@
     }
   });
 
-  function thank(msg) {
+  // What happens next, for anything that ends up on the site
+  const NEXT = {
+    single: ["Once it's approved, it appears on the calendar.", "the show name and date"],
+    show_list: ["Once they're approved, your shows appear on the calendar.", "the show name and date"],
+    special_event: ["Once it's approved, it appears on the calendar.", "the event name and date"],
+    venue: ["Once it's checked, the venue is added or corrected on the Venues page.", "the venue name"],
+  };
+  function thank(msg, kind) {
+    const next = NEXT[kind], inbox = S.cfg.inboxAddress || "musicinslc@gmail.com";
+    $("thanks-next").hidden = !next;
+    if (next) {
+      $("thanks-next").innerHTML = `<h2>What happens next</h2><ul>
+        <li>We review it within a week, sooner if the show is close.</li>
+        <li>${next[0]}</li>
+        <li>Need to change something? Email <a href="mailto:${S.esc(inbox)}">${S.esc(inbox)}</a> with ${next[1]}. You don't need to submit it again.</li></ul>`;
+    }
     $("chooser").hidden = true;
     form.hidden = true;
     $("thanks").hidden = false;
@@ -181,7 +196,7 @@
       if (!res.ok) throw new Error();
       thank(res.demo ? "This is the sample site, so nothing was saved."
         : kind === "question" ? "Got it. We'll reply by email."
-        : "Got it. We'll look it over and email you if we need anything.");
+        : "Got it. We'll look it over and email you if we need anything.", kind);
       gaSent(role, kind);
     } catch {
       fail("That didn't send. ");

@@ -121,13 +121,13 @@
         <div class="sd-info">
           <p class="sd-when">${S.esc(when)}</p>
           <h2 class="sd-title" id="sd-title">${S.esc(e.title)}</h2>
-          <p class="sd-where">${S.esc(e.venue_name)}${e.city && e.city !== "Salt Lake City" ? ` <span>· ${S.esc(e.city)}</span>` : ""}</p>
+          <p class="sd-where">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</p>
           <div class="tags">${cancelled ? '<span class="tag status">Cancelled</span>' : ""}${price ? `<span class="tag price-tag${price === "Free" ? " free" : ""}">${S.esc(price)}</span>` : ""}${age ? `<span class="tag age">${S.esc(age)}</span>` : ""}${tags}</div>
           ${actRows ? `<h3 class="sd-label">On the bill</h3><ul class="sd-acts">${actRows}</ul>` : ""}
           ${e.description ? `<p class="sd-desc">${S.esc(e.description)}</p>` : ""}
           ${window.SLCPlans ? window.SLCPlans.html(e, "detail") : ""}
           <div class="sd-actions">
-            ${ticket && !cancelled ? `<a class="btn primary" href="${S.esc(ticket)}" target="_blank" rel="noopener">Tickets and info</a>` : ""}
+            ${ticket && !cancelled ? `<a class="btn primary" href="${S.esc(ticket)}" target="_blank" rel="noopener" data-out>${S.linkLabel(ticket)}</a>` : ""}
             ${cancelled ? "" : '<button class="btn" type="button" data-act="ics">Add to calendar</button>'}
             <button class="btn" type="button" data-act="share">Share</button>
           </div>

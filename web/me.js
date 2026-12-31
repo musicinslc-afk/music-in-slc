@@ -210,6 +210,7 @@
     $("taste-connect").hidden = on;
     $("taste-on").hidden = !on;
     $("lastfm-form").hidden = !T.hasLastfm();
+    $("lastfm-note").hidden = !T.hasLastfm() || on;
     if (!T.hasLastfm()) {
       $("taste-intro").textContent = "Tell us a few artists or genres you love and we'll flag the shows that fit.";
       $("manual-taste").open = true;
@@ -233,6 +234,8 @@
     $("share-url").textContent = url.replace(/^https?:\/\//, "");
     $("share-url").href = url;
     $("share-url").dataset.profile = p.handle;
+    const who = { public: "anyone can see your Maybe and Going shows", private: "no one else can see your Maybe and Going shows" };
+    $("share-note").textContent = `Anyone with your link sees your name and handle. Right now, ${who[p.visibility] || "only friends you've added back can see your Maybe and Going shows"}.`;
     $("acct-email").textContent = P.user?.email || "";
     renderFriends();
   }

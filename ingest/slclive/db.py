@@ -35,11 +35,11 @@ def _keys(row: dict) -> set[str]:
 
 def _shared_acts(ka: set[str], kb: set[str]) -> int:
     """Performers on both bills. Once one name matches exactly, a near-identical spelling of another
-    counts too ("DJ Mr White & Jamal" and "DJ Mr White & Jaimal")."""
+    counts too ("DJ Mr White & Jamal" and "DJ Mr White & Jaimal", "mrgizmoe" and "Gizmoe")."""
     shared = ka & kb
     if not shared:
         return 0
-    return len(shared) + sum(any(len(a) >= 5 and len(b) >= 5 and similar(a, b) >= 0.9 for b in kb - shared)
+    return len(shared) + sum(any(len(a) >= 5 and len(b) >= 5 and similar(a, b) >= 0.85 for b in kb - shared)
                              for a in ka - shared)
 
 

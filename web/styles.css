@@ -533,8 +533,14 @@ td.err { white-space: normal; color: var(--danger); min-width: 240px; }
 .vnext-label { font: 600 11px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
 .vshows { align-self: flex-start; font-weight: 600; font-size: 14px; color: var(--accent); text-decoration: none; }
 .vshows:hover { text-decoration: underline; }
-.vlinks { display: flex; gap: 14px; margin-top: auto; padding-top: 8px; font-size: 14px; }
-.vlinks a { color: var(--muted); }
+.vempty { margin-top: 6px; padding: 10px 12px; border: 1px dashed var(--line-strong); background: var(--bg); font-size: 14px; }
+.vempty p { margin: 0 0 2px; color: var(--muted); }
+.vempty a { display: inline-block; padding-block: 6px; font-weight: 600; color: var(--cyan); text-underline-offset: 3px; }
+.vfollow { margin-top: auto; padding-top: 8px; }
+.vfollow .btn { width: 100%; min-height: 44px; }
+.vlinks { display: flex; gap: 8px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.vlinks a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-right: 12px; color: var(--muted); text-decoration: none; }
+.vlinks svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
 .vlinks a:hover { color: var(--ink); }
 @media (max-width: 520px) {
   .venue-sort { width: 100%; justify-content: space-between; }
@@ -676,7 +682,7 @@ body::before { background: var(--bg); }
   font: 400 16px/1.25 var(--font-tape); color: var(--tape-ink); background: var(--tape);
   padding: 2px 10px; transform: rotate(-1.5deg);
 }
-.where span, .sd-where span { color: #4A3D66; font-weight: 400; }
+.where span, .sd-where span, .wwhere span { color: #4A3D66; font-weight: 400; }
 .wshow .wwhere { font-size: 14px; padding: 1px 8px; }
 .tag { background: var(--surface-2); color: var(--muted); }
 .tag.age { border-color: var(--line-strong); }
@@ -1063,3 +1069,5 @@ body {
 .invite-box p { margin: 0; }
 .invite-box .btn { min-height: 44px; }
 #retry-shows { display: block; margin-top: 10px; }
+.thanks-next h2 { margin: 18px 0 6px; font-size: 17px; }
+.thanks-next ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }

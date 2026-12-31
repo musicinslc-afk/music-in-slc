@@ -72,7 +72,8 @@
     <div class="you-step" id="account-step">
       <h3 class="you-label"><span aria-hidden="true">1</span>Your plans and friends</h3>
       <div id="acct-out" class="you-stack">
-        <p class="hint">Tap Maybe or Going on any show to keep track of it. Sign in to keep your plans on every device, see where friends are headed, and let them see yours.</p>
+        <p class="hint"><strong>Your picks are saved in this browser only.</strong> Sign in to see them on your other devices and share them with friends.</p>
+        <p class="hint">Once you sign in, friends you've added back can see your Maybe and Going shows. You can change that to everyone or just you at any time.</p>
         <form class="you-inline" id="signin-form">
           <label class="sr-only" for="signin-email">Email</label>
           <input id="signin-email" type="email" required placeholder="you@example.com" autocomplete="email">
@@ -110,6 +111,7 @@
           <button class="btn" type="button" id="share-btn">Share link</button>
         </div>
         <p class="hint">Send your link to friends. When they open it and tap Add friend, they show up here for you to add back.</p>
+        <p class="hint" id="share-note"></p>
         <div id="friends"></div>
         <p class="hint">Signed in as <span id="acct-email"></span>. <button class="linkish" type="button" id="sign-out">Sign out</button></p>
         <p class="hint"><a class="delete-link" href="delete-account.html">Delete my account</a></p>
@@ -125,6 +127,7 @@
     <div class="you-step" id="taste-step">
       <h3 class="you-label"><span aria-hidden="true">2</span>Your music</h3>
       <p class="hint" id="taste-intro">Connect your listening and we'll flag shows by artists you play, plus similar bands coming through town. Spotify and Pandora listeners can scrobble to Last.fm and use their Last.fm name.</p>
+      <p class="hint" id="lastfm-note">We read your public Last.fm profile, straight from Last.fm to this browser. Your username and listening history stay here. They aren't saved to your account or shown to anyone.</p>
       <div id="taste-connect" class="you-stack">
         <form class="you-inline" id="lastfm-form">
           <label class="sr-only" for="lastfm-user">Last.fm username</label>

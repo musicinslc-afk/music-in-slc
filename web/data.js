@@ -207,7 +207,14 @@
 
   // ---------- the venue directory, for following a venue under any of its names ----------
   const venueNorm = (s) => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "");
-  let directoryPromise;
+  let directoryPromise, directoryNow = null;
+  // The town for a card. Ticket sites file some Park City shows under Salt Lake City, so the venue's
+  // own town settles those, and fills in a show that came without one.
+  function cityLabel(e) {
+    const own = town(e.city);
+    const v = !own || own === "salt lake city" ? directoryNow?.find(e.venue_name) : null;
+    return String(v?.city || e.city || "").replace(/,?\s*\b(ut|utah)\.?\s*$/i, "").trim();
+  }
   function loadVenueDirectory() {
     directoryPromise ||= fetch("venues.json").then((r) => (r.ok ? r.json() : { venues: [] })).then((d) => {
       const byName = new Map(), bySlug = new Map();
@@ -215,7 +222,7 @@
         bySlug.set(v.slug, v);
         for (const n of [v.name, ...(v.aliases || [])]) if (!byName.has(venueNorm(n))) byName.set(venueNorm(n), v);
       }
-      return { bySlug, find: (name) => byName.get(venueNorm(name)) || null };
+      return (directoryNow = { bySlug, find: (name) => byName.get(venueNorm(name)) || null });
     }).catch(() => ({ bySlug: new Map(), find: () => null }));
     return directoryPromise;
   }
@@ -334,6 +341,16 @@
     try { const x = new URL(u); return ["http:", "https:"].includes(x.protocol) ? x.href : null; } catch { return null; }
   }
 
+  // ---------- where a show's link goes (same rules as link_label() in ingest/build_pages.py) ----------
+  const SELLERS = ["ticketmaster.com", "livenation.com", "axs.com", "24tix.com", "eventbrite.com", "seatgeek.com",
+    "ticketsauce.com", "tixr.com", "etix.com", "dice.fm", "seetickets.us", "ticketweb.com", "showclix.com",
+    "tickettailor.com", "ticketleap.com", "holdmyticket.com", "universe.com", "prekindle.com", "stubhub.com"];
+  function linkLabel(url) {
+    const u = new URL(url), host = u.hostname.replace(/^www\./, "");
+    const sells = SELLERS.some((d) => host === d || host.endsWith(`.${d}`)) || /^(tickets|tix)\./.test(host) || /\/(tickets|buy-tickets)\b/i.test(u.pathname);
+    return sells ? "Tickets" : "Event page";
+  }
+
   // A wall-clock time in Salt Lake as a Date, whichever of MST/MDT applies that day.
   const hourFmt = fmt({ hour: "numeric", hourCycle: "h23" });
   function mountainTime(day, hh, mm) {
@@ -427,7 +444,7 @@
 
   window.SLC = {
     cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, current, sampleNote, showFreshness, keepFresh, withRetry, within, loadVenues, submitShow, submitRequest,
-    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
+    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, cityLabel, linkLabel, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
     fmtNum: (d) => numFmt.format(new Date(d)), fmtLong: (d) => longFmt.format(new Date(d)),

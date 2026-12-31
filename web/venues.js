@@ -63,10 +63,22 @@
     return `<img src="${S.esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${fallback}`;
   }
 
+  // Where to look when we have nothing: the venue's calendar, then its website, then its social page
+  function emptyBox(v) {
+    const url = S.safeUrl(v.listings) || S.safeUrl(v.website) || S.safeUrl(v.social);
+    return `<div class="vempty"><p>No shows listed right now</p>${url
+      ? `<a href="${S.esc(url)}" target="_blank" rel="noopener">Check their listings ↗</a>`
+      : `<a href="submit.html">Know where they post shows? Tell us</a>`}</div>`;
+  }
+  const ICON = {
+    site: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.300 7-11.500A7 7 0 0 0 5 9.500C5 14.700 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg>',
+  };
+
   function nextLine(v) {
     if (!events) return failed ? `<p class="vnext none">Show times didn't load. <a href="venue/${encodeURIComponent(v.slug)}.html">See this venue's page</a></p>`
       : `<p class="vnext none">Loading shows…</p>`;
-    if (!v.shows.length) return `<p class="vnext none">No shows listed right now</p>`;
+    if (!v.shows.length) return emptyBox(v);
     const now = Date.now();
     const e = v.shows.find((x) => new Date(x.starts_at).getTime() >= now) || v.shows[0];
     const n = v.shows.length;
@@ -86,10 +98,10 @@
         <p class="vfacts">${facts.map(S.esc).join(" · ")}</p>
         ${where ? `<p class="vwhere">${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">${S.esc(where)}</a>` : S.esc(where)}</p>` : ""}
         ${nextLine(v)}
-        <div data-venue-slot="${S.esc(v.slug)}">${P.venueButton(v.slug)}</div>
+        <div class="vfollow" data-venue-slot="${S.esc(v.slug)}">${P.venueButton(v.slug)}</div>
         <div class="vlinks">
-          ${site ? `<a href="${S.esc(site)}" target="_blank" rel="noopener">Website</a>` : ""}
-          ${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">Map</a>` : ""}
+          ${site ? `<a href="${S.esc(site)}" target="_blank" rel="noopener">${ICON.site}Website</a>` : ""}
+          ${map ? `<a href="${S.esc(map)}" target="_blank" rel="noopener">${ICON.map}Map</a>` : ""}
         </div>
       </div>
     </article>`;

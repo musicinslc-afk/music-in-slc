@@ -124,7 +124,8 @@ class TestPages(unittest.TestCase):
         live = event(3)
         self.build([gone, old, live])
         self.assertTrue(block(self.page(gone), "application/ld+json")[0]["eventStatus"].endswith("EventCancelled"))
-        self.assertNotIn("Tickets and info", self.page(gone))
+        self.assertNotIn("data-out", self.page(gone))
+        self.assertIn("data-out>Tickets</a>", self.page(live))
         self.assertIn("This show has passed", self.page(old))
         self.assertIn('content="noindex"', self.page(old))
         self.assertEqual(block(self.page(old), "application/ld+json"), [])
@@ -191,6 +192,12 @@ class TestPages(unittest.TestCase):
         venue = (self.web / "venue" / "kilby-court.html").read_text()
         self.assertIn('data-venue-slot="kilby-court"', venue)
         self.assertIn('src="venuepage.js?v=abc12345"', venue)
+
+    def test_link_labels(self):
+        for url, label in {"https://www.ticketmaster.com/event/1": "Tickets", "https://slc.ticketsauce.com/e/x": "Tickets",
+                           "https://tickets.example.com/e/1": "Tickets", "https://ma.to/event/x": "Event page",
+                           "https://notaxs.com/x": "Event page", "https://www.facebook.com/events/1": "Event page"}.items():
+            self.assertEqual(bp.link_label(url), label, url)
 
     def test_labels_match_the_site(self):
         self.assertEqual(bp.price_label({"price_min": 0}), "Free")

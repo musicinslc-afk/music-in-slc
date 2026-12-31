@@ -29,7 +29,7 @@
       <div class="show-main">
         <h3 class="title"><a href="#show-${id}" data-show="${id}">${S.esc(e.title)}</a></h3>
         ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
-        <div class="where">${S.esc(e.venue_name)}${e.city && e.city !== "Salt Lake City" ? ` <span>· ${S.esc(e.city)}</span>` : ""}</div>
+        <div class="where">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</div>
         ${D.cardLinks(e, artists)}
         <div class="tags">${local.length ? S.utahBadge(local) : ""}${cancelled ? '<span class="tag status">Cancelled</span>' : ""}${age}${tags}</div>
         ${e._match ? `<div class="match">${S.esc(e._match.reason)}</div>` : ""}
@@ -38,7 +38,7 @@
       </div>
       <div class="show-side">
         ${price ? `<span class="price${price === "Free" ? " free" : ""}">${S.esc(price)}</span>` : ""}
-        ${url && !cancelled ? `<a class="btn primary" href="${S.esc(url)}" target="_blank" rel="noopener">Tickets</a>` : ""}
+        ${url && !cancelled ? `<a class="btn primary" href="${S.esc(url)}" target="_blank" rel="noopener" data-out>${S.linkLabel(url)}</a>` : ""}
       </div>
     </article>`;
   }
