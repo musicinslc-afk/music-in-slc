@@ -7,7 +7,8 @@
   let venues = [];
   let onlyFollowing = false;
   const followedSlugs = () => new Set(P.followedVenues().map((v) => v.slug));
-  const upcoming = new Map();   // venue name -> shows from now on, soonest first
+  let events = null;            // null until the shows load, so a failed load is never shown as "no shows"
+  let upcoming = new Map();     // venue name -> shows on the calendar, soonest first
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
 
@@ -25,7 +26,7 @@
   const norm = (s) => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "");
   const capLabel = (n) => (n >= 10000 ? `${Math.round(n / 1000)},000` : n.toLocaleString("en-US"));
   const sizeWord = (n) => (!n ? "" : n < 300 ? "Small room" : n < 1500 ? "Mid-size" : n < 6000 ? "Large" : "Arena-size");
-  const weekEnd = S.addDays(S.dayKey(Date.now()), 6);
+  const weekEnd = () => S.addDays(S.dayKey(Date.now()), 6);
   const dateFmt = new Intl.DateTimeFormat("en-US", { timeZone: S.TZ, weekday: "short", month: "short", day: "numeric" });
 
   function showsFor(v) {
@@ -40,7 +41,7 @@
     if (state.kind && groupOf(v.kind) !== state.kind) return false;
     if (onlyFollowing && !followedSlugs().has(v.slug)) return false;
     if (state.allAges && v.age_policy !== "all_ages") return false;
-    if (state.active && !v.shows.some((e) => S.dayKey(e.starts_at) <= weekEnd)) return false;
+    if (state.active && events && !v.shows.some((e) => S.dayKey(e.starts_at) <= weekEnd())) return false;
     if (state.q) {
       const hay = `${v.name} ${(v.aliases || []).join(" ")} ${v.kind || ""} ${v.address || ""} ${v.city || ""}`.toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
@@ -63,8 +64,11 @@
   }
 
   function nextLine(v) {
+    if (!events) return failed ? `<p class="vnext none">Show times didn't load. <a href="venue/${encodeURIComponent(v.slug)}.html">See this venue's page</a></p>`
+      : `<p class="vnext none">Loading shows…</p>`;
     if (!v.shows.length) return `<p class="vnext none">No shows listed right now</p>`;
-    const e = v.shows[0];
+    const now = Date.now();
+    const e = v.shows.find((x) => new Date(x.starts_at).getTime() >= now) || v.shows[0];
     const n = v.shows.length;
     return `<p class="vnext"><span class="vnext-label">Next</span> ${S.esc(dateFmt.format(new Date(e.starts_at)))}, ${S.esc(S.timeLabel(e.starts_at))}: ${S.esc(e.title)}</p>
       <a class="vshows" href="./?venue=${encodeURIComponent(e.venue_name)}">${n} upcoming show${n === 1 ? "" : "s"} →</a>`;
@@ -95,6 +99,7 @@
     S.store.set(PREFS, { sort: state.sort, areas: state.areas, allAges: state.allAges, kind: state.kind });
     document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === state.kind)));
     $("v-allages").setAttribute("aria-pressed", String(state.allAges));
+    $("v-active").disabled = !events;
     $("v-active").setAttribute("aria-pressed", String(state.active));
     $("v-following").hidden = !followedSlugs().size && !onlyFollowing;
     $("v-following").setAttribute("aria-pressed", String(onlyFollowing));
@@ -122,25 +127,56 @@
     if (onlyFollowing) render(); else $("v-following").hidden = !followedSlugs().size;
   });
 
-  try {
-    const [data, events] = await Promise.all([
-      fetch("venues.json").then((r) => { if (!r.ok) throw new Error(`venues.json (${r.status})`); return r.json(); }),
-      S.loadEvents().catch(() => []),
-    ]);
-    const now = new Date().toISOString();
+  const PLACES = "Salt Lake County, Park City, Utah County and Ogden";
+  let failed = false;
+
+  // Counts every show on the calendar, including those at rooms not in this directory,
+  // so this number and the calendar's own count agree
+  function useEvents(list) {
+    events = S.current(list);
+    upcoming = new Map();
     for (const e of events) {
-      if (e.status === "cancelled" || e.starts_at < now) continue;
+      if (e.status === "cancelled") continue;
       if (!upcoming.has(e.venue_name)) upcoming.set(e.venue_name, []);
       upcoming.get(e.venue_name).push(e);
     }
-    venues = data.venues.map((v) => ({ ...v, shows: showsFor(v) }));
+    venues = venues.map((v) => ({ ...v, shows: showsFor(v) }));
+    const total = [...upcoming.values()].reduce((n, l) => n + l.length, 0);
+    $("venue-sub").textContent = `${venues.length} rooms in ${PLACES} · ${total.toLocaleString("en-US")} shows on the calendar`;
+    S.showFreshness($("freshness"), events);
+    render();
+  }
+
+  async function loadShows() {
+    failed = false;
+    try {
+      useEvents(await S.withRetry(S.loadEvents));
+    } catch (err) {
+      console.error(err);
+      failed = true;
+      $("venue-sub").innerHTML = `${venues.length} rooms in ${PLACES}. Show times didn't load. <button class="btn" type="button" id="retry-shows">Try again</button>`;
+      $("retry-shows").onclick = () => { $("retry-shows").disabled = true; loadShows(); };
+      render();
+    }
+  }
+
+  try {
+    const data = await S.withRetry(() => fetch("venues.json").then((r) => {
+      if (!r.ok) throw new Error(`The venue list isn't available (${r.status}).`);
+      return r.json();
+    }));
+    venues = data.venues.map((v) => ({ ...v, shows: [] }));
+    $("venue-sub").textContent = `${venues.length} rooms in ${PLACES}`;
     const present = new Set(venues.map((v) => groupOf(v.kind)));
     $("vkinds").innerHTML = `<button class="chip" type="button" data-kind="">All</button>` +
       GROUPS.filter(([g]) => present.has(g)).map(([g]) => `<button class="chip" type="button" data-kind="${S.esc(g)}">${S.esc(g)}</button>`).join("");
     document.querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { state.kind = b.dataset.kind; render(); });
-    const total = venues.reduce((n, v) => n + v.shows.length, 0);
-    $("venue-sub").textContent = `${venues.length} rooms in Salt Lake County, Park City, Utah County and Ogden · ${total.toLocaleString("en-US")} shows coming up`;
     render();
+    await loadShows();
+    S.keepFresh({
+      redraw: () => { if (events) useEvents(events); },
+      reload: async () => { const list = await S.withRetry(S.loadEvents); failed = false; useEvents(list); },
+    });
     await P.start().catch((err) => console.error(err));
     render();
   } catch (err) {

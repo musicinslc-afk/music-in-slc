@@ -74,7 +74,7 @@
     }
     bar.hidden = false;
     bar.textContent = savedAt
-      ? `You're offline. Showing shows saved ${savedLabel(savedAt)}.`
+      ? `${offline ? "You're offline." : "We couldn't reach the latest listings."} Showing shows saved ${savedLabel(savedAt)}.`
       : "You're offline. Some things may not load until you reconnect.";
   }
   window.addEventListener("slc:saved-data", (e) => { savedAt = e.detail || null; renderBar(); });
