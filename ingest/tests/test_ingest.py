@@ -487,6 +487,58 @@ class TestStateRoom(unittest.TestCase):
         self.assertEqual(show.status, "pending")
         self.assertEqual(self.shows["Powder Blue Ween Tribute"].venue_name, "The State Room")
 
+    PAGE = """<!--<div class="tsrevent-info"><span>Show</span>5PM</div>-->
+<dl class="dp-description dp-field-time-doors"><dt class="dp-description__label">Doors</dt>
+<dd class="dp-description__description">
+\t\t7PM\t</dd></dl>
+<dl class="dp-description dp-field-time-music"><dt class="dp-description__label">Show</dt>
+<dd class="dp-description__description">8 pm</dd></dl>"""
+
+    def test_show_page_times(self):
+        from unittest import mock
+        from datetime import time
+        self.assertEqual(stateroom.page_times(self.PAGE), (time(19), time(20)))
+        self.assertEqual(stateroom.page_times("<p>No event found.</p>"), (None, None))
+        shows = list(self.shows.values())
+        page = type("R", (), {"text": self.PAGE})()
+        with mock.patch.object(stateroom.fetch, "get", lambda url: page):
+            stateroom.use_page_times(shows)
+        ween = self.shows["Powder Blue Ween Tribute"]
+        self.assertEqual((ween.doors_at, ween.starts_at),
+                         (datetime(2099, 10, 23, 19, 0, tzinfo=TZ), datetime(2099, 10, 23, 20, 0, tzinfo=TZ)))
+        self.assertTrue(ween.time_confirmed)
+        self.assertFalse(self.shows["#IMOMSOHARD"].time_confirmed)     # waits for review: page not read
+        self.assertNotIn("time_confirmed", ween.to_row())
+
+    def test_lotus_listed_at_two_times_becomes_one(self):
+        """January 2027: the calendar moved Lotus from 8pm to 6pm, which made a second listing."""
+        page = "https://thestateroompresents.com/state-room-presents/lotus"
+        base = {"venue_name": "The Commonwealth Room", "city": "South Salt Lake", "status": "published", "artists": ["Lotus"]}
+        db = DB(dry_run=True)
+        db._existing = {
+            "commonwealth-room|2027-01-26|lotus": {**base, "id": "8pm", "title": "Lotus - 21+",
+                "starts_at": "2027-01-27T03:00:00+00:00", "sources": ["stateroom", "ticketmaster"],
+                "ticket_url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7KGV", "source_url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7KGV"},
+            "commonwealth-room|2027-01-26|lotus~lotus": {**base, "id": "6pm", "title": "Lotus",
+                "starts_at": "2027-01-27T01:00:00+00:00", "sources": ["stateroom"], "ticket_url": page, "source_url": page}}
+        show = resolve(Show(title="Lotus", starts_at=datetime(2027, 1, 26, 20, 0, tzinfo=TZ), venue_name="The Commonwealth Room",
+                            doors_at=datetime(2027, 1, 26, 19, 0, tzinfo=TZ), ticket_url=page, source_url=page,
+                            source="stateroom", time_confirmed=True), load_venues())
+        self.assertEqual(db.upsert_show(show), "updated")
+        self.assertEqual({r["id"]: datetime.fromisoformat(r["starts_at"]).astimezone(TZ).hour for r in db._existing.values()},
+                         {"8pm": 20, "6pm": 20})
+        db.dry_run, gone = False, []
+        db._get, db._post, db._patch = (lambda *a, **k: []), (lambda *a, **k: []), (lambda *a, **k: None)
+        db.s = type("S", (), {"delete": lambda self, url, params, **k: gone.append(params["id"]) or type("R", (), {"status_code": 204})()})()
+        self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertEqual(gone, ["eq.6pm"])
+
+    def test_same_page_is_one_show_whatever_the_name(self):
+        page = "https://thestateroompresents.com/state-room-presents/moe-3"
+        a = {"title": "moe.", "starts_at": "2027-04-04T01:00:00+00:00", "source_url": "https://krcl.org/events/", "ticket_url": page}
+        self.assertTrue(same_show(a, {"title": "moe. (Night 1)", "starts_at": "2027-04-04T02:00:00+00:00", "source_url": page}))
+        self.assertFalse(same_show({**a, "ticket_url": None}, {"title": "Another Act", "starts_at": a["starts_at"], "source_url": page}))
+
     def test_eccles_waits_for_review_and_cancelled_is_marked(self):
         self.assertEqual(self.shows["#IMOMSOHARD"].status, "pending")
         self.assertEqual(self.shows["Pigeons Playing Ping Pong"].status, "published")

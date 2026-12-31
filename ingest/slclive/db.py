@@ -91,7 +91,8 @@ _GENERIC = {"music", "live music", "friends", "special guests", "guests", "more"
             "drum", "folk", "country", "soul", "funk", "punk", "metal", "comedy", "karaoke", "open mic", "dinner",
             "drinks", "dancing", "food", "poetry", "bluegrass", "acoustic", "local bands", "dj", "djs"}
 # Pages that sell or describe one event. A venue's calendar page or home page proves nothing.
-_EVENT_PAGE = re.compile(r"^(?:24tix\.com/events/|ma\.to/event/|ticketmaster\.com/(?:.+/)?event/|eventbrite\.com/e/)[^/]+$", re.I)
+_EVENT_PAGE = re.compile(r"^(?:24tix\.com/events/|ma\.to/event/|ticketmaster\.com/(?:.+/)?event/|eventbrite\.com/e/"
+                         r"|thestateroompresents\.com/state-room-presents/)[^/]+$", re.I)
 
 
 def _words(text: Optional[str]) -> str:
@@ -375,6 +376,11 @@ class DB:
         incoming = {"fingerprint": show.fingerprint, "title": show.title, "artists": show.artists,
                     "starts_at": show.starts_at, "description": show.description,
                     "ticket_url": show.ticket_url, "source_url": show.source_url}
+        # The listing for this very page comes first, so a corrected time reaches it
+        if show.time_confirmed:
+            for fp, row in existing.items():
+                if _night(fp) == night and _event_pages(incoming) & _event_pages(row):
+                    return row
         same = existing.get(show.fingerprint)
         if same and same_show(incoming, {**same, "fingerprint": show.fingerprint}):
             return same
@@ -585,6 +591,11 @@ class DB:
                 changes[k] = row[k]
         if _untimed(match) and not _untimed(row):
             changes["starts_at"] = row["starts_at"]
+        if show.time_confirmed:
+            if _minutes_apart(match.get("starts_at"), row["starts_at"]):
+                changes["starts_at"] = row["starts_at"]
+            if row.get("doors_at") and (not match.get("doors_at") or _minutes_apart(match["doors_at"], row["doors_at"])):
+                changes["doors_at"] = row["doors_at"]
         # A full description replaces a cut-off teaser
         if (row.get("description") and _truncated(match.get("description"))
                 and not _truncated(row["description"])):
