@@ -1191,6 +1191,44 @@ class TestRenamedDuplicates(unittest.TestCase):
         self.assertFalse(same_show(self.row("Jazz and Blues"), self.row("Rhea Vance", desc="A night of jazz and blues")))
         self.assertFalse(same_show(self.row("CAMO", url=self.TIX + "abc"), self.row("CAMO", "2026-12-31 22:00", url=self.TIX + "abc")))
 
+    def test_new_years_eve_2026_pairs(self):
+        """Real pairs that were both on the calendar on December 31, 2026."""
+        self.assertTrue(same_show(
+            self.row("New Year's Eve Karaoke with DJ Mr White & Jamal", artists=["DJ Mr White", "Jamal"]),
+            self.row("Happy New Year @ Piper Down: $100 Karaoke Contest, Midnight Toast hosted by DJ Mr White & Jaimal",
+                     artists=["DJ Mr White", "Jaimal"])))
+        self.assertTrue(same_show(
+            self.row("New Year\u2019s Eve with Dillon Francis", artists=["New Year\u2019s Eve", "Dillon Francis"]),
+            self.row("Dillon Francis, Miles Cannon B2B Boomsayer", artists=["Dillon Francis", "Miles Cannon", "Boomsayer"])))
+        self.assertTrue(same_show(self.row("New Years Eve House Party IV", "2026-12-31 20:00"),
+                                  self.row("HOUSE PARTY IV - NEW YEAR'S EVE", "2026-12-31 21:00")))
+
+    def test_moved_show_is_filed_at_its_new_venue(self):
+        def at(venue, title="Josh Baker: SLC NYE 12/31 - Ages 18+", when="2026-12-31 19:00"):
+            return resolve(Show(title=title, artists=["Josh Baker"], starts_at=parse_dt(when), venue_name=venue, source="ticketmaster"))
+        self.assertEqual(at("The Complex").venue_slug, "secret-warehouse")
+        self.assertEqual(at("The Complex", when="2027-03-01 19:00").venue_slug, "the-complex")
+
+        db = DB(dry_run=True)
+        db.dry_run = False
+        base = {"starts_at": "2027-01-01T02:00:00+00:00", "city": "Salt Lake City", "status": "published", "artists": ["Josh Baker"]}
+        db._existing = {
+            "the-complex|2026-12-31|joshbaker": {**base, "id": "old", "title": "Josh Baker: SLC NYE", "venue_name": "The Complex",
+                                                 "sources": ["ticketmaster"], "fingerprint": "the-complex|2026-12-31|joshbaker"},
+            "secret-warehouse|2026-12-31|joshbaker": {**base, "id": "new", "title": "Josh Baker, Tommy Phillips", "venue_name": "Secret Warehouse",
+                                                      "sources": ["email"], "fingerprint": "secret-warehouse|2026-12-31|joshbaker"}}
+        with mock.patch.object(db, "_absorb") as absorb:
+            self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
+        self.assertEqual([r["id"] for r in absorb.call_args.args], ["new", "old"])
+
+    def test_holiday_nights_with_different_acts_stay_apart(self):
+        a = self.row("New Year's Eve with Rhea Vance", artists=["New Year's Eve", "Rhea Vance"])
+        self.assertFalse(same_show(a, self.row("Moss Lantern, Junebug", artists=["Moss Lantern", "Junebug"])))
+        self.assertFalse(same_show(a, self.row("NYE: Moss Lantern", artists=["New Year's Eve", "Moss Lantern"])))
+        # One resident DJ on two bills, with different guests
+        self.assertFalse(same_show(self.row("Winter Formal", artists=["DJ Mr White", "Rhea Vance"]),
+                                   self.row("Karaoke Contest", artists=["DJ Mr White", "Junebug"])))
+
     def test_check_sees_what_the_merge_misses(self):
         from slclive import quality
         rows = [self.row("Rhea Vance"), self.row("Winter Formal"), self.row("Late Set", "2026-12-31 22:30")]
