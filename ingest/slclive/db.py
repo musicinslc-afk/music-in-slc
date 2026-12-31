@@ -15,7 +15,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, moved_to, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, moved_to, similar, start_after_doors, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -551,8 +551,9 @@ class DB:
         return cleared
 
     def tidy_stored(self) -> tuple[int, int]:
-        """Fix listings stored before a cleaning rule existed: decode HTML codes left in names, and take
-        ticket products (season tickets, waitlists) off the calendar. Returns (names fixed, products removed)."""
+        """Fix listings stored before a cleaning rule existed: decode HTML codes left in names, move
+        a start listed before its doors to the door time, and take ticket products (season tickets, waitlists)
+        off the calendar. Returns (listings fixed, products removed)."""
         fixed = removed = 0
         for row in self._load_existing().values():
             if "id" not in row or row.get("status") not in ("published", "pending"):
@@ -563,7 +564,17 @@ class DB:
                             {"status": "rejected", "review_notes": "Filtered automatically: not a show"})
                 row["status"] = "rejected"
                 removed += 1
-            elif unescape(title) != title or any(unescape(a) != a for a in artists):
+                continue
+            try:
+                starts, doors = (datetime.fromisoformat(row[k]) if row.get(k) else None for k in ("starts_at", "doors_at"))
+            except (TypeError, ValueError):
+                starts = doors = None
+            if starts and start_after_doors(starts, doors):
+                changes = {"starts_at": row["doors_at"], "doors_at": None}
+                self._patch("events", {"id": row["id"]}, changes)
+                row.update(changes)
+                fixed += 1
+            if unescape(title) != title or any(unescape(a) != a for a in artists):
                 changes = {"title": clean(title), "artists": [clean(a) for a in artists]}
                 self._patch("events", {"id": row["id"]}, changes)
                 row.update(changes)
