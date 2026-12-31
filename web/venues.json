@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T12:34-07:00",
+ "updated": "2026-12-31T12:50-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -154,7 +154,7 @@
    "website": "https://www.thebeehiveslc.com/",
    "listings": null,
    "social": null,
-   "image": null,
+   "image": "https://www.thebeehiveslc.com/wp-content/uploads/2017/12/cropped-beehivelogo.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Beehive%2C+666+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -307,7 +307,7 @@
    "website": "https://www.thecabinparkcity.com/",
    "listings": "https://www.tixr.com/groups/thecabinparkcity",
    "social": null,
-   "image": null,
+   "image": "https://static1.squarespace.com/static/53d2a91ae4b02f566edfb156/t/5cb767704785d35a3af4c205/1555523441430/rsz_cabin_logo.jpg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Cabin%2C+427+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -406,7 +406,7 @@
    "website": "https://www.cs1893.com/",
    "listings": null,
    "social": "https://www.instagram.com/churchandstate1893/",
-   "image": null,
+   "image": "https://static1.squarespace.com/static/64c7e3d8ff09f7588bb4feed/t/676379956ef4b36d08983ca1/1734572437075/C%26S+2025+assets-01.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Church+%26+State%2C+370+S+300+E%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -2108,7 +2108,7 @@
    "website": "https://www.sandyamp.com/",
    "listings": null,
    "social": null,
-   "image": null,
+   "image": "https://cpnotify.blob.core.windows.net/70e76b63-48ff-450c-ab84-68508420d486/Sandy_BackToHomeReverse_c799df72-1a2b-4fb7-ae5d-b1139ce52354.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Sandy+Amphitheater%2C+1245+E+9400+S%2C+Sandy%2C+UT"
   },
   {
