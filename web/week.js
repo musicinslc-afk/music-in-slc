@@ -57,7 +57,7 @@
       <div class="wtime">${S.esc(S.timeLabel(e.starts_at))}${cancelled ? " · Cancelled" : ""}</div>
       <h3 class="wtitle">${title}</h3>
       ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
-      <div class="wwhere">${S.esc(e.venue_name)}</div>
+      <div class="wwhere">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</div>
       ${S.utahActs(e, artists).length ? S.utahBadge(S.utahActs(e, artists)) : ""}
       ${D.cardLinks(e, artists)}
       ${price || age ? `<div class="wmeta">${price ? `<span class="${price === "Free" ? "free" : ""}">${S.esc(price)}</span>` : ""}${price && age ? "<span>·</span>" : ""}${age ? `<span>${S.esc(age)}</span>` : ""}</div>` : ""}

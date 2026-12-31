@@ -1200,6 +1200,9 @@ class TestRenamedDuplicates(unittest.TestCase):
         self.assertTrue(same_show(
             self.row("New Year\u2019s Eve with Dillon Francis", artists=["New Year\u2019s Eve", "Dillon Francis"]),
             self.row("Dillon Francis, Miles Cannon B2B Boomsayer", artists=["Dillon Francis", "Miles Cannon", "Boomsayer"])))
+        self.assertTrue(same_show(
+            self.row("FERVOR NYE: Dollboysticky, mrgizmoe, dannyelviss", artists=["Dollboysticky", "mrgizmoe", "dannyelviss"]),
+            self.row("Dani, Dollboysticky, Gizmoe", artists=["Dani", "Dollboysticky", "Gizmoe"])))
         self.assertTrue(same_show(self.row("New Years Eve House Party IV", "2026-12-31 20:00"),
                                   self.row("HOUSE PARTY IV - NEW YEAR'S EVE", "2026-12-31 21:00")))
 

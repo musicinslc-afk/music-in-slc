@@ -126,7 +126,6 @@ main > .demo-note { margin-top: 20px; }
 }
 
 /* ---------- filters ---------- */
-.filters { display: grid; gap: 12px; padding-block: 18px; }
 .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .filter-label {
   font: 600 11px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
@@ -144,7 +143,6 @@ main > .demo-note { margin-top: 20px; }
 .chip:hover { border-color: var(--muted); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip.lake[aria-pressed="true"] { background: var(--lake); border-color: var(--lake); color: var(--surface); }
-.genre-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 0; min-width: 0; }
 .count { font: 500 13px var(--font-mono); color: var(--muted); margin-left: auto; }
 .date-range { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .date-input { padding: 6px 12px; font-size: 14px; min-height: 34px; }
@@ -533,8 +531,14 @@ td.err { white-space: normal; color: var(--danger); min-width: 240px; }
 .vnext-label { font: 600 11px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
 .vshows { align-self: flex-start; font-weight: 600; font-size: 14px; color: var(--accent); text-decoration: none; }
 .vshows:hover { text-decoration: underline; }
-.vlinks { display: flex; gap: 14px; margin-top: auto; padding-top: 8px; font-size: 14px; }
-.vlinks a { color: var(--muted); }
+.vempty { margin-top: 6px; padding: 10px 12px; border: 1px dashed var(--line-strong); background: var(--bg); font-size: 14px; }
+.vempty p { margin: 0 0 2px; color: var(--muted); }
+.vempty a { display: inline-block; padding-block: 6px; font-weight: 600; color: var(--cyan); text-underline-offset: 3px; }
+.vfollow { margin-top: auto; padding-top: 8px; }
+.vfollow .btn { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
+.vlinks { display: flex; gap: 8px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.vlinks a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-right: 12px; color: var(--muted); text-decoration: none; }
+.vlinks svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
 .vlinks a:hover { color: var(--ink); }
 @media (max-width: 520px) {
   .venue-sort { width: 100%; justify-content: space-between; }
@@ -676,7 +680,7 @@ body::before { background: var(--bg); }
   font: 400 16px/1.25 var(--font-tape); color: var(--tape-ink); background: var(--tape);
   padding: 2px 10px; transform: rotate(-1.5deg);
 }
-.where span, .sd-where span { color: #4A3D66; font-weight: 400; }
+.where span, .sd-where span, .wwhere span { color: #4A3D66; font-weight: 400; }
 .wshow .wwhere { font-size: 14px; padding: 1px 8px; }
 .tag { background: var(--surface-2); color: var(--muted); }
 .tag.age { border-color: var(--line-strong); }
@@ -749,15 +753,15 @@ form.card, .card { background: var(--surface); border: 1px solid var(--line); }
 
 /* ---------- phones: crisp type, one tidy header, no stray wrapping ---------- */
 @media (max-width: 640px) {
-  /* Header: wordmark and Submit on the first row, the four sections evenly across the second */
+  /* Header: wordmark and Submit on the first row, the three sections evenly across the second */
   .site-header .wrap {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; padding-block: 10px 6px;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px 0; padding-block: 10px 6px;
   }
-  .wordmark { grid-column: 1 / 4; grid-row: 1; }
+  .wordmark { grid-column: 1 / 8; grid-row: 1; }
   .nav { display: contents; }
-  .nav a { grid-row: 2; text-align: center; padding: 10px 2px; font-size: 13px; white-space: nowrap; }
+  .nav a { grid-row: 2; grid-column: span 4; text-align: center; padding: 10px 2px; font-size: 13px; white-space: nowrap; }
   .nav a.cta {
-    grid-row: 1; grid-column: 3 / 5; justify-self: end; align-self: center; margin: 0 4px 0 0;
+    grid-row: 1; grid-column: 7 / 13; justify-self: end; align-self: center; margin: 0 4px 0 0;
     padding: 10px 12px; box-shadow: -2px -2px 0 var(--magenta), 2px 2px 0 var(--cyan);
   }
   .wordmark .wm-slc { text-shadow: none; }
@@ -778,17 +782,10 @@ form.card, .card { background: var(--surface); border: 1px solid var(--line); }
   .title { font-size: 21px; line-height: 1.08; }
   .show-side { align-self: start; }
 
-  /* Genres scroll sideways in one row instead of stacking eight rows of buttons */
-  .genre-chips {
-    flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-    margin-right: calc(-1 * var(--gutter-r)); padding-right: var(--gutter-r);
-  }
-  .genre-chips::-webkit-scrollbar { display: none; }
   .chip { min-height: 40px; padding: 0 12px; }
 }
 
 /* The filter block never grows past the screen: a long venue name in the dropdown used to widen the whole page */
-.filters { grid-template-columns: minmax(0, 1fr); }
 .filter-row { min-width: 0; }
 .select { min-width: 0; text-overflow: ellipsis; }
 .wordmark .wm-in, .wordmark .wm-slc { color: var(--ink); }
@@ -797,12 +794,6 @@ form.card, .card { background: var(--surface); border: 1px solid var(--line); }
   .select { flex: 1 1 100%; }
 }
 @media (max-width: 640px) {
-  #when-row {
-    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-    margin-right: calc(-1 * var(--gutter-r)); padding-right: var(--gutter-r);
-  }
-  #when-row::-webkit-scrollbar { display: none; }
-  #when-row > * { flex: none; }
   .chip { font-size: 12px; letter-spacing: 0.04em; gap: 7px; }
 }
 
@@ -1015,16 +1006,8 @@ body {
   .showpage .sd-art img.sd-img { max-height: 70vh; }
 }
 
-/* ---------- quick filters ---------- */
-.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 560px; padding-top: 18px; }
-.quick .chip { display: flex; align-items: center; justify-content: center; min-height: 46px; }
-@media (max-width: 640px) {
-  .quick .chip { padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0; }
-}
-
 /* Areas: SLC, Ogden, Park City, Utah County */
 .areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; padding-block: 0 12px; }
-.quick + .areas { padding-block: 8px 0; }
 .areas .chip { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 6px; white-space: nowrap; }
 @media (max-width: 640px) {
   .areas { grid-template-columns: 2fr 2.4fr 3.2fr 3.8fr; gap: 6px; }
@@ -1063,3 +1046,57 @@ body {
 .invite-box p { margin: 0; }
 .invite-box .btn { min-height: 44px; }
 #retry-shows { display: block; margin-top: 10px; }
+.thanks-next h2 { margin: 18px 0 6px; font-size: 17px; }
+.thanks-next ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+/* ---------- list or week, and finding shows ---------- */
+.view-switch { display: inline-grid; grid-template-columns: 1fr 1fr; margin-top: 18px; border: 1px solid var(--line-strong); }
+.view-switch a { min-width: 96px; min-height: 44px; display: grid; place-items: center; padding: 0 16px; color: var(--muted); font-weight: 700; font-size: 14px; text-decoration: none; }
+.view-switch a:hover { color: var(--ink); }
+.view-switch a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.view-switch + .week-head { padding-top: 16px; }
+.finder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 12px 4px; }
+.finder-row { display: flex; gap: 8px; }
+.finder-row .search { flex: 1 1 0; min-width: 0; }
+.filters-btn { min-height: 44px; flex: none; white-space: nowrap; }
+.filters-btn.on, .filters-btn[aria-expanded="true"] { border-color: var(--cyan); color: var(--cyan); }
+.when-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.when-row .chip { min-height: 44px; }
+.chip .lead { margin-right: -7px; }
+.when-row .date-range { flex-wrap: nowrap; min-width: 0; max-width: 100%; }
+.date-range[hidden] { display: none; }
+.when-row .date-input { min-height: 44px; flex: 0 1 auto; }
+.chip-set { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; flex: 1 1 0; }
+.filter-panel { display: none; gap: 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line-strong); }
+.filter-panel.open { display: grid; }
+.filter-panel .filter-row { flex-wrap: nowrap; align-items: flex-start; }
+.filter-panel .filter-label { flex: 0 0 64px; padding-top: 13px; }
+.filter-panel .areas { flex: 1 1 0; padding: 0; }
+.filter-panel .select { background: var(--bg); }
+.filter-foot { display: flex; justify-content: space-between; gap: 8px; }
+.filter-foot .btn { min-height: 46px; }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.active-filters[hidden] { display: none; }
+.chip-x { min-height: 40px; padding: 0 12px; border: 1px solid var(--cyan); background: var(--lake-soft); color: var(--ink); font: 600 13px var(--font-body); cursor: pointer; }
+.chip-x span { margin-left: 4px; color: var(--cyan); }
+.finder-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.finder-foot .freshness { margin: 0; }
+.finder-foot .count { flex: none; scroll-margin-top: 12px; }
+@media (max-width: 899px) {
+  .filter-panel .filter-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .filter-panel .filter-label { flex: none; padding-top: 0; }
+  .filter-panel .select, .filter-panel .chip-set, .filter-panel .areas { flex: none; width: 100%; max-width: none; }
+  .filter-panel .chip { min-height: 44px; }
+  .filter-foot { position: sticky; bottom: 0; margin: 0 -14px -14px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line-strong); }
+}
+@media (max-width: 640px) { .view-switch { display: grid; } 
+  .when-row { gap: 6px; }
+  .when-row .chip { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 11.5px; }
+  .when-row .chip::before, .when-row .lead { display: none; }
+}
+@media (max-width: 374px) { .areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Wide screens have room for every filter, so they stay open and don't need the button or the summary */
+@media (min-width: 900px) {
+  .filter-panel { display: grid; }
+  .filters-btn, .active-filters, #filters-done { display: none; }
+}
