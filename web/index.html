@@ -72,60 +72,82 @@
 
 <main class="wrap">
 
-  <nav class="view-switch" aria-label="Calendar view">
-    <a href="./" aria-current="page">List</a>
-    <a href="week.html">Week</a>
-  </nav>
+  <div class="intent" id="intent" role="group" aria-label="Quick filters">
+    <div class="intent-scroll">
+      <button class="chip" type="button" data-when="tonight" aria-pressed="false">Tonight</button>
+      <button class="chip" type="button" data-when="weekend" aria-pressed="false" aria-label="This weekend">Weekend</button>
+      <button class="chip" type="button" id="f-free" data-filter="free" aria-pressed="false">Free</button>
+      <button class="chip" type="button" id="f-allages" data-filter="all_ages" aria-pressed="false">All ages</button>
+      <button class="chip" type="button" id="f-local" data-filter="utah_bands" aria-pressed="false" hidden>Utah bands</button>
+    </div>
+    <button class="btn filters-btn" type="button" id="filters-btn" aria-haspopup="dialog">Filters</button>
+  </div>
 
   <section class="finder" aria-label="Find shows">
     <div class="finder-row">
       <label class="sr-only" for="q">Search shows</label>
-      <input class="search" id="q" type="search" placeholder="Search artists, venues…" autocomplete="off">
-      <button class="btn filters-btn" type="button" id="filters-btn" aria-expanded="false" aria-controls="filter-panel">Filters</button>
+      <input class="search" id="q" type="search" placeholder="Search artist or venue…" autocomplete="off">
+      <button class="btn" type="button" id="f-reset" hidden>Reset</button>
     </div>
-    <div class="when-row" id="when-row" role="group" aria-label="When">
-      <span class="date-range" id="date-range" hidden>
-        <label class="sr-only" for="date-from">From</label>
-        <input class="select date-input" id="date-from" type="date">
-        <span class="date-sep">to</span>
-        <label class="sr-only" for="date-to">To</label>
-        <input class="select date-input" id="date-to" type="date">
-      </span>
-    </div>
-    <div class="filter-panel" id="filter-panel" role="group" aria-label="Filters">
-      <div class="filter-row">
-        <span class="filter-label" id="lab-area">Area</span>
-        <div class="areas" id="areas" role="group" aria-labelledby="lab-area"></div>
-      </div>
-      <div class="filter-row">
-        <label class="filter-label" for="venue">Venue</label>
-        <select class="select" id="venue"><option value="">All venues</option></select>
-      </div>
-      <div class="filter-row">
-        <span class="filter-label" id="lab-show">Show</span>
-        <div class="chip-set" role="group" aria-labelledby="lab-show">
-          <button class="chip" type="button" id="f-free" data-filter="free" aria-pressed="false">Free</button>
-          <button class="chip" type="button" id="f-allages" data-filter="all_ages" aria-pressed="false">All ages</button>
-          <button class="chip" type="button" id="f-local" data-filter="utah_bands" aria-pressed="false" hidden>Utah bands</button>
-          <button class="chip lake" type="button" id="only-venues" data-filter="my_venues" aria-pressed="false" hidden>My venues</button>
-          <button class="chip lake" type="button" id="only-matches" data-filter="my_matches" aria-pressed="false" hidden>My matches</button>
-          <button class="chip plan-chip" type="button" id="only-plans" data-filter="my_plans" aria-pressed="false" hidden>My plans</button>
+    <div class="active-filters" id="active-filters" role="group" aria-label="More filters on. Tap one to remove it." hidden></div>
+
+    <dialog class="filter-panel" id="filter-panel" aria-labelledby="fp-title">
+      <div class="fp-head"><h2 id="fp-title">Filters</h2><button class="sd-close" type="button" id="filters-close" aria-label="Close filters">×</button></div>
+      <div class="fp-body">
+        <div class="filter-row">
+          <span class="filter-label" id="lab-when">When</span>
+          <div class="chip-set" id="when-row" role="group" aria-labelledby="lab-when">
+            <button class="chip" type="button" data-when="week" aria-pressed="false">Next 7 days</button>
+            <button class="chip" type="button" data-when="month" aria-pressed="false">Next 30 days</button>
+            <button class="chip" type="button" data-when="all" aria-pressed="false">Everything</button>
+            <button class="chip" type="button" data-when="range" aria-pressed="false">Pick dates</button>
+            <span class="date-range" id="date-range" hidden>
+              <label class="sr-only" for="date-from">From</label>
+              <input class="select date-input" id="date-from" type="date">
+              <span class="date-sep">to</span>
+              <label class="sr-only" for="date-to">To</label>
+              <input class="select date-input" id="date-to" type="date">
+            </span>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label" id="lab-area">Area</span>
+          <div class="areas" id="areas" role="group" aria-labelledby="lab-area"></div>
+        </div>
+        <div class="filter-row">
+          <label class="filter-label" for="venue-q">Venue</label>
+          <div class="venue-pick">
+            <input class="search" id="venue-q" type="search" placeholder="Type a venue name" autocomplete="off">
+            <div class="chip-set" id="venue-hits" role="group" aria-label="Venues" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="filter-row" id="mine-row" hidden>
+          <span class="filter-label" id="lab-mine">Mine</span>
+          <div class="chip-set" role="group" aria-labelledby="lab-mine">
+            <button class="chip lake" type="button" id="only-venues" data-filter="my_venues" aria-pressed="false" hidden>My venues</button>
+            <button class="chip lake" type="button" id="only-matches" data-filter="my_matches" aria-pressed="false" hidden>My matches</button>
+            <button class="chip plan-chip" type="button" id="only-plans" data-filter="my_plans" aria-pressed="false" hidden>My plans</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label" id="lab-genre">Genre</span>
+          <div class="genre-groups" id="genre-chips" role="group" aria-labelledby="lab-genre"></div>
         </div>
       </div>
-      <div class="filter-row">
-        <span class="filter-label" id="lab-genre">Genre</span>
-        <div class="chip-set" id="genre-chips" role="group" aria-labelledby="lab-genre"></div>
-      </div>
       <div class="filter-foot">
-        <button class="btn" type="button" id="f-clear">Clear filters</button>
+        <button class="btn" type="button" id="f-clear">Clear all</button>
         <button class="btn primary" type="button" id="filters-done">Show shows</button>
       </div>
-    </div>
-    <div class="active-filters" id="active-filters" role="group" aria-label="Filters on. Tap one to remove it." hidden></div>
+    </dialog>
+
     <div class="finder-foot">
-      <p class="freshness" id="freshness" hidden></p>
+      <nav class="view-switch" aria-label="Calendar view">
+        <a href="./" aria-current="page">List</a>
+        <a href="week.html">Week</a>
+      </nav>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
+    <p class="freshness" id="freshness" hidden></p>
   </section>
 
   <section class="tonight" id="tonight" aria-labelledby="tonight-title" hidden>

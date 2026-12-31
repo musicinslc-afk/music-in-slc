@@ -230,6 +230,15 @@
     return directoryPromise;
   }
 
+  // "with A, B +3 more": the acts the title doesn't already name
+  function supportLabel(e, max = 3) {
+    const title = e.title.toLowerCase();
+    const acts = (e.artists || []).slice(1).filter((a) => a && !title.includes(a.toLowerCase()));
+    if (!acts.length) return "";
+    const more = acts.length - max;
+    return `with ${acts.slice(0, max).join(", ")}${more > 0 ? ` +${more} more` : ""}`;
+  }
+
   // ---------- areas ----------
   // Same towns as REGIONS in ingest/slclive/settings.py. Everywhere else covered is Salt Lake County.
   const AREAS = [["slc", "SLC"], ["ogden", "Ogden"], ["park_city", "Park City"], ["utah_county", "Utah County"]];
@@ -447,7 +456,7 @@
 
   window.SLC = {
     cfg, live, TZ, store, mountainTime, rest, loadGenres, loadEvents, current, sampleNote, showFreshness, keepFresh, withRetry, within, loadVenues, submitShow, submitRequest,
-    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, cityLabel, linkLabel, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
+    loadArtists, artistKey, utahActs, utahBadge, confirmedLabel, loadVenueDirectory, areaOfCity, areaOf, cityLabel, supportLabel, linkLabel, areaChips, linkKind, bandLinks, LINK_LABELS, LINK_ORDER, tileStyle, initials, meter,
     dayKey, addDays, timeLabel, priceLabel, AGE, esc, safeUrl,
     fmtDow: (d) => dowFmt.format(new Date(d)), fmtMon: (d) => monFmt.format(new Date(d)),
     fmtNum: (d) => numFmt.format(new Date(d)), fmtLong: (d) => longFmt.format(new Date(d)),
