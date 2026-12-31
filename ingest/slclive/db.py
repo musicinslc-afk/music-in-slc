@@ -15,7 +15,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, moved_to, similar, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -25,8 +25,22 @@ FUZZY_THRESHOLD = 0.82
 SAME_SHOW_MINUTES = 90
 
 
+# "New Year's Eve with Dillon Francis" is read as two acts; the holiday isn't one
+_HOLIDAYS = {"newyearseve", "newyearsevecelebration", "newyearseveparty", "newyears", "nye", "nyeparty"}
+
+
 def _keys(row: dict) -> set[str]:
-    return {k for k in (artist_key(a) for a in (row.get("artists") or [])) if len(k) >= 4}
+    return {k for k in (artist_key(a) for a in (row.get("artists") or [])) if len(k) >= 4 and k not in _HOLIDAYS}
+
+
+def _shared_acts(ka: set[str], kb: set[str]) -> int:
+    """Performers on both bills. Once one name matches exactly, a near-identical spelling of another
+    counts too ("DJ Mr White & Jamal" and "DJ Mr White & Jaimal", "mrgizmoe" and "Gizmoe")."""
+    shared = ka & kb
+    if not shared:
+        return 0
+    return len(shared) + sum(any(len(a) >= 5 and len(b) >= 5 and similar(a, b) >= 0.85 for b in kb - shared)
+                             for a in ka - shared)
 
 
 def _close(a: str, b: str) -> bool:
@@ -134,6 +148,10 @@ def same_show(a: dict, b: dict) -> bool:
         return True
     if _event_pages(a) & _event_pages(b):
         return True     # one ticket page, retitled by the seller
+    # "New Years Eve House Party IV" and "House Party IV - New Year's Eve": the same words in another order
+    words_a, words_b = (sorted(_words(r.get("title")).split()) for r in (a, b))
+    if len(words_a) >= 4 and words_a == words_b:
+        return True
     lead_a, lead_b = (_words(_OCCASION.sub("", r.get("title") or "")) for r in (a, b))
     if (lead_a and lead_a == lead_b) or _names_every_act(a, b):
         return True
@@ -144,7 +162,7 @@ def same_show(a: dict, b: dict) -> bool:
     # Sharing one performer (a house orchestra, a resident DJ) isn't enough on its own
     ka, kb = _keys(a), _keys(b)
     shared = ka & kb
-    return len(shared) >= 2 or (bool(shared) and shared == min(ka, kb, key=len))
+    return _shared_acts(ka, kb) >= 2 or (bool(shared) and shared == min(ka, kb, key=len))
 
 
 # Sources that carry many people's posts, so one of them can list a show twice under two names
@@ -391,6 +409,8 @@ class DB:
             # Listings saved before a venue alias was added carry the venue's other name, so the
             # night is keyed by the venue it matches today
             venue = match_venue(row.get("venue_name"), venues, row.get("city"))
+            if fp.count("|") >= 2:
+                venue = moved_to(venue, *fp.split("|")[1:3], venues)
             night = f"{venue.slug}|{fp.split('|')[1]}" if venue and fp.count("|") >= 2 else _night(fp)
             nights.setdefault(night, []).append({**row, "fingerprint": fp, "_canonical": venue.name if venue else None})
         removed = 0

@@ -54,10 +54,16 @@
   document.addEventListener("click", (ev) => {
     const el = ev.target.closest("a, button");
     if (!el) return;
-    if (el.matches("a.btn.primary[target=_blank]") && /ticket/i.test(el.textContent)) {
-      gtag("event", "ticket_click", { show_name: showName(el), link_url: el.href, page_path: location.pathname });
+    if (el.matches("a[data-out]")) {
+      // Every show link keeps the ticket_click name, so numbers from before the buttons were split still compare
+      gtag("event", "ticket_click", { link_type: /ticket/i.test(el.textContent) ? "tickets" : "event_page", show_name: showName(el), link_url: el.href, page_path: location.pathname });
     } else if (el.dataset.rsvp) {
       gtag("event", "plan_mark", { plan: el.dataset.rsvp, show_id: el.dataset.id || "" });
+    } else if (el.dataset.show) {
+      gtag("event", "show_open", { show_id: el.dataset.show });
+    } else if (el.dataset.when || el.dataset.area || el.dataset.genre || el.dataset.filter) {
+      const d = el.dataset;
+      gtag("event", "filter_use", { filter: d.when ? "when" : d.area ? "area" : d.genre ? "genre" : d.filter, value: d.when || d.area || d.genre || "" });
     } else if (el.dataset.friend) {
       gtag("event", "friend_action", { action: el.dataset.friend });
     }

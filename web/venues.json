@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T09:55-07:00",
+ "updated": "2026-12-31T12:50-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -11,6 +11,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=801+Event+Center%2C+Salt+Lake+City%2C+UT"
   },
@@ -29,6 +31,8 @@
    "city": "Provo",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=ABG%27s%2C+190+W+Center+St%2C+Provo%2C+UT"
   },
@@ -42,6 +46,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://utahsymphony.org/",
+   "listings": "https://utahsymphony.org/",
+   "social": null,
    "image": "https://usuo.org/app/uploads/sites/2/2026/12/Classics-2800-x-1405-px-scaled.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Abravanel+Hall%2C+123+W+South+Temple%2C+Salt+Lake+City%2C+UT"
   },
@@ -58,6 +64,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Aces+High+Saloon%2C+1588+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -73,6 +81,8 @@
    "city": "American Fork",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=American+Fork+Amphitheater%2C+851+E+700+N%2C+American+Fork%2C+UT"
   },
@@ -89,6 +99,8 @@
    "city": "Spanish Fork",
    "age_policy": null,
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Angelus+Theatre%2C+165+N+Main+St%2C+Spanish+Fork%2C+UT"
   },
@@ -107,6 +119,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Angry+Goat+Pub+%26+Kitchen%2C+2570+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -123,6 +137,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=BarDoof%2C+145+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
   },
@@ -134,9 +150,11 @@
    "capacity": 250,
    "address": "666 S State St",
    "city": "Salt Lake City",
-   "age_policy": "21_plus",
-   "website": null,
-   "image": null,
+   "age_policy": "all_ages",
+   "website": "https://www.thebeehiveslc.com/",
+   "listings": null,
+   "social": null,
+   "image": "https://www.thebeehiveslc.com/wp-content/uploads/2017/12/cropped-beehivelogo.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Beehive%2C+666+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -151,6 +169,8 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.blacklungsociety.com/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Black+Lung+Society%2C+3701+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -167,6 +187,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Blue+Gene%27s%2C+239+S+500+E%2C+Salt+Lake+City%2C+UT"
   },
@@ -186,6 +208,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://theboilerslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://theboilerslc.com/wp-content/uploads/2025/10/parties.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Boilerroom%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
@@ -206,6 +230,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Boomerang%27s+Down+Under+Bar%2C+160+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -222,6 +248,8 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://thebreakmurray.com/",
+   "listings": null,
+   "social": null,
    "image": "https://thebreakmurray.com/wp-content/uploads/2021/12/Break-South-Jordan.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Break%2C+Murray%2C+UT"
   },
@@ -238,6 +266,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": "https://brewskisogden.com/",
+   "listings": null,
+   "social": null,
    "image": "https://brewskisogden.com/wp-content/uploads/2023/04/rsw_1535m.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=Brewskis%2C+244+25th+St%2C+Ogden%2C+UT"
   },
@@ -257,6 +287,8 @@
    "city": "Provo",
    "age_policy": "all_ages",
    "website": "https://onstage.byu.edu/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=BYU+Music+Building%2C+1100+N+900+E%2C+Provo%2C+UT"
   },
@@ -272,8 +304,10 @@
    "address": "427 Main St",
    "city": "Park City",
    "age_policy": "21_plus",
-   "website": null,
-   "image": null,
+   "website": "https://www.thecabinparkcity.com/",
+   "listings": "https://www.tixr.com/groups/thecabinparkcity",
+   "social": null,
+   "image": "https://static1.squarespace.com/static/53d2a91ae4b02f566edfb156/t/5cb767704785d35a3af4c205/1555523441430/rsz_cabin_logo.jpg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Cabin%2C+427+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -297,6 +331,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/canyons-village-apres-at-the-airstream/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Canyons+Village%2C+4000+Canyons+Resort+Dr%2C+Park+City%2C+UT"
   },
@@ -313,6 +349,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://artsaltlake.org/venue/capitol-theatre/",
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Orpheum_Theatre%2C_Salt_Lake_City.jpg/960px-Orpheum_Theatre%2C_Salt_Lake_City.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Capitol+Theatre%2C+50+W+200+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -329,6 +367,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://ma.to/venue/caputosmarket",
+   "listings": null,
+   "social": null,
    "image": "https://mato.s3.us-east-1.amazonaws.com/202885984-original.webp",
    "map": "https://www.google.com/maps/search/?api=1&query=Caputo%27s+Market+-+15th+%26+15th%2C+Salt+Lake+City%2C+UT"
   },
@@ -345,6 +385,8 @@
    "city": "Holladay",
    "age_policy": "all_ages",
    "website": "https://ma.to/venue/caputosmarket",
+   "listings": null,
+   "social": null,
    "image": "https://mato.s3.us-east-1.amazonaws.com/202885984-original.webp",
    "map": "https://www.google.com/maps/search/?api=1&query=Caputo%27s+Market+-+Holladay%2C+Holladay%2C+UT"
   },
@@ -361,8 +403,10 @@
    "address": "370 S 300 E",
    "city": "Salt Lake City",
    "age_policy": "varies",
-   "website": null,
-   "image": null,
+   "website": "https://www.cs1893.com/",
+   "listings": null,
+   "social": "https://www.instagram.com/churchandstate1893/",
+   "image": "https://static1.squarespace.com/static/64c7e3d8ff09f7588bb4feed/t/676379956ef4b36d08983ca1/1734572437075/C%26S+2025+assets-01.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Church+%26+State%2C+370+S+300+E%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -380,6 +424,8 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": "https://www.deervalley.com/",
+   "listings": null,
+   "social": null,
    "image": "https://www.deervalley.com/-/media/deer-valley/skiing/powder-skiing/woman-skiing-powder-at-deer-valley-in-park-city.jpg?rev=66861f537432459395052726e7ce51f8?h=661&w=1176&hash=FA61926B78C5BFB246F713D7E0751E99",
    "map": "https://www.google.com/maps/search/?api=1&query=Chute+Eleven%2C+9200+Marsac+Ave%2C+Park+City%2C+UT"
   },
@@ -398,6 +444,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/grand-valley-bank-presents-jazz-in-the-park/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=City+Park+Bandstand%2C+1354+Park+Ave%2C+Park+City%2C+UT"
   },
@@ -415,6 +463,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Club+Karamba%2C+1051+E+2100+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -432,6 +482,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Clubhouse+on+South+Temple%2C+850+E+South+Temple%2C+Salt+Lake+City%2C+UT"
   },
@@ -448,6 +500,8 @@
    "city": "South Salt Lake",
    "age_policy": "21_plus",
    "website": "https://thestateroompresents.com/the-commonwealth-room",
+   "listings": "https://thestateroompresents.com/",
+   "social": null,
    "image": "https://thestateroompresents.com/images/admin/stateroompresents-home-2019-2.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Commonwealth+Room%2C+195+W+2100+S%2C+South+Salt+Lake%2C+UT"
   },
@@ -468,6 +522,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://thecomplexslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://aegwebprod.blob.core.windows.net/content/seo_images/816/T2QBqDOJgTITKQkqxjj0PaRCiRd9OdygVtttiOhS.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Complex%2C+536+W+100+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -484,6 +540,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/the-corner-store/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Corner+Store+Pub+%26+Grill%2C+1325+Lowell+Ave%2C+Park+City%2C+UT"
   },
@@ -500,6 +558,8 @@
    "city": "Provo",
    "age_policy": "all_ages",
    "website": "https://www.provo.org/community/covey-center-for-the-arts",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Covey+Center+for+the+Arts%2C+425+W+Center+St%2C+Provo%2C+UT"
   },
@@ -513,6 +573,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.deltacenter.com/",
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Delta_Center_2023.jpg/960px-Delta_Center_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Delta+Center%2C+301+S+Temple%2C+Salt+Lake+City%2C+UT"
   },
@@ -528,6 +590,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://www.depotslc.com/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Depot%2C+13+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -546,6 +610,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+DLC%2C+Salt+Lake+City%2C+UT"
   },
@@ -562,6 +628,8 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Downstairs%2C+625+Main+St%2C+Park+City%2C+UT"
   },
@@ -579,6 +647,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.driftloungeslc.com/",
+   "listings": "https://www.driftloungeslc.com/event-list",
+   "social": null,
    "image": "https://static.wixstatic.com/media/2ee5b2_23b9aea145524580999da123e7997d08%7Emv2.png/v1/fit/w_2500,h_1330,al_c/2ee5b2_23b9aea145524580999da123e7997d08%7Emv2.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Drift+Lounge%2C+545+W+700+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -599,6 +669,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://www.parkcitypa.org/",
+   "listings": null,
+   "social": null,
    "image": "https://static1.squarespace.com/static/5b6d0dc17e3c3a9921cf4792/t/6861c39b1971ee7cbb83ff03/1751237531405/Park+City+Performing+Arts+Logo_V10_Favicon+Purple+Background.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Eccles+Center+for+the+Performing+Arts%2C+1750+Kearns+Blvd%2C+Park+City%2C+UT"
   },
@@ -614,6 +686,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://artsaltlake.org/venue/delta-performance-hall-at-the-eccles-theater/",
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/George_S._and_Dolores_Dor%C3%A9_Eccles_Theater.jpg/960px-George_S._and_Dolores_Dor%C3%A9_Eccles_Theater.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Eccles+Theater%2C+131+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -633,6 +707,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Edison+House%2C+335+S+200+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -653,6 +729,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://parkcityshows.com/",
+   "listings": "https://parkcityshows.com/shows-ticketing/upcoming-shows/events",
+   "social": null,
    "image": "https://files.holdmyticket.com/image/upload/w_700,h_700,c_fit,c_limit,q_68,dn_72,f_auto/v6/uploads/flyers2/q9i1pe29oei9xvv0cc2u.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Egyptian+Theatre%2C+328+Main+St%2C+Park+City%2C+UT"
   },
@@ -669,6 +747,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Engine+Room%2C+1388+S+300+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -686,6 +766,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.epicbrewing.com/",
+   "listings": "https://www.epicbrewing.com/salt-lake-city-area-events",
+   "social": null,
    "image": "https://static1.squarespace.com/static/5ecea08bff39df0155937536/t/65a19b53905a8452654b4ee1/1705089875681/EpicLogo_fullColor-01+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Epic+Brewing%2C+825+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -705,6 +787,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=EVE+SLC%2C+609+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -723,6 +807,8 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Flanagan%27s+on+Main%2C+438+Main+St%2C+Park+City%2C+UT"
   },
@@ -741,6 +827,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Flanker+Kitchen+%2B+Sporting+Club%2C+6+N+Rio+Grande+St+Ste+35%2C+Salt+Lake+City%2C+UT"
   },
@@ -757,6 +845,8 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.ofoam.org/",
+   "listings": null,
+   "social": null,
    "image": "https://www.ofoam.org/images/slides/hero5.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=Fort+Buenaventura%2C+2450+A+Ave%2C+Ogden%2C+UT"
   },
@@ -775,6 +865,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Four+Sound+Bar%2C+837+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -794,6 +886,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": "https://funkanddive.com/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Funk+%27n+Dive+Bar%2C+2550+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -809,6 +903,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.thegallivancenter.com/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Gallivan+Center%2C+239+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -825,6 +921,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Garden+Event+Center%2C+1420+Major+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -842,6 +940,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Gateway%2C+400+W+200+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -860,6 +960,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=GEM+Event+Center%2C+132+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
   },
@@ -879,6 +981,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.graciesslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static.wixstatic.com/media/5522da_8aeb7a6936884f78946aab28283f09c8~mv2_d_2300_1533_s_2.jpg/v1/fill/w_2500,h_1666,al_c/5522da_8aeb7a6936884f78946aab28283f09c8~mv2_d_2300_1533_s_2.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Gracie%27s%2C+326+S+West+Temple%2C+Salt+Lake+City%2C+UT"
   },
@@ -892,6 +996,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Granary+Live%2C+742+S+500+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -909,6 +1015,8 @@
    "city": "Magna",
    "age_policy": "varies",
    "website": "https://thesaltair.com/",
+   "listings": null,
+   "social": null,
    "image": "https://i0.wp.com/thesaltair.com/wp-content/uploads/2026/08/GetFreaky_2026_1920x1005.jpg?fit=1920%2C1005&ssl=1",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Great+Saltair%2C+12408+W+Saltair+Dr%2C+Magna%2C+UT"
   },
@@ -925,6 +1033,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://thegreenpigpub.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static.spotapps.co/website_images/ab_websites/73172_website/redesign/logo.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Green+Pig+Pub%2C+31+E+400+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -941,6 +1051,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Green+Room%2C+17+E+400+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -959,6 +1071,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.handlebarslc.com/",
+   "listings": "https://www.handlebarslc.com/live-music-new",
+   "social": null,
    "image": "https://static1.squarespace.com/static/63f3ce6213c50c06a75af1ae/t/6418931b6c7a2f268ef33d02/1764974078541/My+project-1+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=HandleBar%2C+751+N+300+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -980,6 +1094,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://heatslc.com/",
+   "listings": "https://heatslc.com/whats-on/",
+   "social": null,
    "image": "https://heatslc.com/wp-content/uploads/2026/02/Indoor-Night-Club.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Heat+Nightclub%2C+32+E+Exchange+Pl%2C+Salt+Lake+City%2C+UT"
   },
@@ -997,6 +1113,8 @@
    "city": "Park City",
    "age_policy": "varies",
    "website": "https://mountaintownmusic.org/venue/hidden-ace/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Hidden+Ace%2C+1702+Glencoe+Mountain+Way%2C+Park+City%2C+UT"
   },
@@ -1014,6 +1132,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=HK+Brewing+Collective%2C+370+Aspen+Ave%2C+Salt+Lake+City%2C+UT"
   },
@@ -1031,6 +1151,8 @@
    "city": "Cottonwood Heights",
    "age_policy": "21_plus",
    "website": "https://thehogwallow.com/",
+   "listings": "https://thehogwallow.com/music/all-upcoming-live-music/",
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Hog+Wallow+Pub%2C+3200+E+Big+Cottonwood+Canyon+Rd%2C+Cottonwood+Heights%2C+UT"
   },
@@ -1047,6 +1169,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.hopkinsbrewingcompany.com/",
+   "listings": null,
+   "social": null,
    "image": "https://images.getbento.com/accounts/47c6a86449547faed082095e82035fa4/media/images/59663Logo_2.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
    "map": "https://www.google.com/maps/search/?api=1&query=Hopkins+Brewing+Company%2C+1048+E+2100+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -1066,6 +1190,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=IBIZA+SLC+Ultra+Lounge%2C+180+W+400+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -1084,6 +1210,8 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": "https://www.icehausbar.com/",
+   "listings": "https://icehausbar.com/events",
+   "social": null,
    "image": "https://static.spotapps.co/website_images/ab_websites/287705_website_v1/shared_image.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Ice+Haus%2C+7+E+4800+S%2C+Murray%2C+UT"
   },
@@ -1101,6 +1229,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=International+Bar%2C+342+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -1117,6 +1247,8 @@
    "city": "Provo",
    "age_policy": null,
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Java+Junkie%2C+16+W+Center+St%2C+Provo%2C+UT"
   },
@@ -1132,6 +1264,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/junction-commons/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Junction+Commons%2C+Park+City%2C+UT"
   },
@@ -1152,6 +1286,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Junior%27s+Tavern%2C+30+E+Broadway%2C+Salt+Lake+City%2C+UT"
   },
@@ -1171,6 +1307,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Kamikazes%2C+2404+Adams+Ave%2C+Ogden%2C+UT"
   },
@@ -1187,6 +1325,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Keys+On+Main%2C+242+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -1200,6 +1340,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://kilbycourt.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static1.squarespace.com/static/5dfa770c5569b03fad1fc763/t/65e0b49f20625b18e0116945/1709225122609/327301377_5690820381026621_8742584107849380245_n.jpeg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Kilby+Court%2C+741+S+Kilby+Ct%2C+Salt+Lake+City%2C+UT"
   },
@@ -1217,6 +1359,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/kimball-arts-festival-kimball-main-stage/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Kimball+Arts+Festival%2C+Park+City%2C+UT"
   },
@@ -1232,6 +1376,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://kingsburyhall.utah.edu/",
+   "listings": null,
+   "social": null,
    "image": "https://upload.wikimedia.org/wikipedia/commons/1/18/Kingsbury_Hall.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
    "map": "https://www.google.com/maps/search/?api=1&query=Kingsbury+Hall%2C+1395+E+Presidents+Cir%2C+Salt+Lake+City%2C+UT"
   },
@@ -1249,6 +1395,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.lakeeffectslc.com/",
+   "listings": "https://www.lakeeffectslc.com/calendar",
+   "social": null,
    "image": "https://cdn.prod.website-files.com/64d0f7875e381f4844d82ae8/65b5d47cef338f6b24e497e4_DSCF5490-Enhanced-NR.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Lake+Effect%2C+155+W+200+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -1265,6 +1413,8 @@
    "city": "Provo",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/BYU_Football.jpg/960px-BYU_Football.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=LaVell+Edwards+Stadium%2C+1700+N+Canyon+Rd%2C+Provo%2C+UT"
   },
@@ -1281,7 +1431,9 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.liquidjoes.net/",
-   "image": null,
+   "listings": "https://www.liquidjoes.net/upcoming-events",
+   "social": null,
+   "image": "https://static1.squarespace.com/static/68eddc5ec521c03e4d05e018/t/68effdc7eb695f7ccdb2d4a0/1760558535730/EST.+1995+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Liquid+Joe%27s%2C+1249+E+3300+S%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1300,6 +1452,8 @@
    "city": "Park City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Marquis%2C+427+Main+St%2C+Park+City%2C+UT"
   },
@@ -1313,6 +1467,8 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.maverikcenter.com/",
+   "listings": null,
+   "social": null,
    "image": "https://maverikcenter.com/wp-content/uploads/2026/07/CVStage-@-MC-reverse-1024x233.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Maverik+Center%2C+3200+S+Decker+Lake+Dr%2C+West+Valley+City%2C+UT"
   },
@@ -1329,6 +1485,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://ma.to/venue/melancholyslc",
+   "listings": null,
+   "social": null,
    "image": "https://mato.s3.us-east-1.amazonaws.com/59682283532-original.webp",
    "map": "https://www.google.com/maps/search/?api=1&query=Melancholy%2C+Salt+Lake+City%2C+UT"
   },
@@ -1344,6 +1502,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://metromusichall.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static1.squarespace.com/static/5d766d269a8f4a561ad27262/t/65e0b43263bbdb21819e39ab/1709225014293/309558509_482074620621051_1215049551955893062_n.jpeg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Metro+Music+Hall%2C+615+W+100+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -1362,6 +1522,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/miners-plaza/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Miner%27s+Park%2C+Park+City%2C+UT"
   },
@@ -1380,7 +1542,9 @@
    "city": "Ogden",
    "age_policy": "varies",
    "website": "https://www.themonarchogden.com/",
-   "image": null,
+   "listings": "https://www.themonarchogden.com/happenings",
+   "social": null,
+   "image": "https://static1.squarespace.com/static/67548031c2a7aa1eb794395d/t/68f11f1ba48bc6716ba0bc68/1760632603050/Monarch-logo-nav2.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Monarch%2C+455+25th+St%2C+Ogden%2C+UT"
   },
   {
@@ -1400,6 +1564,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Mother+Caf%C3%A9+%26+Bar%2C+369+S+Main+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -1419,6 +1585,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://mountainwestcider.com/",
+   "listings": null,
+   "social": null,
    "image": "https://mountainwestcider.com/images/slider/cache/ef2f58e3f539b7dc593d3781a67170c2/moab1.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Mountain+West+Cider%2C+425+N+400+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -1431,7 +1599,9 @@
    "address": "4961 S State St",
    "city": "Murray",
    "age_policy": "all_ages",
-   "website": null,
+   "website": "https://murray.utah.gov/2192/Murray-Theater",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Murray+Theater%2C+4961+S+State+St%2C+Murray%2C+UT"
   },
@@ -1449,6 +1619,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/newpark-amphitheater/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Newpark+Amphitheater%2C+Park+City%2C+UT"
   },
@@ -1468,6 +1640,8 @@
    "city": "Orem",
    "age_policy": "all_ages",
    "website": "https://www.uvu.edu/thenoorda/",
+   "listings": "https://www.uvu.edu/thenoorda/signature-series/",
+   "social": null,
    "image": "https://www.uvu.edu/thenoorda/images/homepage/signature-series.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Noorda+Center+for+the+Performing+Arts%2C+800+W+University+Pkwy%2C+Orem%2C+UT"
   },
@@ -1488,6 +1662,8 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": "https://oprockwell.com/",
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=O.P.+Rockwell%2C+268+Main+St%2C+Park+City%2C+UT"
   },
@@ -1505,7 +1681,9 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.ogdentwilight.com/",
-   "image": null,
+   "listings": null,
+   "social": null,
+   "image": "https://static1.squarespace.com/static/5e6289f1f019e72ba57836ac/t/65e0b6363d7f1d04242bbfb1/1709225532987/Ogd.jpeg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Ogden+Amphitheater%2C+343+E+25th+St%2C+Ogden%2C+UT"
   },
   {
@@ -1523,6 +1701,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=ONTOP+SLC%2C+328+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -1540,6 +1720,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": "https://outlawsaloon.com/",
+   "listings": null,
+   "social": null,
    "image": "https://img1.wsimg.com/isteam/ip/17b58353-6629-483a-9a5b-bc3344b832a0/IMG_0001.JPG",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Outlaw%2C+1254+W+2100+S%2C+Ogden%2C+UT"
   },
@@ -1558,6 +1740,8 @@
    "city": "Sundance",
    "age_policy": null,
    "website": "https://www.sundanceresort.com/",
+   "listings": "https://www.sundanceresort.com/events/owl-bar-live-music",
+   "social": null,
    "image": "https://www.sundanceresort.com/site/assets/files/8379/home-illustration_540x280.240x240.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Owl+Bar+at+Sundance%2C+8841+N+Alpine+Loop+Rd%2C+Sundance%2C+UT"
   },
@@ -1575,6 +1759,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/friends-of-the-park-city-library-presents/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Park+City+Library+Patio%2C+1255+Park+Ave%2C+Park+City%2C+UT"
   },
@@ -1590,6 +1776,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/park-city-senior-center/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Park+City+Senior+Center%2C+1361+Woodside+Ave%2C+Park+City%2C+UT"
   },
@@ -1607,6 +1795,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/park-silly-sunday-market-main-stage/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Park+Silly+Sunday+Market%2C+Park+City%2C+UT"
   },
@@ -1625,6 +1815,8 @@
    "city": "South Salt Lake",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Pat%27s+BBQ%2C+155+W+Commonwealth+Ave%2C+South+Salt+Lake%2C+UT"
   },
@@ -1640,6 +1832,8 @@
    "city": "Midvale",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Pearl+on+Main%2C+7711+S+Main+St%2C+Midvale%2C+UT"
   },
@@ -1658,6 +1852,8 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://ogdenpet.com/",
+   "listings": "https://ogdenpet.com/events/",
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Peery%27s_Egyptian_Theatre_Ogden_Utah.jpg/960px-Peery%27s_Egyptian_Theatre_Ogden_Utah.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Peery%27s+Egyptian+Theater%2C+2415+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -1678,6 +1874,8 @@
    "city": "Park City",
    "age_policy": "varies",
    "website": "https://mountaintownmusic.org/venue/apres-pendry/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Pendry+Park+City%2C+2417+W+High+Mountain+Rd%2C+Park+City%2C+UT"
   },
@@ -1696,6 +1894,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.piperdownpub.com/",
+   "listings": "https://piperdownpub.com/events",
+   "social": null,
    "image": "https://static.spotapps.co/website_images/ab_websites/73206_website_v1/social_share.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Piper+Down+Pub%2C+1492+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -1713,6 +1913,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Plumhouse+Social+Club%2C+569+W+600+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -1728,6 +1930,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Project+Pierpont%2C+Salt+Lake+City%2C+UT"
   },
@@ -1745,6 +1949,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/billy-blancos-at-quarry-village/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Quarry+Village%2C+Park+City%2C+UT"
   },
@@ -1761,6 +1967,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://redbuttegarden.org/concerts/",
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Entry_-_Red_Butte_Garden_and_Arboretum_-_DSC07474.JPG/960px-Entry_-_Red_Butte_Garden_and_Arboretum_-_DSC07474.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Red+Butte+Garden+Amphitheatre%2C+300+Wakara+Way%2C+Salt+Lake+City%2C+UT"
   },
@@ -1777,6 +1985,8 @@
    "city": "West Valley City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Red+Lotus+Entertainment%2C+2601+S+2700+W%2C+Suite+600%2C+West+Valley+City%2C+UT"
   },
@@ -1792,6 +2002,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Rest%2C+Salt+Lake+City%2C+UT"
   },
@@ -1807,6 +2019,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Ken-Garff-Red-Zone-at-Rice-Eccles-Stadium-4_081121.jpg/960px-Ken-Garff-Red-Zone-at-Rice-Eccles-Stadium-4_081121.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
    "map": "https://www.google.com/maps/search/?api=1&query=Rice-Eccles+Stadium%2C+451+S+1400+E%2C+Salt+Lake+City%2C+UT"
   },
@@ -1824,6 +2038,8 @@
    "city": "Provo",
    "age_policy": null,
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Rise%2C+247+W+Center+St%2C+Provo%2C+UT"
   },
@@ -1840,6 +2056,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Roosters+B+Street+Brewery%2C+2325+B+Ave%2C+Ogden%2C+UT"
   },
@@ -1853,6 +2071,8 @@
    "city": "Murray",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Royal%2C+4760+S+900+E%2C+Murray%2C+UT"
   },
@@ -1869,6 +2089,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Sanctuary%2C+Salt+Lake+City%2C+UT"
   },
@@ -1883,8 +2105,10 @@
    "address": "1245 E 9400 S",
    "city": "Sandy",
    "age_policy": "all_ages",
-   "website": null,
-   "image": null,
+   "website": "https://www.sandyamp.com/",
+   "listings": null,
+   "social": null,
+   "image": "https://cpnotify.blob.core.windows.net/70e76b63-48ff-450c-ab84-68508420d486/Sandy_BackToHomeReverse_c799df72-1a2b-4fb7-ae5d-b1139ce52354.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Sandy+Amphitheater%2C+1245+E+9400+S%2C+Sandy%2C+UT"
   },
   {
@@ -1900,6 +2124,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Sayonara%2C+324+S+State+St+Ste+150%2C+Salt+Lake+City%2C+UT"
   },
@@ -1916,6 +2142,8 @@
    "city": "Orem",
    "age_policy": "all_ages",
    "website": "https://scera.org/",
+   "listings": "https://scera.org/event-category/scera-center-for-the-arts/",
+   "social": null,
    "image": "https://scera.org/wp-content/themes/scera/images/backtotop.png",
    "map": "https://www.google.com/maps/search/?api=1&query=SCERA+Center+for+the+Arts%2C+745+S+State+St%2C+Orem%2C+UT"
   },
@@ -1933,6 +2161,8 @@
    "city": "Orem",
    "age_policy": "all_ages",
    "website": "https://scera.org/",
+   "listings": "https://scera.org/event-category/scera-shell-outdoor-theatre/",
+   "social": null,
    "image": "https://scera.org/wp-content/themes/scera/images/backtotop.png",
    "map": "https://www.google.com/maps/search/?api=1&query=SCERA+Shell+Outdoor+Theatre%2C+600+S+400+E%2C+Orem%2C+UT"
   },
@@ -1949,6 +2179,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Secret+Warehouse%2C+Salt+Lake+City%2C+UT"
   },
@@ -1966,6 +2198,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": "https://mountaintownmusic.org/venue/silver-lake-lawn-at-deer-valley/",
+   "listings": null,
+   "social": null,
    "image": "https://mountaintownmusic.org/wp-content/uploads/2026/03/MTM-25-final-horz-rev-1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Silver+Lake+Lawn+at+Deer+Valley%2C+7560+Royal+St%2C+Park+City%2C+UT"
   },
@@ -1983,6 +2217,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://ma.to/venue/skyslc",
+   "listings": null,
+   "social": null,
    "image": "https://mato.s3.us-east-1.amazonaws.com/1647446396-original.webp",
    "map": "https://www.google.com/maps/search/?api=1&query=SKY+SLC%2C+149+W+Pierpont+Ave%2C+Salt+Lake+City%2C+UT"
   },
@@ -2000,7 +2236,9 @@
    "city": "Ogden",
    "age_policy": null,
    "website": "https://www.slackwaterpizzeria.com/",
-   "image": null,
+   "listings": "https://www.slackwaterpizzeria.com/ogden-events",
+   "social": null,
+   "image": "https://static1.squarespace.com/static/63ec11882e240b552a9119e6/t/63ec11ce2d82291f98073146/1676415438552/Slackwater_Logos+%28dragged%29+5.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Slackwater+Ogden%2C+209+24th+St%2C+Ogden%2C+UT"
   },
   {
@@ -2021,6 +2259,8 @@
    "city": "Park City",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Snow+Park+Outdoor+Amphitheater%2C+2250+Deer+Valley+Dr+S%2C+Park+City%2C+UT"
   },
@@ -2036,6 +2276,8 @@
    "city": "Salt Lake City",
    "age_policy": "varies",
    "website": "https://soundwellslc.com/",
+   "listings": "https://soundwellslc.com/events/",
+   "social": null,
    "image": "https://soundwellslc.com/wp-content/uploads/2023/01/soundwellv2_share1.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Soundwell%2C+149+W+200+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -2053,6 +2295,8 @@
    "city": "Provo",
    "age_policy": null,
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Speakeasy%2C+55+N+University+Ave+%23180%2C+Provo%2C+UT"
   },
@@ -2070,6 +2314,8 @@
    "city": "Springville",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Springville+Arts+Park%2C+700+S+1300+E%2C+Springville%2C+UT"
   },
@@ -2088,7 +2334,9 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": "https://www.thespurbarandgrill.com/",
-   "image": null,
+   "listings": "https://www.thespurbarandgrill.com/park-city-live-music-calendar",
+   "social": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/536baeebe4b0610483543a32/1508459881722-Y7O8AISH871ZDNQ1X2QV/spur+whiskey.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Spur+Bar+%26+Grill%2C+352+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -2103,6 +2351,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://thestateroompresents.com/the-state-room",
+   "listings": "https://thestateroompresents.com/",
+   "social": null,
    "image": "https://thestateroompresents.com/images/admin/stateroompresents-home-2019-2.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+State+Room%2C+638+S+State+St%2C+Salt+Lake+City%2C+UT"
   },
@@ -2121,6 +2371,8 @@
    "city": "Sundance",
    "age_policy": "varies",
    "website": "https://www.sundanceresort.com/activities/concerts/",
+   "listings": null,
+   "social": null,
    "image": "https://www.sundanceresort.com/site/assets/files/8379/home-illustration_540x280.240x240.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=Sundance+Outdoor+Amphitheater%2C+8841+N+Alpine+Loop+Rd%2C+Sundance%2C+UT"
   },
@@ -2137,6 +2389,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Sunday+School%2C+505+Gale+St+Apt+200%2C+Salt+Lake+City%2C+UT"
   },
@@ -2154,6 +2408,8 @@
    "city": "South Salt Lake",
    "age_policy": "21_plus",
    "website": "https://www.tailgatetavernslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://www.tailgatetavernslc.com/assets/uploads/Images/Hero/tailgate-video-jan-27-2023.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Tailgate+Tavern%2C+3550+S+State+St%2C+South+Salt+Lake%2C+UT"
   },
@@ -2171,6 +2427,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Talisman+Brewing%2C+1258+Gibson+Ave%2C+Ogden%2C+UT"
   },
@@ -2189,6 +2447,8 @@
    "city": "Lehi",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Thanksgiving+Point+Waterfall+Amphitheater%2C+3900+Garden+Dr%2C+Lehi%2C+UT"
   },
@@ -2205,6 +2465,8 @@
    "city": "Ogden",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=The+Thirsty+Horse%2C+3611+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -2222,6 +2484,8 @@
    "city": "Solitude",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Thirsty+Squirrel+at+Solitude%2C+12000+Big+Cottonwood+Canyon+Rd%2C+Solitude%2C+UT"
   },
@@ -2238,6 +2502,8 @@
    "city": "Ogden",
    "age_policy": null,
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Two+Bit+Bistro%2C+2510+Washington+Blvd%2C+Ogden%2C+UT"
   },
@@ -2254,7 +2520,9 @@
    "city": "Orem",
    "age_policy": "all_ages",
    "website": "https://www.uccucenter.com/",
-   "image": "https://www.uccucenter.com/events/images/12.8.2026_allstar_homepage_slider_825x465.png",
+   "listings": null,
+   "social": null,
+   "image": "https://www.uccucenter.com/events/images/01.02.2027_uvuvscsun_homepage_slider_825x465.png",
    "map": "https://www.google.com/maps/search/?api=1&query=UCCU+Center%2C+800+W+University+Pkwy%2C+Orem%2C+UT"
   },
   {
@@ -2270,6 +2538,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://theunioneventcenter.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static1.squarespace.com/static/5a48752132601ea2c0890ed8/t/5a48790ce4966b19e3f70e89/1514699023604/UNION_LogoIcon_Orange.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Union+Event+Center%2C+235+N+500+W%2C+Salt+Lake+City%2C+UT"
   },
@@ -2286,6 +2556,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://theurbanloungeslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static1.squarespace.com/static/5dfb9b14047a8637eec009e4/t/65e0b4edbe51eb5f81722b2c/1709225200161/326535344_481352584201719_499700406572667695_n.jpeg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Urban+Lounge%2C+241+S+500+E%2C+Salt+Lake+City%2C+UT"
   },
@@ -2302,6 +2574,8 @@
    "city": "West Valley City",
    "age_policy": "all_ages",
    "website": "https://www.livenation.com/venue/KovZpZAEAEJA/utah-first-credit-union-amphitheatre-events",
+   "listings": null,
+   "social": null,
    "image": "https://assets.livenationcdn.com/map-images/KovZpZAEAEJA_MAP.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+First+Credit+Union+Amphitheatre%2C+5150+S+6055+W%2C+West+Valley+City%2C+UT"
   },
@@ -2315,7 +2589,9 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.utahstatefairpark.com/",
-   "image": null,
+   "listings": null,
+   "social": null,
+   "image": "https://cdn.saffire.com/images.ashx?t=ig&rid=UtahStateFair&i=fairpark-logo.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+State+Fairpark%2C+155+N+1000+W%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -2338,6 +2614,8 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.weber.edu/browning-center/",
+   "listings": "https://www.weber.edu/events",
+   "social": null,
    "image": "https://www.weber.edu/wsuimages/browning-center/banners/browning-banner-large.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Val+A.+Browning+Center%2C+3950+W+Campus+Dr%2C+Ogden%2C+UT"
   },
@@ -2356,6 +2634,8 @@
    "city": "Provo",
    "age_policy": "all_ages",
    "website": "https://velourlive.com/",
+   "listings": null,
+   "social": null,
    "image": "https://assets.cdn.filesafe.space/cXFHBaiGCw3u4xeIV9pN/media/6966ec817fc451d940f84ef3.jpeg",
    "map": "https://www.google.com/maps/search/?api=1&query=Velour+Live+Music+Gallery%2C+135+N+University+Ave%2C+Provo%2C+UT"
   },
@@ -2373,6 +2653,8 @@
    "city": "West Valley City",
    "age_policy": "21_plus",
    "website": "https://westernerslc.com/",
+   "listings": "https://westernerslc.com/events/",
+   "social": null,
    "image": "https://westernerslc.com/wp-content/uploads/2026/11/NYE-Cover-Photo-1024x577.png",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Westerner%2C+3360+S+Redwood+Rd%2C+West+Valley+City%2C+UT"
   },
@@ -2390,6 +2672,8 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Why+Kiki%2C+69+W+100+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -2407,6 +2691,8 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.woodbineslc.com/",
+   "listings": null,
+   "social": null,
    "image": "https://static.wixstatic.com/media/0b11d2_723f18dc9c1340c2ba18c50cca111d72%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/0b11d2_723f18dc9c1340c2ba18c50cca111d72%7Emv2.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=Woodbine+Food+Hall%2C+545+W+700+S%2C+Salt+Lake+City%2C+UT"
   },
@@ -2423,6 +2709,8 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": null,
+   "listings": null,
+   "social": null,
    "image": null,
    "map": "https://www.google.com/maps/search/?api=1&query=Z%27s+Sweets%2C+3920+Washington+Blvd%2C+Ogden%2C+UT"
   }

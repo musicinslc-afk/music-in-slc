@@ -12,7 +12,7 @@
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  $("demo-note").hidden = S.live;
+  S.sampleNote();
 
   // ?w=0 is the seven days starting today, ?w=1 the seven after that, and so on.
   function getOffset() {
@@ -57,7 +57,7 @@
       <div class="wtime">${S.esc(S.timeLabel(e.starts_at))}${cancelled ? " · Cancelled" : ""}</div>
       <h3 class="wtitle">${title}</h3>
       ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
-      <div class="wwhere">${S.esc(e.venue_name)}</div>
+      <div class="wwhere">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</div>
       ${S.utahActs(e, artists).length ? S.utahBadge(S.utahActs(e, artists)) : ""}
       ${D.cardLinks(e, artists)}
       ${price || age ? `<div class="wmeta">${price ? `<span class="${price === "Free" ? "free" : ""}">${S.esc(price)}</span>` : ""}${price && age ? "<span>·</span>" : ""}${age ? `<span>${S.esc(age)}</span>` : ""}</div>` : ""}
@@ -68,6 +68,8 @@
 
   function render() {
     if (!loaded) return; // the loading message stays until there are shows to count
+    events = S.current(events);
+    S.showFreshness($("freshness"), events);
     const today = S.dayKey(Date.now());
     const start = S.addDays(today, offset * 7);
     const end = S.addDays(start, 6);
@@ -120,6 +122,7 @@
     loaded = true;
     render();
     details.fromHash();
+    S.keepFresh({ redraw: render, reload: async () => { events = await S.withRetry(S.loadEvents); render(); } });
     P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
   } catch (err) {
     $("week").innerHTML = `<div class="empty"><strong>Shows didn't load</strong>${S.esc(err.message)}</div>`;

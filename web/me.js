@@ -16,7 +16,7 @@
   const fromSignIn = location.hash.includes("access_token") || new URLSearchParams(location.search).has("code");
 
   $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
-  $("demo-note").hidden = S.live;
+  S.sampleNote();
 
   // ---------- your shows ----------
   function counts() {
@@ -37,7 +37,7 @@
     $("n-public").textContent = ps ? String(ps) : "";
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
     const p = P.profile;
-    $("you-name").textContent = p ? p.display_name : "Me";
+    $("you-name").textContent = p ? p.display_name : "My Plans";
     $("you-sub-head").textContent = p
       ? `@${p.handle} · ${P.visibilityNote()}`
       : "The shows you've said yes and maybe to, where your friends are headed, and who's going publicly.";
@@ -210,6 +210,7 @@
     $("taste-connect").hidden = on;
     $("taste-on").hidden = !on;
     $("lastfm-form").hidden = !T.hasLastfm();
+    $("lastfm-note").hidden = !T.hasLastfm() || on;
     if (!T.hasLastfm()) {
       $("taste-intro").textContent = "Tell us a few artists or genres you love and we'll flag the shows that fit.";
       $("manual-taste").open = true;
@@ -233,6 +234,8 @@
     $("share-url").textContent = url.replace(/^https?:\/\//, "");
     $("share-url").href = url;
     $("share-url").dataset.profile = p.handle;
+    const who = { public: "anyone can see your Maybe and Going shows", private: "no one else can see your Maybe and Going shows" };
+    $("share-note").textContent = `Anyone with your link sees your name and handle. Right now, ${who[p.visibility] || "only friends you've added back can see your Maybe and Going shows"}.`;
     $("acct-email").textContent = P.user?.email || "";
     renderFriends();
   }
@@ -328,7 +331,7 @@
     $("manual-genres").innerHTML = genres.map((g) =>
       `<label><input type="checkbox" value="${g.id}"> ${S.esc(g.label)}</label>`).join("");
     const artistsLoad = S.loadArtists();
-    events = await S.loadEvents();
+    events = await S.withRetry(S.loadEvents);
     for (const [k, v] of await artistsLoad) artists.set(k, v);
     for (const e of events) e._match = T.score(e);
     syncSettings();

@@ -32,20 +32,24 @@
   <div class="wrap wide">
     <a class="wordmark" href="./" aria-label="Music in SLC, home"><img class="wm-ridge" src="ridge.svg" alt="" width="64" height="29"><span class="wm-in" aria-hidden="true">Music in</span><span class="wm-slc" aria-hidden="true">SLC</span></a>
     <nav class="nav" aria-label="Site">
-      <a href="./">Calendar</a>
-      <a href="week.html" aria-current="page">This week</a>
+      <a href="./" aria-current="page">Calendar</a>
       <a href="venues.html">Venues</a>
-      <a href="me.html">Me</a>
+      <a href="me.html">My Plans</a>
       <a class="cta" href="submit.html">Submit a show</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap wide">
+  <nav class="view-switch" aria-label="Calendar view">
+    <a href="./">List</a>
+    <a href="week.html" aria-current="page">Week</a>
+  </nav>
   <div class="week-head">
     <div>
       <h1 id="week-title">This week</h1>
       <p class="week-range" id="week-range"></p>
+      <p class="freshness" id="freshness" hidden></p>
     </div>
     <nav class="week-nav" aria-label="Change week">
       <button class="btn" type="button" id="prev-week">← Previous week</button>
@@ -53,7 +57,6 @@
       <button class="btn" type="button" id="next-week">Next week →</button>
     </nav>
   </div>
-  <p class="demo-note" id="demo-note" hidden>These are sample listings with made-up band names at real venues.</p>
   <div class="areas" id="areas" role="group" aria-label="Area"></div>
   <div class="filter-row" style="padding-block: 0 16px">
     <button class="chip" type="button" id="f-allages" aria-pressed="false">All ages</button>

@@ -51,6 +51,14 @@ guides:
   - name: The Blend, Week in Sound
     url: https://www.instagram.com/theblendslc/
 
+# Shows that changed venue while a ticket seller still lists the old one. Listings at `from` that night
+# led by `artist` are filed under `to`, where they merge with the listing already there.
+moves:
+  - artist: Josh Baker   # SeatGeek and NightOut both say "moved from Rockwell at The Complex"
+    date: "2026-12-31"
+    from: the-complex
+    to: secret-warehouse
+
 venues:
   - slug: kilby-court
     name: Kilby Court
@@ -255,6 +263,7 @@ venues:
   - slug: murray-theater
     name: Murray Theater
     kind: Theater
+    website: https://murray.utah.gov/2192/Murray-Theater
     wikipedia: Murray Theater
     address: 4961 S State St
     city: Murray
@@ -273,10 +282,11 @@ venues:
   - slug: the-beehive
     name: The Beehive
     kind: Club
+    website: https://www.thebeehiveslc.com/
     capacity: 250
     address: 666 S State St
     city: Salt Lake City
-    age_policy: 21_plus
+    age_policy: all_ages   # their site says all ages
     strategy: feeds_only
 
   - slug: utah-state-fairpark
@@ -628,6 +638,7 @@ venues:
   - slug: sandy-amphitheater
     name: Sandy Amphitheater
     kind: Amphitheater
+    website: https://www.sandyamp.com/
     wikipedia: Sandy Amphitheater
     capacity: 2700
     aliases: [Sandy Amphitheatre]
@@ -746,6 +757,8 @@ venues:
   - slug: the-cabin-park-city
     name: The Cabin
     kind: Club
+    website: https://www.thecabinparkcity.com/
+    calendar_urls: ["https://www.tixr.com/groups/thecabinparkcity"]   # linked as Events on their site
     aliases: [The Cabin Park City, Cabin Park City]
     address: 427 Main St
     city: Park City
@@ -967,6 +980,8 @@ venues:
   - slug: church-and-state
     name: Church & State
     kind: Event space
+    website: https://www.cs1893.com/
+    social: https://www.instagram.com/churchandstate1893/
     aliases: [Church and State, Church & State SLC, Church and State Marketplace]
     address: 370 S 300 E
     city: Salt Lake City
