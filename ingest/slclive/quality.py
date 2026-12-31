@@ -1,6 +1,8 @@
 """Weekly listing check for the digest: the kinds of mistakes a visitor would notice.
 
 - the same show listed more than once at one venue on one night
+- different names at one venue at about the same time, judged without the merge's own rules, since
+  a check that shares those rules can't see what they miss
 - one headliner listed at two different venues on the same night
 - published listings whose titles say they aren't music (sports, comedy, trivia...)
 - runaway fingerprints (a show re-suffixed on every run, the old SAP bug)
@@ -12,7 +14,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime
 
-from .db import same_show
+from .db import possible_duplicates, same_show
 from .music_filter import MUSIC, NOT_MUSIC
 from .normalize import TZ, _NOT_A_SHOW, headliner_key
 
@@ -30,7 +32,7 @@ def _day(row: dict) -> str:
 
 def check(rows: list[dict]) -> dict[str, list[str]]:
     rows = [r for r in rows if r.get("status") == "published"]
-    found: dict[str, list[str]] = {"duplicates": [], "two_venues": [], "not_music": [], "runaway": []}
+    found: dict[str, list[str]] = {"duplicates": [], "possible": [], "two_venues": [], "not_music": [], "runaway": []}
 
     by_room = defaultdict(list)
     for r in rows:
@@ -45,6 +47,8 @@ def check(rows: list[dict]) -> dict[str, list[str]]:
                     found["duplicates"].append(line)
             else:
                 seen.append(r)
+
+    found["possible"] = [f"{_day(a)}: {a['title']} / {b['title']} at {a.get('venue_name')}" for a, b in possible_duplicates(rows)]
 
     by_act = defaultdict(set)
     titles = {}
@@ -72,6 +76,7 @@ def check(rows: list[dict]) -> dict[str, list[str]]:
 
 HEADINGS = {
     "duplicates": "Shows listed more than once at the same venue:",
+    "possible": "Different names at the same venue and time (one show listed twice, or two real shows?):",
     "two_venues": "Acts listed at two venues on the same night (one is probably wrong):",
     "not_music": "Published listings that don't look like music:",
     "runaway": "Listings with runaway duplicate keys (a merge bug):",

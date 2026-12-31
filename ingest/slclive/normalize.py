@@ -258,9 +258,9 @@ def in_coverage_area(city: Optional[str]) -> bool:
 # Final pass
 # ---------------------------------------------------------------------------
 # Ticket sites list passes, gift cards and parking next to real shows
-TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist|owl bar live music)\b", re.I)
+TICKET_PRODUCT = re.compile(r"\b(gift cards?|gift certificates?|season pass|season tickets?|waitlist|premium seating|owl bar live music)\b", re.I)
 _NOT_A_SHOW = re.compile(
-    r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|annual pass|membership|parking|"
+    r"\b(golden ticket|gift cards?|gift certificates?|season pass|season tickets?|waitlist|premium seating|annual pass|membership|parking|"
     # Placeholders: a schedule entry with no performer, a night the venue is shut
     r"owl bar live music|closed(?=\s*/|\s+for\b|\s+until\b)|"
     r"(all ages|21\+|vip) pass|merch(andise)? only|presale registration|"

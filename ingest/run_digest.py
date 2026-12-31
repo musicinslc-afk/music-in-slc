@@ -92,7 +92,8 @@ def main() -> int:
     runs = reader.latest_runs()
     pending = len(reader._get("events", {"select": "id", "status": "eq.pending", "limit": 1000}))
     now = datetime.now(TZ)
-    rows = reader._get("events", {"select": "title,artists,venue_name,city,starts_at,status,fingerprint",
+    rows = reader._get("events", {"select": "title,artists,venue_name,city,starts_at,status,fingerprint,"
+                                            "description,ticket_url,source_url,sources",
                                   "status": "in.(published,pending)", "starts_at": f"gte.{now.isoformat(timespec='seconds')}",
                                   "and": f"(starts_at.lte.{(now + timedelta(days=60)).isoformat(timespec='seconds')})",
                                   "order": "starts_at.asc", "limit": 5000})

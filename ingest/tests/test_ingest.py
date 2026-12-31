@@ -1145,6 +1145,78 @@ class TestSameShow(unittest.TestCase):
         self.assertEqual(db.upsert_show(b), "inserted")
 
 
+class TestRenamedDuplicates(unittest.TestCase):
+    """Real Kilby Court listings from December 2026 that reached the calendar two and three times."""
+    TIX = "https://www.24tix.com/events/"
+
+    def row(self, title, when="2026-12-31 19:00", desc=None, url=None, artists=()):
+        s = resolve(Show(title=title, artists=list(artists), starts_at=parse_dt(when), venue_name="Kilby Court",
+                         source="x", description=desc, ticket_url=url))
+        return {"title": s.title, "artists": s.artists, "starts_at": s.starts_at, "fingerprint": s.fingerprint,
+                "description": desc, "ticket_url": url, "status": "published", "venue_name": s.venue_name}
+
+    def nye(self):
+        return [self.row("Hurtado Album Release", desc="Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
+                self.row("Seeking The Sun and Stage Fright", desc="Seeking The Sun and Stage Fright share a New Year's Eve show bill at @kilbycourt."),
+                self.row("A New Years Revolution", desc="A live concert at Kilby Court featuring hurtado, Stage Fright and Seeking the Sun on December 31.")]
+
+    def test_one_bill_under_three_names(self):
+        a, b, c = self.nye()
+        self.assertTrue(same_show(a, b))
+        self.assertTrue(same_show(b, c))
+
+    def test_all_three_become_one(self):
+        from slclive.sources import ics
+        a, b, c = self.nye()
+        a["artists"] = ics._bill(a["title"], a["description"])
+        for order in ([a, b, c], [c, b, a], [b, c, a], [a, c, b]):
+            kept = []
+            for r in order:
+                if not any(same_show(k, r) for k in kept):
+                    kept.append(r)
+            self.assertEqual(len(kept), 1)
+
+    def test_slash_bill_and_album_release(self):
+        self.assertTrue(same_show(
+            self.row("Drunk In June Album Release", "2027-01-12 18:00", "Drunk In June Album Release with Herring, Fairly Often"),
+            self.row("Drunk in June/Fairly Often/Herring", "2027-01-12 19:00")))
+
+    def test_same_ticket_page_retitled(self):
+        self.assertTrue(same_show(self.row("CAMO", url=self.TIX + "abc"), self.row("Something Else", url=self.TIX + "abc?ref=1")))
+        self.assertFalse(same_show(self.row("CAMO", url="https://kilbycourt.com/"), self.row("Moss Lantern", url="https://kilbycourt.com/")))
+        self.assertTrue(same_show(self.row("CAMO"), self.row("CAMO Live @ Kilby Court")))
+
+    def test_different_bills_stay_apart(self):
+        self.assertFalse(same_show(self.row("Moss Lantern and Junebug"), self.row("Rhea Vance", desc="Rhea Vance with Junebug")))
+        self.assertFalse(same_show(self.row("Rhea Vance Album Release"), self.row("Moss Lantern Album Release")))
+        self.assertFalse(same_show(self.row("Jazz and Blues"), self.row("Rhea Vance", desc="A night of jazz and blues")))
+        self.assertFalse(same_show(self.row("CAMO", url=self.TIX + "abc"), self.row("CAMO", "2026-12-31 22:00", url=self.TIX + "abc")))
+
+    def test_check_sees_what_the_merge_misses(self):
+        from slclive import quality
+        rows = [self.row("Rhea Vance"), self.row("Winter Formal"), self.row("Late Set", "2026-12-31 22:30")]
+        found = quality.check(rows)
+        self.assertEqual(found["duplicates"], [])
+        self.assertEqual(len(found["possible"]), 1)
+        self.assertIn("Winter Formal", found["possible"][0])
+
+        same_calendar = [{**r, "sources": ["venue:the-complex"]} for r in rows]
+        self.assertEqual(quality.check(same_calendar)["possible"], [])
+        self.assertEqual(len(quality.check([{**r, "sources": ["email"]} for r in rows])["possible"]), 1)
+
+    def test_seat_upgrades_and_jazz_games_are_not_shows(self):
+        from slclive.music_filter import is_sports
+        self.assertIsNone(resolve(Show(title="Premium Seating: Creed", starts_at=parse_dt("2027-06-13"), venue_name="Kilby Court", source="x")))
+        self.assertTrue(is_sports("Knicks vs Jazz"))
+        self.assertFalse(is_sports("Battle of the Bands: Blues vs Jazz Night"))
+
+    def test_openers_read_from_24tix(self):
+        from slclive.sources import ics
+        self.assertEqual(ics._bill("Hurtado Album Release", "Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
+                         ["Hurtado Album Release", "Seeking The Sun", "Stage Fright"])
+        self.assertEqual(ics._bill("Moss Lantern", "Moss Lantern / An All Ages show at Kilby Court."), [])
+
+
 class TestDescriptions(unittest.TestCase):
     PAGE = """<html><head><meta name="description" content="Trash Moon Hootenanny Fri Nov 13"></head><body>
       <h2>Description</h2><h3>Trash Moon Hootenanny</h3>
