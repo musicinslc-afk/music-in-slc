@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T09:55-07:00",
+ "updated": "2026-12-31T12:34-07:00",
  "venues": [
   {
    "slug": "801-event-center",
@@ -1281,7 +1281,7 @@
    "city": "Salt Lake City",
    "age_policy": "21_plus",
    "website": "https://www.liquidjoes.net/",
-   "image": null,
+   "image": "https://static1.squarespace.com/static/68eddc5ec521c03e4d05e018/t/68effdc7eb695f7ccdb2d4a0/1760558535730/EST.+1995+%281%29.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Liquid+Joe%27s%2C+1249+E+3300+S%2C+Salt+Lake+City%2C+UT"
   },
   {
@@ -1380,7 +1380,7 @@
    "city": "Ogden",
    "age_policy": "varies",
    "website": "https://www.themonarchogden.com/",
-   "image": null,
+   "image": "https://static1.squarespace.com/static/67548031c2a7aa1eb794395d/t/68f11f1ba48bc6716ba0bc68/1760632603050/Monarch-logo-nav2.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Monarch%2C+455+25th+St%2C+Ogden%2C+UT"
   },
   {
@@ -1505,7 +1505,7 @@
    "city": "Ogden",
    "age_policy": "all_ages",
    "website": "https://www.ogdentwilight.com/",
-   "image": null,
+   "image": "https://static1.squarespace.com/static/5e6289f1f019e72ba57836ac/t/65e0b6363d7f1d04242bbfb1/1709225532987/Ogd.jpeg?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Ogden+Amphitheater%2C+343+E+25th+St%2C+Ogden%2C+UT"
   },
   {
@@ -2000,7 +2000,7 @@
    "city": "Ogden",
    "age_policy": null,
    "website": "https://www.slackwaterpizzeria.com/",
-   "image": null,
+   "image": "https://static1.squarespace.com/static/63ec11882e240b552a9119e6/t/63ec11ce2d82291f98073146/1676415438552/Slackwater_Logos+%28dragged%29+5.png?format=1500w",
    "map": "https://www.google.com/maps/search/?api=1&query=Slackwater+Ogden%2C+209+24th+St%2C+Ogden%2C+UT"
   },
   {
@@ -2088,7 +2088,7 @@
    "city": "Park City",
    "age_policy": "21_plus",
    "website": "https://www.thespurbarandgrill.com/",
-   "image": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/536baeebe4b0610483543a32/1508459881722-Y7O8AISH871ZDNQ1X2QV/spur+whiskey.jpg",
    "map": "https://www.google.com/maps/search/?api=1&query=The+Spur+Bar+%26+Grill%2C+352+Main+St%2C+Park+City%2C+UT"
   },
   {
@@ -2254,7 +2254,7 @@
    "city": "Orem",
    "age_policy": "all_ages",
    "website": "https://www.uccucenter.com/",
-   "image": "https://www.uccucenter.com/events/images/12.8.2026_allstar_homepage_slider_825x465.png",
+   "image": "https://www.uccucenter.com/events/images/01.02.2027_uvuvscsun_homepage_slider_825x465.png",
    "map": "https://www.google.com/maps/search/?api=1&query=UCCU+Center%2C+800+W+University+Pkwy%2C+Orem%2C+UT"
   },
   {
@@ -2315,7 +2315,7 @@
    "city": "Salt Lake City",
    "age_policy": "all_ages",
    "website": "https://www.utahstatefairpark.com/",
-   "image": null,
+   "image": "https://cdn.saffire.com/images.ashx?t=ig&rid=UtahStateFair&i=fairpark-logo.png",
    "map": "https://www.google.com/maps/search/?api=1&query=Utah+State+Fairpark%2C+155+N+1000+W%2C+Salt+Lake+City%2C+UT"
   },
   {
