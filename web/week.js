@@ -3,6 +3,7 @@
   const S = window.SLC;
   const $ = (id) => document.getElementById(id);
   const PREFS = "slc.week.v1";
+  const STATIC_TITLE = document.title;
   const state = Object.assign({ areas: [], allAges: false, free: false, local: false }, S.store.get(PREFS, {}));
   let events = [];
   let loaded = false;
@@ -75,7 +76,7 @@
     const end = S.addDays(start, 6);
     $("week-title").textContent = offset === 0 ? "This week" : offset === 1 ? "Next week" : `Week of ${rangeFmt.format(new Date(noon(start))).replace(/^\w+, /, "")}`;
     $("week-range").textContent = `${rangeFmt.format(new Date(noon(start)))} to ${rangeFmt.format(new Date(noon(end)))}`;
-    document.title = `${$("week-title").textContent} · Music in SLC`;
+    document.title = offset === 0 ? STATIC_TITLE : `${$("week-title").textContent} · Music in SLC`;
     $("prev-week").disabled = offset === 0;
     $("this-week").hidden = offset === 0;
     $("f-allages").setAttribute("aria-pressed", String(state.allAges));
@@ -125,6 +126,13 @@
     S.keepFresh({ redraw: render, reload: async () => { events = await S.withRetry(S.loadEvents); render(); } });
     P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
   } catch (err) {
+    // The page arrives with the week written in at the last publish. Keep that, minus days gone by, over an error.
+    const today = S.dayKey(Date.now());
+    document.querySelectorAll("#week .prerender").forEach((d) => { if (d.dataset.day < today) d.remove(); });
+    if (document.querySelector("#week .prerender")) {
+      $("week").insertAdjacentHTML("beforebegin", `<p class="notice err week-stale" role="status">The latest listings didn't load, so this may be a few hours old. Check with the venue before you go.</p>`);
+      return;
+    }
     $("week").innerHTML = `<div class="empty"><strong>Shows didn't load</strong>${S.esc(err.message)}</div>`;
   }
 })();

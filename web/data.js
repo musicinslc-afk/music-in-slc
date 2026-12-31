@@ -4,6 +4,9 @@
   const TZ = "America/Denver";
   const live = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 
+  // Weekly email signup, and everything that points to it, stays hidden until it is switched on in config.js
+  if (cfg.weeklyEmail) document.querySelectorAll("[data-weekly-email]").forEach((el) => { el.hidden = false; });
+
   const store = {
     get(key, fallback) {
       try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }

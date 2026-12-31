@@ -15,9 +15,25 @@
     history.replaceState(history.state, "", here);
   }
 
+  // Our own visits stay out of the numbers. Opening the admin page marks this browser as ours, and
+  // ?internal=1 does the same on any device (a phone, say); ?internal=0 undoes it.
+  const KEY = "slc.internal";
+  const flag = new URL(location.href).searchParams.get("internal");
+  try {
+    if (flag === "1" || /admin\.html$/.test(location.pathname)) localStorage.setItem(KEY, "1");
+    else if (flag === "0") localStorage.removeItem(KEY);
+  } catch { /* storage blocked: nothing to remember */ }
+  if (flag !== null) {
+    const clean = new URL(location.href);
+    clean.searchParams.delete("internal");
+    history.replaceState(history.state, "", clean);
+  }
+  let internal = false;
+  try { internal = localStorage.getItem(KEY) === "1"; } catch { /* treat as a visitor */ }
+
   const id = (window.SLC_CONFIG || {}).gaMeasurementId;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (!id || local || /admin\.html$/.test(location.pathname)) return;
+  if (!id || local || internal || /admin\.html$/.test(location.pathname)) return;
 
   const s = document.createElement("script");
   s.async = true;
