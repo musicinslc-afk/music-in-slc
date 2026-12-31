@@ -15,7 +15,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, clean, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, headliner_key, is_midnight, load_venues, match_venue, similar, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -93,7 +93,8 @@ def _event_pages(row: dict) -> set[str]:
 def _acts(row: dict) -> set[str]:
     """Every act named in the title and artist list, with joined names split and the occasion removed."""
     names = set()
-    for text in [row.get("title") or "", *(row.get("artists") or [])]:
+    for text in [row.get("title") or "", *(row.get("artists") or []),
+                 *bill_from_description(row.get("title"), row.get("description"))]:
         for part in _ACT_SPLIT.split(_OCCASION.sub("", text)):
             name = re.sub(r"^the ", "", _words(part))
             if len(name) >= 4 and name not in _GENERIC:

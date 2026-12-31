@@ -1166,9 +1166,8 @@ class TestRenamedDuplicates(unittest.TestCase):
         self.assertTrue(same_show(b, c))
 
     def test_all_three_become_one(self):
-        from slclive.sources import ics
         a, b, c = self.nye()
-        a["artists"] = ics._bill(a["title"], a["description"])
+        a["artists"] = ["Hurtado Album Release"]    # as stored before openers were read
         for order in ([a, b, c], [c, b, a], [b, c, a], [a, c, b]):
             kept = []
             for r in order:
@@ -1210,11 +1209,13 @@ class TestRenamedDuplicates(unittest.TestCase):
         self.assertTrue(is_sports("Knicks vs Jazz"))
         self.assertFalse(is_sports("Battle of the Bands: Blues vs Jazz Night"))
 
-    def test_openers_read_from_24tix(self):
-        from slclive.sources import ics
-        self.assertEqual(ics._bill("Hurtado Album Release", "Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
+    def test_openers_read_from_description(self):
+        from slclive.normalize import bill_from_description as bill
+        self.assertEqual(self.nye()[0]["artists"], ["Hurtado Album Release", "Seeking The Sun", "Stage Fright"])
+        self.assertEqual(bill("Moss Lantern", "Moss Lantern with a full band and friends."), [])
+        self.assertEqual(bill("Hurtado Album Release", "Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),
                          ["Hurtado Album Release", "Seeking The Sun", "Stage Fright"])
-        self.assertEqual(ics._bill("Moss Lantern", "Moss Lantern / An All Ages show at Kilby Court."), [])
+        self.assertEqual(bill("Moss Lantern", "Moss Lantern / An All Ages show at Kilby Court."), [])
 
 
 class TestDescriptions(unittest.TestCase):

@@ -76,6 +76,19 @@ def split_artists(title: str) -> list[str]:
     return parts[:12] or [t.strip()]
 
 
+def bill_from_description(title: Optional[str], description: Optional[str]) -> list[str]:
+    """Some calendars name the openers only in the description: "TITLE with A, B / An All Ages show at
+    ROOM." Returns the title's acts and the openers, or nothing when the text isn't in that form."""
+    title, text = clean(title) or "", clean(description) or ""
+    if not title or not text.lower().startswith(title.lower() + " with "):
+        return []
+    support, slash, rest = text[len(title) + 6:].partition(" / ")
+    names = [n.strip() for n in support.split(",") if n.strip()]
+    if not slash or " show at " not in rest or not names or any(len(n) > 60 for n in names):
+        return []       # a sentence, not a list of bands
+    return split_artists(title) + names
+
+
 def headliner_key(title: str, artists: Iterable[str] | None = None) -> str:
     base = next(iter(artists), None) if artists else None
     base = base or split_artists(title)[0]
@@ -290,7 +303,7 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
     if not show.title or not show.starts_at or _NOT_A_SHOW.search(show.title):
         return None
     if not show.artists:
-        show.artists = split_artists(show.title)
+        show.artists = bill_from_description(show.title, show.description) or split_artists(show.title)
     show.artists = [a for a in (clean(x) for x in show.artists) if a][:12]
 
     venue = match_venue(show.venue_name, venues, show.city)
