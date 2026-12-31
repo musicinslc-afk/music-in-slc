@@ -27,7 +27,7 @@ SPORTS = re.compile(
     r"volleyball|lacrosse|rugby|wrestling|wwe|aew|ufc|mma|boxing match|fight night|rodeo|bull riding|"
     r"monster jam|monster trucks|supercross|motocross|nascar|drag racing|roller derby|kentucky derby|derby party|"
     r"marathon|fun run|5k|10k|golf|pickleball|cornhole|esports|gymnastics|figure skating|globetrotters|"
-    r"utah jazz|utah mammoth|utah hockey club|real salt lake|rsl|utah royals|salt lake bees|utah grizzlies|"
+    r"utah jazz|vs\.? (?:the )?jazz$|^jazz vs\.?|utah mammoth|utah hockey club|real salt lake|rsl|utah royals|salt lake bees|utah grizzlies|"
     r"utah utes|byu cougars|utah tech|weber state wildcats|uvu wolverines|playoffs?|tournament|championships?|game day|gameday|"
     r"tip-?off|puck drop|season opener|home opener|tailgate party|watch party|viewing party)\b", re.I)
 VERSUS = re.compile(r"\b(vs\.?|versus)(\s|$)", re.I)

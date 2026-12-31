@@ -1200,6 +1200,16 @@ class TestRenamedDuplicates(unittest.TestCase):
         self.assertEqual(len(found["possible"]), 1)
         self.assertIn("Winter Formal", found["possible"][0])
 
+        same_calendar = [{**r, "sources": ["venue:the-complex"]} for r in rows]
+        self.assertEqual(quality.check(same_calendar)["possible"], [])
+        self.assertEqual(len(quality.check([{**r, "sources": ["email"]} for r in rows])["possible"]), 1)
+
+    def test_seat_upgrades_and_jazz_games_are_not_shows(self):
+        from slclive.music_filter import is_sports
+        self.assertIsNone(resolve(Show(title="Premium Seating: Creed", starts_at=parse_dt("2027-06-13"), venue_name="Kilby Court", source="x")))
+        self.assertTrue(is_sports("Knicks vs Jazz"))
+        self.assertFalse(is_sports("Battle of the Bands: Blues vs Jazz Night"))
+
     def test_openers_read_from_24tix(self):
         from slclive.sources import ics
         self.assertEqual(ics._bill("Hurtado Album Release", "Hurtado Album Release with Seeking The Sun, Stage Fright / An All Ages show at Kilby Court."),

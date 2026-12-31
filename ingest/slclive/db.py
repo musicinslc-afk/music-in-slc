@@ -145,6 +145,15 @@ def same_show(a: dict, b: dict) -> bool:
     return len(shared) >= 2 or (bool(shared) and shared == min(ka, kb, key=len))
 
 
+# Sources that carry many people's posts, so one of them can list a show twice under two names
+_MANY_POSTERS = {"mato", "krcl", "email", "submission"}
+
+
+def _own_calendar(a: dict, b: dict) -> bool:
+    """One venue or seller lists both itself, so it means two shows (two rooms, or an act after another)."""
+    return bool((set(a.get("sources") or []) & set(b.get("sources") or [])) - _MANY_POSTERS)
+
+
 def possible_duplicates(rows: Iterable[dict]) -> list[tuple[dict, dict]]:
     """Published pairs at one venue on one night, starting close together, that same_show() calls
     different. Judged on venue and time alone, never on names, so it can catch what the merge misses."""
@@ -155,7 +164,7 @@ def possible_duplicates(rows: Iterable[dict]) -> list[tuple[dict, dict]]:
     return [(a, b) for _, group in sorted(nights.items(), key=lambda kv: kv[0].split("|")[1])
             for i, a in enumerate(group) for b in group[i + 1:]
             if (_untimed(a) or _untimed(b) or _minutes_apart(a.get("starts_at"), b.get("starts_at")) <= SAME_SHOW_MINUTES)
-            and not same_show(a, b)]
+            and not _own_calendar(a, b) and not same_show(a, b)]
 
 
 def _night(fingerprint: str) -> str:
