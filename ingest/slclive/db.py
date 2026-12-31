@@ -130,7 +130,9 @@ def _names_every_act(a: dict, b: dict) -> bool:
 
 
 def _untimed(row: dict) -> bool:
-    """Stored at midnight because its source gave no start time."""
+    """Its source gave no start time: stored at midnight, or read just now with only a date."""
+    if row.get("time_guessed"):
+        return True
     at = row.get("starts_at")
     try:
         return is_midnight(at if isinstance(at, datetime) else datetime.fromisoformat(str(at)))
@@ -154,6 +156,15 @@ def _copied_listing(a: dict, b: dict) -> bool:
         return False
     name_a, name_b = (_words(r.get("title")).replace("new years eve", "nye") for r in (a, b))
     return len(name_a) >= 8 and name_a == name_b
+
+
+def _at_usual_time(row: dict) -> bool:
+    """Whether a stored listing starts at 7pm, the time parse_dt() fills in when a source gives only a date."""
+    try:
+        at = datetime.fromisoformat(str(row.get("starts_at"))).astimezone(TZ)
+    except ValueError:
+        return False
+    return (at.hour, at.minute) == (19, 0)
 
 
 def same_show(a: dict, b: dict) -> bool:
@@ -247,6 +258,7 @@ class DB:
         })
         self._existing: Optional[dict[str, dict]] = None
         self._artists: Optional[dict[str, dict]] = None
+        self._guessed: set[tuple] = set()           # event pages read just now that give a date and no time
         self._page_times: dict[tuple, set] = {}      # every start each event page gives in this read
         self.url = url
         self.stats = {"inserted": 0, "updated": 0}
@@ -397,7 +409,15 @@ class DB:
         night = _night(show.fingerprint)
         incoming = {"fingerprint": show.fingerprint, "title": show.title, "artists": show.artists,
                     "starts_at": show.starts_at, "description": show.description,
-                    "ticket_url": show.ticket_url, "source_url": show.source_url, "sources": [show.source]}
+                    "ticket_url": show.ticket_url, "source_url": show.source_url, "sources": [show.source],
+                    "time_guessed": show.time_guessed}
+        # A page with only a date says nothing about the time, so it confirms the listing already made
+        # from it, preferring one whose time isn't the usual 7pm we fill in
+        if show.time_guessed:
+            rows = [r for fp, r in existing.items() if _night(fp) == night and _event_pages(incoming) & _event_pages(r)]
+            if rows:
+                self._guessed.update((show.source, night, p) for p in _event_pages(incoming))
+                return min(rows, key=_at_usual_time)
         # The listing for this very page comes first, so a corrected time reaches it
         if show.time_confirmed:
             for fp, row in existing.items():
@@ -429,7 +449,7 @@ class DB:
         too far from the stored one to match: the show was moved, so its time is corrected rather than
         a second listing added. A page that gives two times that night holds two performances."""
         pages = _event_pages(incoming)
-        if not pages or any(self._page_times.get((show.source, night, p)) != {show.starts_at} for p in pages):
+        if show.time_guessed or not pages or any(self._page_times.get((show.source, night, p)) != {show.starts_at} for p in pages):
             return None
         for fp, row in self._load_existing().items():
             if (_night(fp) == night and set(row.get("sources") or []) == {show.source} and pages & _event_pages(row)
@@ -471,12 +491,27 @@ class DB:
                 if keep["id"] in gone:
                     continue
                 for dup in rows[i + 1:]:
-                    if dup["id"] in gone or not same_show(keep, dup):
+                    if dup["id"] in gone:
+                        continue
+                    if self._guess_beside(keep, dup):
+                        self._absorb(dup, keep)     # the time the source once gave stays
+                        gone.add(keep["id"])
+                        removed += 1
+                        break
+                    if not self._guess_beside(dup, keep) and not same_show(keep, dup):
                         continue
                     self._absorb(keep, dup)
                     gone.add(dup["id"])
                     removed += 1
         return removed
+
+    def _guess_beside(self, row: dict, other: dict) -> bool:
+        """Whether `row` is only our 7pm guess for a page that gives no time, next to a listing one
+        source made from the same page when it did give one."""
+        pages = _event_pages(row) & _event_pages(other)
+        sources = row.get("sources") or []
+        return (len(sources) == 1 and sources == other.get("sources") and _at_usual_time(row) and not _at_usual_time(other)
+                and any((sources[0], _night(row["fingerprint"]), p) in self._guessed for p in pages))
 
     def _absorb(self, keep: dict, dup: dict) -> None:
         changes: dict = {}

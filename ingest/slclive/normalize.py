@@ -127,6 +127,11 @@ def parse_dt(value, default_time: time | None = time(19, 0)) -> Optional[datetim
     return dt.astimezone(TZ)
 
 
+def is_bare_date(value) -> bool:
+    """Whether a source gave a date with no time, which parse_dt() fills with the usual evening start."""
+    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value or "").strip()))
+
+
 def is_midnight(dt: Optional[datetime]) -> bool:
     """Calendars mark an event with no start time as starting at midnight."""
     return bool(dt) and dt.astimezone(TZ).time() == time(0, 0)

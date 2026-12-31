@@ -1510,6 +1510,39 @@ class TestCleanup(unittest.TestCase):
         self.assertEqual(run([19, 21], [19, 21]), [19, 21])     # one page, two performances
         self.assertEqual(sorted(run([19], [21], ("feed:24tix", "stateroom"))), [19, 21])   # another source backs the old time
 
+    def test_a_guessed_time_never_beats_a_real_one(self):
+        page = "https://ma.to/event/paul-van-dyk-at-sky-slc-05-mar-2027"
+        html = ('<script type="application/ld+json">{"@type":"MusicEvent","name":"Paul van Dyk at SKY SLC","startDate":"%s",'
+                '"location":{"@type":"Place","name":"SKY SLC","address":{"addressLocality":"Salt Lake City"}}}</script>')
+
+        def run(start, *stored, source="mato"):
+            """Read the page giving `start` with listings already stored at these hours; hours left after the merge."""
+            db, gone = DB(dry_run=True), []
+            db.dry_run = False
+            row = {"title": "Paul van Dyk at SKY SLC", "venue_name": "SKY SLC", "city": "Salt Lake City", "status": "published",
+                   "sources": [source], "ticket_url": page, "source_url": page, "artists": ["Paul van Dyk"]}
+            db._existing = {f"sky-slc|2027-03-05|paulvandykatskyslc{'~' * i}": {
+                **row, "id": str(h), "starts_at": datetime(2027, 3, 5, h, 0, tzinfo=TZ).isoformat(),
+                "fingerprint": f"sky-slc|2027-03-05|paulvandykatskyslc{'~' * i}"} for i, h in enumerate(stored)}
+            db._get = lambda *a, **k: []
+            db._post = lambda t, r, **k: [{**r, "id": "new"}] if t == "events" else []
+            db._patch = lambda *a: None
+            db.s = type("S", (), {"delete": lambda self, url, params, **k: type("R", (), {"status_code": 204})()})()
+            shows = [resolve(s, load_venues()) for s in jsonld.parse(html % start, page, "mato")]
+            self.assertEqual(shows[0].time_guessed, len(start) == 10)
+            self.assertNotIn("time_guessed", shows[0].to_row())
+            db.note_pages(shows)
+            for s in shows:
+                db.upsert_show(s)
+            db.merge_duplicates(list(load_venues()))
+            return sorted(datetime.fromisoformat(str(r["starts_at"])).hour for r in db._existing.values())
+        self.assertEqual(run("2027-03-05"), [19])                   # nothing better: the usual time
+        self.assertEqual(run("2027-03-05", 21), [21])               # the real time stays
+        self.assertEqual(run("2027-03-05", 19, 21), [21])           # and the guess beside it goes
+        self.assertEqual(run("2027-03-05", 21, 19), [21])
+        self.assertEqual(run("2027-03-05", 21, source="stateroom"), [21])   # another source's time too
+        self.assertEqual(run("2027-03-05T22:00:00-07:00", 19), [22])        # a real time replaces the guess
+
     def test_stored_false_free_labels(self):
         tm = "https://www.ticketmaster.com/event/1"
         db = self.stored({"title": "Meshuggah", "is_free": True, "price_min": 0, "ticket_url": tm},

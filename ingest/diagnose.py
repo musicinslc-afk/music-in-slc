@@ -162,6 +162,30 @@ def db_title(pattern: str) -> None:
         f"{(r.get('description') or '')[:160]}" for r in rows) or "none")
 
 
+def guessed() -> None:
+    """Mato events whose pages give a date and no time, the start we list for each, and any 7pm guess the
+    merge would drop beside a real time. Writes nothing."""
+    from slclive.db import DB, _event_pages
+    from slclive.normalize import load_venues, resolve
+    from slclive.sources import mato
+    venues = load_venues()
+    shows = [s for s in (resolve(x, venues) for x in mato.fetch_shows(
+        [v.mato_venue for v in venues if v.mato_venue], mixed_use=[v.mato_venue for v in venues if v.mato_venue and v.music_only])) if s]
+    db = DB(dry_run=False)
+    db._patch = db._post = lambda *a, **k: []
+    rows = [{**r, "fingerprint": fp} for fp, r in db._load_existing().items() if r.get("status") == "published"]
+    out = [f"{len(shows)} read, {sum(s.time_guessed for s in shows)} without a time"]
+    for s in shows:
+        if s.time_guessed:
+            pages = _event_pages({"ticket_url": s.ticket_url, "source_url": s.source_url})
+            db._find_match(s)
+            here = [r for r in rows if pages & _event_pages(r)]
+            out.append(f"{s.starts_at:%b %d} {s.title[:50]} @ {s.venue_name[:30]} listed: " + (", ".join(
+                f"{r['starts_at'][11:16]}Z {'+'.join(r['sources'])}" + (" DROP" if any(db._guess_beside(r, o) for o in here if o is not r) else "")
+                for r in here) or "merged into another listing or not listed"))
+    notice("guessed times", "\n".join(out))
+
+
 def dupes() -> None:
     """What the merge would fold together now, and what it leaves for a person to judge. Writes nothing."""
     from slclive.db import DB, _night, possible_duplicates, same_show
@@ -201,6 +225,7 @@ def main() -> None:
     ap.add_argument("--links", help="list the page's links matching this pattern instead of its markup")
     ap.add_argument("--start", help="show page markup from the first occurrence of this text")
     ap.add_argument("--dupes", action="store_true", help="pairs the merge would fold, and same-time pairs it leaves alone")
+    ap.add_argument("--guessed", action="store_true", help="Mato events with a date and no time, and what we list")
     a = ap.parse_args()
     global START, GREP, LINKS
     START, GREP, LINKS = a.start, a.grep, a.links
@@ -210,6 +235,8 @@ def main() -> None:
         scrape(s)
     if a.db:
         db_report()
+    if a.guessed:
+        guessed()
     if a.dupes:
         dupes()
     for v in a.venue:

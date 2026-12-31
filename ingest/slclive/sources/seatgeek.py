@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 from .. import fetch, settings
 from ..models import Show
-from ..normalize import clean, parse_dt
+from ..normalize import clean, parse_dt, is_bare_date
 
 API = "https://api.seatgeek.com/2/events"
 PER_PAGE = 100
@@ -59,6 +59,7 @@ def to_show(e: dict) -> Show | None:
     performers = sorted(e.get("performers") or [], key=lambda p: not p.get("primary"))
     image = next((p.get("image") for p in performers if p.get("image")), None)
     return Show(
+        time_guessed=bool(e.get("time_tbd")) or is_bare_date(local),
         title=title,
         starts_at=starts,
         venue_name=clean(venue.get("name")) or "",

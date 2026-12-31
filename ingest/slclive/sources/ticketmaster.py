@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from .. import fetch, settings
 from ..links import clean_links
 from ..models import Show
-from ..normalize import clean, parse_dt
+from ..normalize import clean, parse_dt, is_bare_date
 
 API = "https://app.ticketmaster.com/discovery/v2/events.json"
 PAGE_SIZE = 199  # Discovery API caps page * size at 1000 results
@@ -77,6 +77,7 @@ def _to_show(e: dict) -> Show | None:
     age = (e.get("ageRestrictions") or {})
     status = (dates.get("status") or {}).get("code", "")
     return Show(
+        time_guessed=not start.get("dateTime"),
         title=clean(e.get("name")) or "",
         starts_at=starts,
         venue_name=clean(venue.get("name")) or "",
