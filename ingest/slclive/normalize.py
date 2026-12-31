@@ -5,7 +5,7 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import datetime, date, time
+from datetime import datetime, date, time, timedelta
 from difflib import SequenceMatcher
 from functools import lru_cache
 from typing import Iterable, Optional
@@ -307,7 +307,8 @@ def fix_titles(text: str) -> str:
 
 # Ticketmaster and Live Nation sell tickets. A page that links there without giving a price can still be
 # read as free, so "free" from a scraped source is taken as "price unknown" on these links.
-_PAID_SELLER = re.compile(r"^https?://(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com(?:[/?#]|$)", re.I)
+# crm.heatslc.com is Heat and the Boilerroom's own ticket shop
+_PAID_SELLER = re.compile(r"^https?://(?:(?:[\w-]+\.)*(?:ticketmaster|livenation)|crm\.heatslc)\.com(?:[/?#]|$)", re.I)
 # People say so when their show is free, and an admin checks these before they're listed
 _SAID_BY_PEOPLE = {"submission", "email"}
 
@@ -316,6 +317,14 @@ def false_free(ticket_url: Optional[str], price_min, is_free, sources: Iterable[
     """Whether a listing is called free but its tickets are sold by a paid seller."""
     says_free = bool(is_free) or (price_min is not None and float(price_min) == 0)
     return says_free and bool(_PAID_SELLER.match(ticket_url or "")) and not _SAID_BY_PEOPLE & set(sources or [])
+
+
+def start_after_doors(starts_at: datetime, doors_at: Optional[datetime]) -> Optional[datetime]:
+    """The door time, when a listing gives a start up to six hours before its doors open. No show
+    starts before its doors, so the door time is the earliest it can be. None when nothing is wrong."""
+    if doors_at and timedelta(0) < doors_at - starts_at <= timedelta(hours=6):
+        return doors_at
+    return None
 
 
 def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]:
@@ -353,6 +362,9 @@ def resolve(show: Show, venues: Iterable[Venue] | None = None) -> Optional[Show]
         show.genre_from = "source"
     # With none from the source, enrich.fill_genres tries the artist, then the venue's default
 
+    doors = start_after_doors(show.starts_at, show.doors_at)
+    if doors:
+        show.starts_at, show.doors_at = doors, None
     if false_free(show.ticket_url, show.price_min, show.is_free, [show.source]):
         show.is_free = False
         show.price_min = show.price_min or None

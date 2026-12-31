@@ -1469,6 +1469,47 @@ class TestCleanup(unittest.TestCase):
         self.assertTrue(show(price_min=0, ticket_url="https://ma.to/event/x").is_free)
         self.assertTrue(show(is_free=True, ticket_url="https://notticketmaster.com/x").is_free)
 
+    def test_heat_ticket_page_is_not_free(self):
+        s = resolve(Show(title="New Year's Eve", starts_at=parse_dt("2026-12-31 19:00"), doors_at=parse_dt("2026-12-31 21:00"),
+                         venue_name="Heat Nightclub", source="venue:heat-nightclub", is_free=True,
+                         ticket_url="https://crm.heatslc.com/events/nye-early-bird"))
+        self.assertFalse(s.is_free)
+        self.assertEqual((s.starts_at.hour, s.doors_at), (21, None))        # no show starts before its doors
+
+    def test_stored_start_before_doors(self):
+        db = self.stored({"title": "NYE", "starts_at": "2027-01-01T02:00:00+00:00", "doors_at": "2027-01-01T04:00:00+00:00"},
+                         {"title": "Lotus", "starts_at": "2027-01-27T03:00:00+00:00", "doors_at": "2027-01-27T02:00:00+00:00"},
+                         {"title": "Odd", "starts_at": "2027-01-27T03:00:00+00:00", "doors_at": "2027-01-27T20:00:00+00:00"})
+        db._patch = lambda *a: None
+        self.assertEqual(db.tidy_stored(), (1, 0))
+        self.assertEqual([r["starts_at"][11:13] for r in db._existing.values()], ["04", "03", "03"])
+        self.assertIsNone(db._existing["0"]["doors_at"])
+
+    def test_a_moved_start_time_updates_the_listing(self):
+        page = "https://www.24tix.com/events/abc"
+
+        def show(hour):
+            return resolve(Show(title="BLADE RAVE", starts_at=datetime(2027, 1, 2, hour, 0, tzinfo=TZ), ticket_url=page,
+                                source_url=page, venue_name="Metro Music Hall", source="feed:24tix"), load_venues())
+
+        def run(stored_hours, read_hours, sources=("feed:24tix",)):
+            db = DB(dry_run=True)
+            db._post, db._patch = (lambda *a, **k: []), (lambda *a, **k: None)
+            db._existing = {}
+            for h in stored_hours:
+                fp = show(h).fingerprint + ("" if not db._existing else f"~{h}")
+                db._existing[fp] = {**show(h).to_row(), "id": str(h), "sources": list(sources), "fingerprint": fp,
+                                    "starts_at": show(h).starts_at.isoformat()}
+            shows = [show(h) for h in read_hours]
+            db.note_pages(shows)
+            for s in shows:
+                db.upsert_show(s)
+            return [datetime.fromisoformat(str(r["starts_at"])).hour for r in db._existing.values()]
+        self.assertEqual(run([19], [21]), [21])                 # moved: one listing, new time
+        self.assertEqual(run([19, 21], [21]), [21, 21])         # already added twice: both agree, then merge
+        self.assertEqual(run([19, 21], [19, 21]), [19, 21])     # one page, two performances
+        self.assertEqual(sorted(run([19], [21], ("feed:24tix", "stateroom"))), [19, 21])   # another source backs the old time
+
     def test_stored_false_free_labels(self):
         tm = "https://www.ticketmaster.com/event/1"
         db = self.stored({"title": "Meshuggah", "is_free": True, "price_min": 0, "ticket_url": tm},

@@ -15,7 +15,7 @@ from . import settings
 from .genres import map_genres
 from .links import KINDS, artist_key, clean_links
 from .models import Show
-from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, moved_to, similar, unescape
+from .normalize import TICKET_PRODUCT, TZ, Venue, bill_from_description, clean, false_free, headliner_key, is_midnight, load_venues, match_venue, moved_to, similar, start_after_doors, unescape
 
 FUZZY_THRESHOLD = 0.82
 # Two listings at one venue on one night are the same show when their names agree (or share a
@@ -247,6 +247,7 @@ class DB:
         })
         self._existing: Optional[dict[str, dict]] = None
         self._artists: Optional[dict[str, dict]] = None
+        self._page_times: dict[tuple, set] = {}      # every start each event page gives in this read
         self.url = url
         self.stats = {"inserted": 0, "updated": 0}
 
@@ -402,6 +403,9 @@ class DB:
             for fp, row in existing.items():
                 if _night(fp) == night and _event_pages(incoming) & _event_pages(row):
                     return row
+        moved = self._retimed(show, incoming, night)
+        if moved:
+            return moved
         same = existing.get(show.fingerprint)
         if same and same_show(incoming, {**same, "fingerprint": show.fingerprint}):
             return same
@@ -412,6 +416,27 @@ class DB:
             # A different show led by the same performer that night: keep its own fingerprint
             show.fingerprint = f"{show.fingerprint}~{_title_key(incoming)[:24] or show.starts_at.strftime('%H%M')}"
             return self._find_match(show) if show.fingerprint in existing else None
+        return None
+
+    def note_pages(self, shows: Iterable[Show]) -> None:
+        """Remember the times one source's complete read gives for each event page, before saving any."""
+        for s in shows:
+            for p in _event_pages({"ticket_url": s.ticket_url, "source_url": s.source_url}):
+                self._page_times.setdefault((s.source, _night(s.fingerprint), p), set()).add(s.starts_at)
+
+    def _retimed(self, show: Show, incoming: dict, night: str) -> Optional[dict]:
+        """The listing this source alone made from this very event page, when the page now gives a time
+        too far from the stored one to match: the show was moved, so its time is corrected rather than
+        a second listing added. A page that gives two times that night holds two performances."""
+        pages = _event_pages(incoming)
+        if not pages or any(self._page_times.get((show.source, night, p)) != {show.starts_at} for p in pages):
+            return None
+        for fp, row in self._load_existing().items():
+            if (_night(fp) == night and set(row.get("sources") or []) == {show.source} and pages & _event_pages(row)
+                    and row.get("status") != "rejected"
+                    and _minutes_apart(row.get("starts_at"), show.starts_at) > SAME_SHOW_MINUTES):
+                show.time_confirmed = True
+                return row
         return None
 
     def merge_duplicates(self, venues: Iterable[Venue] | None = None) -> int:
@@ -551,8 +576,9 @@ class DB:
         return cleared
 
     def tidy_stored(self) -> tuple[int, int]:
-        """Fix listings stored before a cleaning rule existed: decode HTML codes left in names, and take
-        ticket products (season tickets, waitlists) off the calendar. Returns (names fixed, products removed)."""
+        """Fix listings stored before a cleaning rule existed: decode HTML codes left in names, move
+        a start listed before its doors to the door time, and take ticket products (season tickets, waitlists)
+        off the calendar. Returns (listings fixed, products removed)."""
         fixed = removed = 0
         for row in self._load_existing().values():
             if "id" not in row or row.get("status") not in ("published", "pending"):
@@ -563,7 +589,17 @@ class DB:
                             {"status": "rejected", "review_notes": "Filtered automatically: not a show"})
                 row["status"] = "rejected"
                 removed += 1
-            elif unescape(title) != title or any(unescape(a) != a for a in artists):
+                continue
+            try:
+                starts, doors = (datetime.fromisoformat(row[k]) if row.get(k) else None for k in ("starts_at", "doors_at"))
+            except (TypeError, ValueError):
+                starts = doors = None
+            if starts and start_after_doors(starts, doors):
+                changes = {"starts_at": row["doors_at"], "doors_at": None}
+                self._patch("events", {"id": row["id"]}, changes)
+                row.update(changes)
+                fixed += 1
+            if unescape(title) != title or any(unescape(a) != a for a in artists):
                 changes = {"title": clean(title), "artists": [clean(a) for a in artists]}
                 self._patch("events", {"id": row["id"]}, changes)
                 row.update(changes)
