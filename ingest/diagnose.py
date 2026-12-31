@@ -189,6 +189,49 @@ def dupes() -> None:
     notice("possible", f"{len(left)} pairs\n" + "\n".join(left))
 
 
+def band_links() -> None:
+    """How many performers on upcoming shows have each kind of link. Writes nothing."""
+    from collections import Counter
+    from datetime import datetime
+    from slclive.db import DB
+    from slclive.links import artist_key
+    from slclive.normalize import TZ
+    db = DB(dry_run=False)
+    known, now = db.artists(), datetime.now(TZ)
+    rows = sorted((r for r in db._load_existing().values() if r.get("status") == "published"
+                   and datetime.fromisoformat(r["starts_at"]) >= now), key=lambda r: r["starts_at"])
+    heads, supports, shows = {}, {}, Counter()
+    for r in rows:
+        acts = r.get("artists") or [r["title"]]
+        for i, name in enumerate(acts):
+            k = artist_key(name)
+            if k:
+                (heads if i == 0 else supports).setdefault(k, name)
+        shows["total"] += 1
+        a = known.get(artist_key(acts[0])) or {}
+        shows["headliner linked"] += bool(a.get("homepage") or a.get("links"))
+    supports = {k: v for k, v in supports.items() if k not in heads}
+    out = [f"shows {dict(shows)}"]
+    for label, group in (("headliners", heads), ("support only", supports)):
+        c, src, missing = Counter(), Counter(), []
+        for k, name in group.items():
+            a = known.get(k) or {}
+            kinds = set(a.get("links") or {}) | ({"homepage"} if a.get("homepage") else set())
+            c.update(kinds)
+            c["any"] += bool(kinds)
+            c["website+spotify+instagram"] += {"homepage", "spotify", "instagram"} <= kinds
+            c["utah"] += bool(a.get("utah"))
+            c["looked up, nothing"] += bool(not kinds and a.get("checked_at"))
+            c["never looked up"] += bool(not kinds and not a.get("checked_at"))
+            if kinds:
+                src[(a.get("source") or "?").split(":")[0]] += 1
+            else:
+                missing.append(name)
+        out.append(f"{label}: {len(group)} acts {dict(c.most_common())} from {dict(src.most_common())}")
+        out.append("  soonest without links: " + " | ".join(m[:40] for m in missing[:60]))
+    notice("band links", "\n".join(out))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", action="append", default=[])
@@ -201,6 +244,7 @@ def main() -> None:
     ap.add_argument("--links", help="list the page's links matching this pattern instead of its markup")
     ap.add_argument("--start", help="show page markup from the first occurrence of this text")
     ap.add_argument("--dupes", action="store_true", help="pairs the merge would fold, and same-time pairs it leaves alone")
+    ap.add_argument("--band-links", action="store_true", help="how many performers on upcoming shows have each kind of link")
     a = ap.parse_args()
     global START, GREP, LINKS
     START, GREP, LINKS = a.start, a.grep, a.links
@@ -212,6 +256,8 @@ def main() -> None:
         db_report()
     if a.dupes:
         dupes()
+    if a.band_links:
+        band_links()
     for v in a.venue:
         db_venue(v)
     for t in a.title:
