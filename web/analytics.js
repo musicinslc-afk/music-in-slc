@@ -75,7 +75,7 @@
       gtag("event", "ticket_click", { link_type: /ticket/i.test(el.textContent) ? "tickets" : "event_page", show_name: showName(el), link_url: el.href, page_path: location.pathname });
     } else if (el.dataset.rsvp) {
       gtag("event", "plan_mark", { plan: el.dataset.rsvp, show_id: el.dataset.id || "" });
-    } else if (el.dataset.show) {
+    } else if (el.dataset.show && !("goReport" in el.dataset)) {
       gtag("event", "show_open", { show_id: el.dataset.show });
     } else if (el.dataset.when || el.dataset.area || el.dataset.genre || el.dataset.filter) {
       const d = el.dataset;

@@ -47,7 +47,7 @@
   function showHtml(e) {
     const url = S.safeUrl(e.ticket_url);
     const cancelled = e.status === "cancelled";
-    const support = (e.artists || []).slice(1).filter((a) => a.toLowerCase() !== e.title.toLowerCase());
+    const support = S.supportLabel(e);
     const price = S.priceLabel(e);
     const age = S.AGE[e.age_restriction] || "";
     const id = S.esc(e.id);
@@ -57,7 +57,7 @@
       ${hasArt ? `<a class="wthumb" href="#show-${id}" data-show="${id}" tabindex="-1" aria-hidden="true">${D.art(e, "wthumb-img")}</a>` : ""}
       <div class="wtime">${S.esc(S.timeLabel(e.starts_at))}${cancelled ? " · Cancelled" : ""}</div>
       <h3 class="wtitle">${title}</h3>
-      ${support.length ? `<div class="support">with ${S.esc(support.join(", "))}</div>` : ""}
+      ${support ? `<div class="support">${S.esc(support)}</div>` : ""}
       <div class="wwhere">${S.esc(e.venue_name)}${S.cityLabel(e) ? ` <span>· ${S.esc(S.cityLabel(e))}</span>` : ""}</div>
       ${S.utahActs(e, artists).length ? S.utahBadge(S.utahActs(e, artists)) : ""}
       ${D.cardLinks(e, artists)}

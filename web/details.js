@@ -22,7 +22,12 @@
   function cardLinks(e, artists) {
     const head = (e.artists && e.artists[0]) || e.title;
     const links = S.bandLinks(artists, head);
-    return links.length ? `<div class="blinks" aria-label="${S.esc(head)} links">${chips(links, 3)}</div>` : "";
+    // Two at most, one to hear them and one to read about them. The rest are in the show's details.
+    const hear = links.find((l) => ["bandcamp", "spotify", "soundcloud", "youtube"].includes(l.kind));
+    const read = links.find((l) => l !== hear && ["homepage", "instagram"].includes(l.kind));
+    const two = [hear, read].filter(Boolean);
+    const shown = two.length ? two : links.slice(0, 1);
+    return shown.length ? `<div class="blinks" aria-label="${S.esc(head)} links">${chips(shown)}</div>` : "";
   }
 
   function host(url) {
@@ -176,12 +181,18 @@
 
     // Cards: any element with data-show opens that show
     document.addEventListener("click", (ev) => {
+      const cal = ev.target.closest("[data-ics]");
+      if (cal) { const e = find(cal.dataset.ics); if (e) downloadIcs(e); return; }
       const el = ev.target.closest("[data-show]");
       if (!el || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       const e = find(el.dataset.show);
       if (!e) return;
       ev.preventDefault();
       open(e);
+      if ("goReport" in el.dataset) {
+        const b = dlg.querySelector("[data-report-open]");
+        if (b) { b.click(); b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }
+      }
     });
 
     function link(e) { return `${location.origin}${location.pathname}#show-${encodeURIComponent(e.id)}`; }

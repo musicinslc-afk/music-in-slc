@@ -8,7 +8,7 @@
     { q: "", venue: "", when: "all", areas: [], genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false },
     S.store.get(PREFS, {}),
   );
-  if (["tonight", "month"].includes(state.when)) state.when = "all"; // a new visit starts from the whole calendar
+  if (state.when === "tonight") state.when = "all"; // a new visit starts from the whole calendar
   // A saved date range that has already ended is dropped
   if (state.when === "range" && !(state.to && state.to >= S.dayKey(Date.now()))) state.when = "all";
   let events = [];
@@ -23,15 +23,13 @@
   S.sampleNote();
 
   // ---------- date ranges in Salt Lake time ----------
-  const WHEN = [
-    ["all", "All"], ["tonight", "Tonight"], ["weekend", "This weekend"], ["week", "Next 7 days"], ["range", "Pick dates"],   // the first word drops off on phones
-  ];
   function inRange(e) {
     const today = S.dayKey(Date.now());
     const k = S.dayKey(e.starts_at);
     switch (state.when) {
       case "tonight": return k === today;
       case "week": return k <= S.addDays(today, 6);
+      case "month": return k <= S.addDays(today, 29);
       case "range": return (!state.from || k >= state.from) && (!state.to || k <= state.to);
       case "weekend": {
         // Friday through Sunday: this one if we're in it, otherwise the next one
@@ -117,55 +115,57 @@
   function persist() { S.store.set(PREFS, { when: state.when, from: state.from, to: state.to, areas: state.areas, genres: state.genres, allAges: state.allAges, free: state.free, local: state.local }); }
   function update() { persist(); syncControls(); render(); }
 
-  // ---------- the filter panel ----------
-  // On phones the panel opens under the Filters button; on wide screens it is always open (styles.css)
+  // ---------- the filter sheet ----------
+  // On phones the sheet slides up from the bottom; on wide screens it is always open in the page (styles.css)
   const panel = $("filter-panel"), filtersBtn = $("filters-btn");
-  function openPanel(open) {
-    panel.classList.toggle("open", open);
-    filtersBtn.setAttribute("aria-expanded", String(open));
-  }
-  filtersBtn.onclick = () => openPanel(!panel.classList.contains("open"));
-  $("filters-done").onclick = () => {
-    openPanel(false);
-    filtersBtn.focus({ preventScroll: true });
-    $("count").scrollIntoView({ block: "start" });
-  };
-  panel.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && panel.classList.contains("open")) { openPanel(false); filtersBtn.focus(); }
-  });
+  const wide = matchMedia("(min-width: 900px)");
+  const closePanel = () => { if (panel.open) panel.close(); };
+  filtersBtn.onclick = () => { if (!panel.open) panel.showModal(); };
+  $("filters-close").onclick = closePanel;
+  $("filters-done").onclick = () => { closePanel(); $("count").scrollIntoView({ block: "start" }); };
+  panel.addEventListener("click", (ev) => { if (ev.target === panel) closePanel(); }); // the dimmed page behind it
+  wide.addEventListener("change", closePanel);
 
-  // What's on in the panel, each with how to turn it off
+  // Everything that's on, each with how to turn it off. `strip` ones already show as pressed in the quick filters.
+  const WHEN = { tonight: "Tonight", weekend: "This weekend", week: "Next 7 days", month: "Next 30 days" };
   function activeFilters() {
     const on = [];
-    for (const a of state.areas) on.push([document.querySelector(`[data-area="${a}"]`)?.textContent || a, () => { state.areas = state.areas.filter((x) => x !== a); }]);
-    if (state.venue) on.push([state.venue, () => { state.venue = ""; $("venue").value = ""; }]);
-    if (state.free) on.push(["Free", () => { state.free = false; }]);
-    if (state.allAges) on.push(["All ages", () => { state.allAges = false; }]);
-    if (state.local && hasLocal) on.push(["Utah bands", () => { state.local = false; }]);
-    if (state.onlyVenues) on.push(["My venues", () => { state.onlyVenues = false; }]);
-    if (state.onlyMatches && T.profile) on.push(["My matches", () => { state.onlyMatches = false; }]);
-    if (state.onlyPlans) on.push(["My plans", () => { state.onlyPlans = false; }]);
-    for (const g of state.genres) on.push([(window.SLC_GENRE_LABELS || {})[g] || g, () => { state.genres = state.genres.filter((x) => x !== g); }]);
+    const add = (label, off, strip = false) => on.push({ label, off, strip });
+    if (state.when !== "all") {
+      const day = (k) => k ? `${S.fmtMon(`${k}T19:00:00Z`)} ${S.fmtNum(`${k}T19:00:00Z`)}` : "";
+      add(WHEN[state.when] || `${day(state.from)} to ${day(state.to)}`, () => { state.when = "all"; }, ["tonight", "weekend"].includes(state.when));
+    }
+    if (state.free) add("Free", () => { state.free = false; }, true);
+    if (state.allAges) add("All ages", () => { state.allAges = false; }, true);
+    if (state.local && hasLocal) add("Utah bands", () => { state.local = false; }, true);
+    for (const a of state.areas) add(document.querySelector(`[data-area="${a}"]`)?.textContent || a, () => { state.areas = state.areas.filter((x) => x !== a); });
+    if (state.venue) add(state.venue, () => { state.venue = ""; });
+    if (state.onlyVenues) add("My venues", () => { state.onlyVenues = false; });
+    if (state.onlyMatches && T.profile) add("My matches", () => { state.onlyMatches = false; });
+    if (state.onlyPlans) add("My plans", () => { state.onlyPlans = false; });
+    for (const g of state.genres) add((window.SLC_GENRE_LABELS || {})[g] || g, () => { state.genres = state.genres.filter((x) => x !== g); });
     return on;
   }
   function renderActive() {
     const on = activeFilters();
     filtersBtn.textContent = on.length ? `Filters (${on.length})` : "Filters";
     filtersBtn.classList.toggle("on", on.length > 0);
-    $("active-filters").hidden = !on.length;
-    $("active-filters").innerHTML = on.map(([label], i) =>
-      `<button class="chip-x" type="button" data-off="${i}" aria-label="Remove ${S.esc(label)}">${S.esc(label)} <span aria-hidden="true">×</span></button>`).join("");
+    $("f-reset").hidden = !on.length && !state.q;
+    $("active-filters").hidden = !on.some((f) => !f.strip);
+    $("active-filters").innerHTML = on.map((f, i) => f.strip ? "" :
+      `<button class="chip-x" type="button" data-off="${i}" aria-label="Remove ${S.esc(f.label)}">${S.esc(f.label)} <span aria-hidden="true">×</span></button>`).join("");
   }
   $("active-filters").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-off]");
     if (!b) return;
     const i = Number(b.dataset.off);
-    activeFilters()[i][1]();
+    const at = [...$("active-filters").children].indexOf(b);
+    activeFilters()[i].off();
     update();
     const left = $("active-filters").querySelectorAll("[data-off]");
-    (left[Math.min(i, left.length - 1)] || filtersBtn).focus({ preventScroll: true });
+    (left[Math.min(at, left.length - 1)] || $("q")).focus({ preventScroll: true });
   });
-  $("list").addEventListener("click", (ev) => { if (ev.target.closest("[data-clear]")) { $("f-clear").click(); $("q").focus({ preventScroll: true }); } });
+  $("list").addEventListener("click", (ev) => { if (ev.target.closest("[data-clear]")) $("f-clear").click(); });
 
   // ---------- controls ----------
   const syncAreas = S.areaChips($("areas"), state, update);
@@ -184,28 +184,52 @@
     $("only-plans").setAttribute("aria-pressed", String(state.onlyPlans));
     $("only-venues").setAttribute("aria-pressed", String(state.onlyVenues));
     $("f-local").setAttribute("aria-pressed", String(state.local));
+    document.querySelectorAll(".genre-group").forEach((d) => {
+      const n = d.querySelectorAll('[aria-pressed="true"]').length;
+      d.querySelector(".genre-n").textContent = n ? ` (${n})` : "";
+    });
+    renderVenues();
     renderActive();
   }
 
-  const whenRow = $("when-row");
-  for (const [id, label] of WHEN) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.dataset.when = id;
-    b.innerHTML = label.replace(/^(This|Next|Pick) /, '<span class="lead">$1&nbsp;</span>');
-    b.onclick = () => {
-      // Tapping the one that's on goes back to All, except dates being picked
-      state.when = state.when === id && id !== "range" ? "all" : id;
-      if (id === "range") {
-        const today = S.dayKey(Date.now());
-        if (!state.from || state.from < today) state.from = S.addDays(today, 1);
-        if (!state.to || state.to < state.from) state.to = S.addDays(state.from, 6);
-      }
-      update();
-      if (id === "range") $("date-from").focus();
-    };
-    whenRow.appendChild(b);
+  // ---------- venue search ----------
+  // Finds a venue by any of its names. With nothing typed, it offers the ones with the most shows.
+  let venueList = []; // [{ name, n, hay }]
+  function buildVenueList() {
+    const n = new Map();
+    for (const e of events) n.set(e.venue_name, (n.get(e.venue_name) || 0) + 1);
+    venueList = [...n].map(([name, count]) => ({ name, n: count,
+      hay: [name, ...(directory?.find(name)?.aliases || [])].join(" ").toLowerCase() })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   }
-  whenRow.appendChild($("date-range"));
+  function renderVenues() {
+    const words = $("venue-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = venueList.filter((v) => words.every((w) => v.hay.includes(w)) && v.name !== state.venue).slice(0, words.length ? 8 : 5);
+    const chip = (name, count, on) => `<button class="chip venue-chip" type="button" data-pick="${S.esc(name)}" aria-pressed="${on}">${S.esc(name)}${count ? ` <small>${count}</small>` : ""}</button>`;
+    $("venue-hits").innerHTML = (state.venue ? chip(state.venue, 0, true) : "") + hits.map((v) => chip(v.name, v.n, false)).join("") +
+      (words.length && !hits.length && loaded ? '<p class="hint">No venue by that name has shows right now.</p>' : "");
+  }
+  $("venue-q").addEventListener("input", renderVenues);
+  $("venue-hits").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-pick]");
+    if (!b) return;
+    state.venue = state.venue === b.dataset.pick ? "" : b.dataset.pick;
+    $("venue-q").value = "";
+    update();
+    ($("venue-hits").querySelector("[data-pick]") || $("venue-q")).focus({ preventScroll: true });
+  });
+
+  document.querySelectorAll("[data-when]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.when;
+    // Tapping the one that's on goes back to everything, except dates being picked
+    state.when = state.when === id && id !== "range" ? "all" : id;
+    if (id === "range") {
+      const today = S.dayKey(Date.now());
+      if (!state.from || state.from < today) state.from = S.addDays(today, 1);
+      if (!state.to || state.to < state.from) state.to = S.addDays(state.from, 6);
+    }
+    update();
+    if (id === "range") $("date-from").focus();
+  });
   function setRange(which, value) {
     if (!value) return;
     state[which] = value;
@@ -216,13 +240,13 @@
   }
   $("date-from").addEventListener("change", (ev) => setRange("from", ev.target.value));
   $("date-to").addEventListener("change", (ev) => setRange("to", ev.target.value));
-  $("q").addEventListener("input", (ev) => { state.q = ev.target.value.trim(); render(); });
-  $("venue").addEventListener("change", (ev) => { state.venue = ev.target.value; update(); });
+  $("q").addEventListener("input", (ev) => { state.q = ev.target.value.trim(); renderActive(); render(); });
   $("f-allages").onclick = () => { state.allAges = !state.allAges; update(); };
   $("f-free").onclick = () => { state.free = !state.free; update(); };
-  $("f-clear").onclick = () => {
+  $("f-clear").onclick = $("f-reset").onclick = () => {
     Object.assign(state, { q: "", venue: "", when: "all", from: "", to: "", areas: [], genres: [], allAges: false, free: false, local: false, onlyVenues: false, onlyMatches: false, onlyPlans: false });
-    $("q").value = ""; $("venue").value = ""; update();
+    $("q").value = ""; $("venue-q").value = ""; update();
+    if (!panel.open) $("q").focus({ preventScroll: true });
   };
   $("only-matches").onclick = () => { state.onlyMatches = !state.onlyMatches; update(); };
   $("only-plans").onclick = () => { state.onlyPlans = !state.onlyPlans; update(); };
@@ -252,17 +276,33 @@
     $("only-plans").textContent = planned ? `My plans (${planned})` : "My plans";
     $("only-venues").hidden = !P.followedVenues().length && !state.onlyVenues;
     $("f-local").hidden = !hasLocal;
+    $("mine-row").hidden = $("only-venues").hidden && $("only-matches").hidden && $("only-plans").hidden;
     renderActive();
   }
   P.onChange(() => { syncChips(); if (state.onlyPlans || state.onlyVenues) render(); });
 
   // ---------- load ----------
+  const GENRE_GROUPS = [
+    ["Guitar & Rock", ["rock", "indie", "punk", "metal"]],
+    ["Electronic, Pop & Hip-Hop", ["electronic", "pop", "hiphop", "rnb"]],
+    ["Folk & Country", ["folk", "country", "bluegrass"]],
+    ["Jazz, Blues & Classical", ["jazz", "blues", "classical", "experimental"]],
+    ["Latin & World", ["latin", "world"]],
+  ];
   // Genre names are extras: shows load and can be searched without them
   async function loadGenreChips() {
     genres = await S.loadGenres();
     window.SLC_GENRE_LABELS = Object.fromEntries(genres.map((g) => [g.id, g.label]));
-    $("genre-chips").innerHTML = genres.map((g) =>
-      `<button class="chip" type="button" data-genre="${g.id}" aria-pressed="false">${S.esc(g.label)}</button>`).join("");
+    const byId = new Map(genres.map((g) => [g.id, g]));
+    const grouped = new Set(GENRE_GROUPS.flatMap(([, ids]) => ids));
+    const groups = [...GENRE_GROUPS, ["More", genres.map((g) => g.id).filter((id) => !grouped.has(id))]];
+    $("genre-chips").innerHTML = groups.map(([name, ids]) => {
+      const list = ids.map((id) => byId.get(id)).filter(Boolean);
+      if (!list.length) return "";
+      const open = list.some((g) => state.genres.includes(g.id));
+      return `<details class="genre-group"${open ? " open" : ""}><summary>${S.esc(name)}<span class="genre-n"></span></summary><div class="chip-set">${list.map((g) =>
+        `<button class="chip" type="button" data-genre="${g.id}" aria-pressed="false">${S.esc(g.label)}</button>`).join("")}</div></details>`;
+    }).join("");
     document.querySelectorAll("[data-genre]").forEach((b) => b.onclick = () => {
       const g = b.dataset.genre;
       state.genres = state.genres.includes(g) ? state.genres.filter((x) => x !== g) : [...state.genres, g];
@@ -285,17 +325,14 @@
         watching = true;
         S.keepFresh({ redraw: () => { syncControls(); render(); }, reload: async () => {
           events = await S.withRetry(S.loadEvents);
-          syncChips(); render();
+          buildVenueList(); renderVenues(); syncChips(); render();
         } });
       }
       hasLocal = events.some((e) => S.utahActs(e, artists).length);
-      // Alphabetize without a leading "The", so The Union Event Center sits under U
-      const sortKey = (v) => v.replace(/^the\s+/i, "");
-      const venues = [...new Set(events.map((e) => e.venue_name))].sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-      $("venue").insertAdjacentHTML("beforeend", venues.map((v) => `<option>${S.esc(v)}</option>`).join(""));
+      buildVenueList();
       // ?venue=Name (from the Venues page) opens the calendar filtered to that venue
       const wantVenue = params.get("venue");
-      if (wantVenue && venues.includes(wantVenue)) { state.venue = wantVenue; $("venue").value = wantVenue; }
+      if (wantVenue && venueList.some((v) => v.name === wantVenue)) state.venue = wantVenue;
       syncControls(); syncChips(); render();
       details.fromHash();
       P.start({ find: (id) => events.find((e) => String(e.id) === String(id)) });
