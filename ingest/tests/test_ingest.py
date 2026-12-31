@@ -1510,6 +1510,29 @@ class TestCleanup(unittest.TestCase):
         self.assertEqual(run([19, 21], [19, 21]), [19, 21])     # one page, two performances
         self.assertEqual(sorted(run([19], [21], ("feed:24tix", "stateroom"))), [19, 21])   # another source backs the old time
 
+    def test_the_outdated_time_from_one_page_is_dropped(self):
+        page = "https://ma.to/event/paul-van-dyk-at-sky-slc-05-mar-2027"
+
+        def merge(seen_7pm, seen_9pm, **nine):
+            row = {"title": "Paul van Dyk at SKY SLC", "venue_name": "SKY SLC", "city": "Salt Lake City", "status": "published",
+                   "sources": ["mato"], "ticket_url": page, "source_url": page}
+            db, gone = DB(dry_run=True), []
+            db.dry_run = False
+            db._existing = {
+                "sky-slc|2027-03-05|pvd~2": {**row, "id": "7pm", "starts_at": "2027-03-06T02:00:00+00:00", "last_seen_at": seen_7pm},
+                "sky-slc|2027-03-05|pvd": {**row, "id": "9pm", "starts_at": "2027-03-06T04:00:00+00:00", "last_seen_at": seen_9pm, **nine}}
+            db._get = db._post = lambda *a, **k: []
+            db._patch = lambda *a: None
+            db.s = type("S", (), {"delete": lambda self, url, params, **k: gone.append(params["id"]) or type("R", (), {"status_code": 204})()})()
+            db.merge_duplicates(list(load_venues()))
+            return gone
+        early, late = "2026-12-20T18:00:00+00:00", "2026-12-23T18:00:00+00:00"
+        self.assertEqual(merge(early, late), ["eq.7pm"])
+        self.assertEqual(merge(late, early), ["eq.9pm"])            # whichever the page gave last
+        self.assertEqual(merge(late, "2026-12-23T18:01:00+00:00"), [])      # read together: two performances
+        self.assertEqual(merge(early, late, sources=["mato", "ticketmaster"]), [])
+        self.assertEqual(merge(early, None), [])
+
     def test_stored_false_free_labels(self):
         tm = "https://www.ticketmaster.com/event/1"
         db = self.stored({"title": "Meshuggah", "is_free": True, "price_min": 0, "ticket_url": tm},

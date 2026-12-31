@@ -186,6 +186,18 @@ def same_show(a: dict, b: dict) -> bool:
     return _shared_acts(ka, kb) >= 2 or (bool(shared) and shared == min(ka, kb, key=len))
 
 
+def superseded(a: dict, b: dict) -> Optional[dict]:
+    """The outdated one of two listings a single source made from one event page at two times, or None.
+    A page that lists two performances shows both in every read, so both were last seen together. When
+    one stopped being seen at least an hour before the other, the page moved the show."""
+    if (len(a.get("sources") or []) != 1 or a["sources"] != b.get("sources") or not _event_pages(a) & _event_pages(b)
+            or _minutes_apart(a.get("starts_at"), b.get("starts_at")) <= SAME_SHOW_MINUTES
+            or not a.get("last_seen_at") or not b.get("last_seen_at")
+            or _minutes_apart(a["last_seen_at"], b["last_seen_at"]) < 60):
+        return None
+    return min(a, b, key=lambda r: datetime.fromisoformat(str(r["last_seen_at"])))
+
+
 # Sources that carry many people's posts, so one of them can list a show twice under two names
 _MANY_POSTERS = {"mato", "krcl", "email", "submission"}
 
@@ -380,7 +392,7 @@ class DB:
                 page = self._get("events", {
                     "select": "id,fingerprint,title,artists,venue_name,starts_at,status,sources,genres,raw_genres,"
                               "price_min,price_max,ticket_url,image_url,image_kind,description,age_restriction,"
-                              "doors_at,venue_id,city,is_free,artist_url,source_url",
+                              "doors_at,venue_id,city,is_free,artist_url,source_url,last_seen_at",
                     # rejected rows are loaded too, so a show an admin hid is never re-added
                     "starts_at": f"gte.{since}",
                     "order": "starts_at.asc", "limit": 1000, "offset": offset,
@@ -471,7 +483,15 @@ class DB:
                 if keep["id"] in gone:
                     continue
                 for dup in rows[i + 1:]:
-                    if dup["id"] in gone or not same_show(keep, dup):
+                    if dup["id"] in gone:
+                        continue
+                    old = superseded(keep, dup)
+                    if old is keep:
+                        self._absorb(dup, keep)     # the page's newer time stays
+                        gone.add(keep["id"])
+                        removed += 1
+                        break
+                    if old is None and not same_show(keep, dup):
                         continue
                     self._absorb(keep, dup)
                     gone.add(dup["id"])
@@ -686,6 +706,7 @@ class DB:
         if len(changes) == 1:
             if "id" in match:
                 self._patch("events", {"id": match["id"]}, changes)
+            match.update(changes)
             return "unchanged"
         if "id" in match:
             self._patch("events", {"id": match["id"]}, changes)

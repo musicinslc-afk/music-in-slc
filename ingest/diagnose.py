@@ -173,14 +173,16 @@ def dupes() -> None:
     merges = [line(a, b) for g in nights.values() for i, a in enumerate(g) for b in g[i + 1:] if same_show(a, b)]
     left = [line(a, b) for a, b in possible_duplicates(rows)]
     from datetime import datetime
-    from slclive.db import SAME_SHOW_MINUTES, _event_pages, _minutes_apart
+    from slclive.db import SAME_SHOW_MINUTES, _event_pages, _minutes_apart, superseded
     from slclive.normalize import false_free, start_after_doors
     at = lambda r, k: datetime.fromisoformat(r[k]) if r.get(k) else None
     early = [f"{r['starts_at'][:16]} doors {r['doors_at'][11:16]} {r['venue_name']}: {r['title'][:70]}" for r in rows
              if start_after_doors(at(r, "starts_at"), at(r, "doors_at"))]
     free = [f"{r['starts_at'][:16]} {r['venue_name']}: {r['title'][:70]} {r['ticket_url']}" for r in rows
             if false_free(r.get("ticket_url"), r.get("price_min"), r.get("is_free"), r.get("sources"))]
-    moved = [line(a, b) for g in nights.values() for i, a in enumerate(g) for b in g[i + 1:]
+    seen = lambda a, b: (f" last seen {str(a['last_seen_at'])[:16]} and {str(b['last_seen_at'])[:16]}; "
+                         + (f"would drop {o['starts_at'][11:16]}" if (o := superseded(a, b)) else "keeps both"))
+    moved = [line(a, b) + seen(a, b) for g in nights.values() for i, a in enumerate(g) for b in g[i + 1:]
              if len(a["sources"] or []) == 1 and a["sources"] == b["sources"] and _event_pages(a) & _event_pages(b)
              and _minutes_apart(a["starts_at"], b["starts_at"]) > SAME_SHOW_MINUTES]
     for name, found in (("start before doors", early), ("wrongly free", free), ("one page, two times", moved)):
