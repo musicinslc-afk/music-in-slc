@@ -6,7 +6,10 @@ index.php; we ask for the next twelve months in one request. Each event page lin
 
 Calendars: 15 The State Room, 16 The Commonwealth Room, 17 Eccles Theater ("Live at the Eccles",
 which mixes concerts with comedy and talks, so those wait for review unless Ticketmaster, which
-only sends music, confirms them), 20 other rooms."""
+only sends music, confirms them), 20 other rooms.
+
+The calendar's start is often when doors open, and sometimes neither time (Lotus: 6pm for a 7pm door and
+8pm show), so the State Room and Commonwealth Room times are read from each show's own page."""
 from __future__ import annotations
 
 import html as htmllib
@@ -15,9 +18,12 @@ from datetime import datetime, timedelta
 from typing import Optional
 from urllib.parse import urljoin
 
+from bs4 import BeautifulSoup
+
 from .. import fetch
 from ..models import Show
 from ..normalize import TZ, clean, load_venues, match_venue, parse_dt
+from .venue_parsers import parse_clock
 
 SITE = "https://thestateroompresents.com/"
 CALENDARS = {15: "The State Room", 16: "The Commonwealth Room", 17: "Eccles Theater", 20: ""}
@@ -91,6 +97,31 @@ def parse(data: dict) -> list[Show]:
     return shows
 
 
+def page_times(html: str):
+    """(doors, show) as the show's page gives them, either one None when it doesn't."""
+    soup = BeautifulSoup(html, "html.parser")
+    found = (soup.select_one(f"dl.dp-field-time-{kind} dd") for kind in ("doors", "music"))
+    return tuple(parse_clock(el.get_text(" ")) if el else None for el in found)
+
+
+def use_page_times(shows: list[Show]) -> None:
+    for show in shows:
+        if show.status != "published" or not show.source_url:
+            continue
+        try:
+            doors, starts = page_times(fetch.get(show.source_url).text)
+        except fetch.RateLimited:
+            return      # the site asked us to slow down: keep the calendar's times until the next run
+        except Exception:
+            continue    # one unreadable page keeps the calendar's time
+        if not starts:
+            continue
+        day = show.starts_at.astimezone(TZ).date()
+        show.starts_at = datetime.combine(day, starts, TZ)
+        show.doors_at = datetime.combine(day, doors, TZ) if doors and doors <= starts else None
+        show.time_confirmed = True
+
+
 def fetch_shows(months_ahead: int = 12) -> list[Show]:
     today = datetime.now(TZ).date()
     end = today + timedelta(days=31 * months_ahead)
@@ -98,4 +129,6 @@ def fetch_shows(months_ahead: int = 12) -> list[Show]:
               ("list[start-date]", f"{today}T00:00:00"), ("list[end-date]", f"{end}T00:00:00")]
     params += [("filter[calendars][]", str(c)) for c in CALENDARS]
     r = fetch.get(urljoin(SITE, "index.php"), params=params)
-    return parse(r.json())
+    shows = parse(r.json())
+    use_page_times(shows)
+    return shows
