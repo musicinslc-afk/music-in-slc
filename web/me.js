@@ -37,7 +37,7 @@
     $("n-public").textContent = ps ? String(ps) : "";
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
     const p = P.profile;
-    $("you-name").textContent = p ? p.display_name : "Me";
+    $("you-name").textContent = p ? p.display_name : "My Plans";
     $("you-sub-head").textContent = p
       ? `@${p.handle} · ${P.visibilityNote()}`
       : "The shows you've said yes and maybe to, where your friends are headed, and who's going publicly.";

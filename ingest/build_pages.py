@@ -237,8 +237,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
     here = ' aria-current="page"'
     nav = "".join(
         f'<a href="{href}"{here if href == current else ""}>{label}</a>'
-        for href, label in (("./", "Calendar"), ("week.html", "This week"),
-                            ("venues.html", "Venues"), ("me.html", "Me")))
+        for href, label in (("./", "Calendar"), ("venues.html", "Venues"), ("me.html", "My Plans")))
     tags = "\n".join(f'<script src="{s if s.startswith("https:") else s + v}"></script>' for s in scripts)
     return f"""<!doctype html>
 <html lang="en">

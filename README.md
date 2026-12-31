@@ -196,11 +196,11 @@ Profiles are stored only in the visitor's browser. Nothing about a visitor's lis
 
 ## You: taste, plans and friends
 
-**Me** is its own page (`me.html`; old `you.html` links forward there). It opens with the shows the visitor marked Going and Maybe, by night, with All, Going and Maybe tabs, plus a Friends tab listing every upcoming show a friend marked, and a Public tab listing every upcoming show that anyone whose plans are set to Everyone marked Maybe or Going, with their names on each card. Below that, Settings (sign-in, friends, who sees your plans, and Last.fm or typed-in artists) stays open until it has been set up once, then folds to one line with **Edit**. It is the only place the Last.fm connection appears. The calendar, This week and Venues pages each have area buttons (SLC, Ogden, Park City, Utah County); SLC means all of Salt Lake County, and the towns in each match `REGIONS` in `settings.py`. On the calendar, **My matches** and **My plans** filters appear once there's something to filter by.
+**My Plans** is its own page (`me.html`; old `you.html` links forward there). It opens with the shows the visitor marked Going and Maybe, by night, with All, Going and Maybe tabs, plus a Friends tab listing every upcoming show a friend marked, and a Public tab listing every upcoming show that anyone whose plans are set to Everyone marked Maybe or Going, with their names on each card. Below that, Settings (sign-in, friends, who sees your plans, and Last.fm or typed-in artists) stays open until it has been set up once, then folds to one line with **Edit**. It is the only place the Last.fm connection appears. The calendar, This week and Venues pages each have area buttons (SLC, Ogden, Park City, Utah County); SLC means all of Salt Lake County, and the towns in each match `REGIONS` in `settings.py`. On the calendar, **My matches** and **My plans** filters appear once there's something to filter by.
 
 - **Maybe and Going** buttons sit on every show card, the week view and the show detail view. Signed out, picks are kept in the browser. Signing in (an emailed link, no password) moves them to the visitor's account.
 - **Who can see them** is set per person: *Friends* (the default), *Everyone*, or *Just me*. Totals such as "12 going" count everyone and never name anyone.
-- **Friends** are two-way. Each person has a page at `me.html?u=<handle>`. Opening someone's page and tapping **Add friend** sends a request; they see it under Me and tap **Add back**. Friends' names then show on the shows they picked.
+- **Friends** are two-way. Each person has a page at `me.html?u=<handle>`. Opening someone's page and tapping **Add friend** sends a request; they see it under My Plans and tap **Add back**. Friends' names then show on the shows they picked.
 - The rules live in the database (`supabase/migrations/003_you_plans_and_friends.sql`), so a visitor can only read plans the owner allows, whatever the page code does.
 
 Setup: run migration 003 in the Supabase SQL editor, and under **Authentication → URL Configuration → Redirect URLs** add `https://musicinslc.com/**` (your site address) so sign-in links return to the site.
@@ -248,7 +248,7 @@ ingest/slclive/              parsing, normalizing, dedupe, AI reader, Last.fm ge
                              flyer finder (flyers.py), band links (links.py, musicbrainz.py)
 web/                         the site (show and venue pages are added at publish time)
 web/details.js               the show detail view: flyer, band links, share, add to calendar
-web/me.html, me.js           the Me page: your Going and Maybe shows, then settings
+web/me.html, me.js           the My Plans page: your Going and Maybe shows, then settings
 web/share.js                 branded share cards (one show, or your plans) and the share sheet
 web/cards.js                 show cards and nights, shared by the calendar and the You page
 web/plans.js                 Maybe and Going, sign-in, friends, and people's pages (?u=handle)
@@ -268,6 +268,6 @@ Run `supabase/migrations/009_reports_venue_follows_utah.sql` in the Supabase SQL
 
 - **Report a problem:** each show takes Wrong time, Canceled or Sold out, with an optional note and no sign-in. Open reports are on the admin page (fix the time, hide the show or mark done) and counted in the Tuesday approval email.
 - **Last confirmed:** the last day a source still listed the show (`last_seen_at`). An unchanged venue page counts as confirming the shows from its last read. Shows that only came through the form have no date until a source lists them.
-- **Follow venues:** from a show, the Venues page or a venue's own page. Follows power the My venues filter and are listed on the Me page. They're ready for the weekly picks, which aren't built yet.
+- **Follow venues:** from a show, the Venues page or a venue's own page. Follows power the My venues filter and are listed on the My Plans page. They're ready for the weekly picks, which aren't built yet.
 - **Invite a friend:** the link is the show's address with `?invite=handle`. The person opening it can mark Going, which also sends the inviter a friend request. The inviter adds them back to become friends.
 - **Utah bands:** tick Utah band under Band links on the admin page, only after checking. The Utah-shaped LOCAL badge and the Utah bands filter appear once a marked band has an upcoming show.
