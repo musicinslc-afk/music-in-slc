@@ -1140,7 +1140,8 @@ body {
 .facts { font-size: 13px; color: var(--muted); }
 .show-side .btn { min-height: 44px; }
 .show-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; border-top: 1px solid var(--line); }
-.show-foot .plans { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; }
+.show-foot .plans { display: contents; }
+.show-foot .plans-social { order: 9; flex-basis: 100%; }
 .foot-cal { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong); background: var(--bg); color: var(--muted); cursor: pointer; }
 .foot-cal:hover { color: var(--ink); }
 .foot-cal svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }

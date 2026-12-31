@@ -533,6 +533,22 @@ class TestStateRoom(unittest.TestCase):
         self.assertEqual(db.merge_duplicates(list(load_venues())), 1)
         self.assertEqual(gone, ["eq.6pm"])
 
+    def test_copied_listing_with_the_door_time_merges(self):
+        venue = {"starts_at": "2027-01-01T04:00:00+00:00", "title": "Karl Denson's AfroSonic New Year's Eve", "sources": ["stateroom"]}
+        copy = {"starts_at": "2027-01-01T02:00:00+00:00", "title": "Karl Denson\u2019s Afrosonic NYE", "sources": ["mato"]}
+        self.assertTrue(same_show(venue, copy))
+        self.assertFalse(same_show(venue, {**copy, "sources": ["ticketmaster"]}))      # two sellers: an early and a late show
+        self.assertFalse(same_show(venue, {**copy, "title": "Moss Lantern NYE"}))
+        self.assertFalse(same_show(venue, {**copy, "starts_at": "2026-12-31T21:00:00+00:00"}))
+        # The seller's time wins even when the copy is the listing that stays
+        db, sent = DB(dry_run=True), {}
+        db._existing = {"x": {}}
+        db._get = db._post = lambda *a, **k: []
+        db._patch = lambda table, match, values: sent.update(values) if table == "events" else None
+        db.s = type("S", (), {"delete": lambda self, *a, **k: type("R", (), {"status_code": 204})()})()
+        db._absorb({**copy, "id": "copy", "sources": ["krcl", "mato"]}, {**venue, "id": "venue", "fingerprint": "x"})
+        self.assertEqual(sent["starts_at"], venue["starts_at"])
+
     def test_same_page_is_one_show_whatever_the_name(self):
         page = "https://thestateroompresents.com/state-room-presents/moe-3"
         a = {"title": "moe.", "starts_at": "2027-04-04T01:00:00+00:00", "source_url": "https://krcl.org/events/", "ticket_url": page}

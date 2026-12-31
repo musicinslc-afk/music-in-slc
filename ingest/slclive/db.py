@@ -23,6 +23,7 @@ FUZZY_THRESHOLD = 0.82
 # differently (an orchestra first on one, the soloist first on another), so the first-listed
 # performer alone can't decide it.
 SAME_SHOW_MINUTES = 90
+COPIED_SHOW_MINUTES = 180
 
 
 # "New Year's Eve with Dillon Francis" is read as two acts; the holiday isn't one
@@ -137,8 +138,28 @@ def _untimed(row: dict) -> bool:
         return False
 
 
+# What's-on sites that copy other people's listings, often with the door time or an early guess
+_COPIES = {"mato", "krcl", "seatgeek"}
+
+
+def _only_copied(row: dict) -> bool:
+    return bool(row.get("sources")) and set(row["sources"]) <= _COPIES
+
+
+def _copied_listing(a: dict, b: dict) -> bool:
+    """A what's-on site's copy of a show the seller lists itself: the same name, up to three hours off."""
+    if not (a.get("sources") and b.get("sources")) or _only_copied(a) == _only_copied(b):
+        return False
+    if _minutes_apart(a.get("starts_at"), b.get("starts_at")) > COPIED_SHOW_MINUTES:
+        return False
+    name_a, name_b = (_words(r.get("title")).replace("new years eve", "nye") for r in (a, b))
+    return len(name_a) >= 8 and name_a == name_b
+
+
 def same_show(a: dict, b: dict) -> bool:
     """Whether two rows with the same venue and night describe one show."""
+    if _copied_listing(a, b):
+        return True
     if _untimed(a) == _untimed(b) and _minutes_apart(a.get("starts_at"), b.get("starts_at")) > SAME_SHOW_MINUTES:
         return False
     head_a = (a.get("fingerprint") or "||").split("|", 2)[2].split("~")[0]
@@ -375,7 +396,7 @@ class DB:
         night = _night(show.fingerprint)
         incoming = {"fingerprint": show.fingerprint, "title": show.title, "artists": show.artists,
                     "starts_at": show.starts_at, "description": show.description,
-                    "ticket_url": show.ticket_url, "source_url": show.source_url}
+                    "ticket_url": show.ticket_url, "source_url": show.source_url, "sources": [show.source]}
         # The listing for this very page comes first, so a corrected time reaches it
         if show.time_confirmed:
             for fp, row in existing.items():
@@ -418,7 +439,7 @@ class DB:
             rows.sort(key=lambda r: (r["_canonical"] not in (None, r.get("venue_name")),
                                      -len(r.get("sources") or []), r.get("status") != "published",
                                      # The seller's own listing over a what's-on site's copy of it
-                                     set(r.get("sources") or []) <= {"mato", "krcl", "seatgeek"},
+                                     set(r.get("sources") or []) <= _COPIES,
                                      not r.get("image_url"), r.get("starts_at") or ""))
             gone: set[str] = set()
             for i, keep in enumerate(rows):
@@ -438,8 +459,9 @@ class DB:
                   "city", "artist_url", "genres"):
             if dup.get(k) not in (None, "", []) and keep.get(k) in (None, "", []):
                 changes[k] = dup[k]
-        if _untimed(keep) and not _untimed(dup):
-            changes["starts_at"] = dup["starts_at"]
+        if not _untimed(dup) and (_untimed(keep) or (
+                _only_copied(keep) and dup.get("sources") and not _only_copied(dup))):
+            changes["starts_at"] = dup["starts_at"]     # the seller knows its own start time
         if dup.get("description") and (not keep.get("description") or (
                 _truncated(keep["description"]) and not _truncated(dup["description"]))):
             changes["description"] = dup["description"]
