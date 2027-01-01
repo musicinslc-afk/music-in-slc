@@ -211,6 +211,12 @@ Each waiting show is a card with the night, title, venue, price, ages, genres, f
 
 A show still waiting when its date is over in Salt Lake is deleted for good, whoever sent it. It stays in the queue through its own night. The page stops listing it at midnight, and the next inbox read, scrape or approval email deletes it (`delete_past_pending` in `ingest/slclive/db.py`). Published and rejected shows are never deleted by this rule, and a source that still lists the past date can't put it back.
 
+## Reporting and blocking people
+
+A person's page has **Report** (anyone) and **Block** (signed in). Blocking ends the friendship and hides each person from the other; the database enforces it. Blocked people are listed under Settings on My Plans. Reports show on the admin page under **Reports about people**, where **Hide person** takes their name, plans and page away from everyone but them. Open reports are in the Tuesday approval email and in the daily one until they're closed. `web/rules.html` holds the terms and community rules, which people accept when they sign in.
+
+Setup: run `supabase/migrations/014_report_and_block_people.sql` in the Supabase SQL editor.
+
 ## Review reasons and the sports filter
 
 Every show in the review queue gets a reason when you decide on it. **Reject** asks why (not music, outside the county, already listed, wrong or missing details, private event, spam or promo, other). **Publish** records on its own whether you published it as sent or fixed something first, and which fields you changed. Each show also has an optional note.

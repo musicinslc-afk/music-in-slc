@@ -294,7 +294,7 @@ def frame(*, title: str, description: str, path: str, main: str, version: str, s
   <div class="wrap">
     <p>Times are Mountain time. Always confirm with the venue before you go.</p>
     {GUIDE_FOOTER}
-    <p class="footer-links"><a href="me.html#weekly-email" data-weekly-email hidden>Weekly email</a> <a href="privacy.html">Privacy</a></p>
+    <p class="footer-links"><a href="me.html#weekly-email" data-weekly-email hidden>Weekly email</a> <a href="privacy.html">Privacy</a> <a href="rules.html">Terms and rules</a></p>
   </div>
 </footer>
 

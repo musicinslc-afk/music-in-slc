@@ -350,6 +350,12 @@ class DB:
         except Exception:
             return 0    # reports table not set up yet
 
+    def open_person_report_count(self) -> int:
+        try:
+            return len(self._get("person_reports", {"select": "id", "status": "eq.open", "limit": 1000}))
+        except Exception:
+            return 0    # migration 014 hasn't run yet
+
     def log_run(self, source: str, ok: bool, found: int = 0, inserted: int = 0, updated: int = 0,
                 error: str | None = None, content_hash: str | None = None) -> None:
         self._post("source_runs", {"source": source, "ok": ok, "found": found, "inserted": inserted,

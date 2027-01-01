@@ -50,13 +50,15 @@ REQUEST_LABELS = {"show_list": "List of shows", "venue": "Venue", "special_event
 
 
 def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | None = None,
-          requests: list[dict] | None = None, reports: int = 0) -> tuple[str, str]:
+          requests: list[dict] | None = None, reports: int = 0, people: int = 0) -> tuple[str, str]:
     now = now or datetime.now(timezone.utc)
     upcoming = sorted((r for r in rows if _when(r["starts_at"]) >= now), key=lambda r: r["starts_at"])
     past = len(rows) - len(upcoming)
     admin = f"{settings.SITE_URL.rstrip('/')}/admin.html"
 
     lines: list[str] = []
+    if people:
+        lines += [f"REPORTS ABOUT PEOPLE ({people} open)", f"Check these first: {admin}", ""]
     if upcoming:
         lines.append(f"{len(upcoming)} upcoming show{'s' if len(upcoming) != 1 else ''} waiting for your approval.")
         lines.append(f"Approve or reject them here: {admin}")
@@ -108,18 +110,24 @@ def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | 
         subject += f", {len(requests)} message{'s' if len(requests) != 1 else ''} open"
     if reports:
         subject += f", {reports} problem report{'s' if reports != 1 else ''}"
+    if people:
+        subject += f", {people} report{'s' if people != 1 else ''} about people"
     return subject, "\n".join(lines)
 
 
-def build_soon(rows: list[dict], now: datetime | None = None, guide_note: str | None = None) -> tuple[str, str] | None:
+def build_soon(rows: list[dict], now: datetime | None = None, guide_note: str | None = None,
+               people: int = 0) -> tuple[str, str] | None:
     """The daily heads-up between Tuesday emails, or None when there is nothing to say."""
     now = now or datetime.now(timezone.utc)
     soon = [r for r in rows if now <= _when(r["starts_at"]) <= now + timedelta(days=SOON_DAYS)]
+    if not soon and people:
+        body = f"{people} open report{'s' if people != 1 else ''} about people. Check them here: {settings.SITE_URL.rstrip('/')}/admin.html"
+        return "Music in SLC: a person was reported", body + (f"\n\n{guide_note}" if guide_note else "")
     if not soon:
         if not guide_note:
             return None
         return "Music in SLC: weekend guide check", guide_note
-    subject, body = build(soon, now)
+    subject, body = build(soon, now, people=people)
     body = body.replace("waiting for your approval.", f"in the next {SOON_DAYS} days waiting for your approval.", 1)
     if guide_note:
         body += "\n\n" + guide_note
@@ -147,7 +155,7 @@ def main() -> int:
     })
     if "--soon" in sys.argv[1:]:
         now = datetime.now(timezone.utc)
-        found = build_soon(rows, now, guide_note(reader, now))
+        found = build_soon(rows, now, guide_note(reader, now), reader.open_person_report_count())
         if not found:
             print("nothing in the queue starts soon", file=sys.stderr)
             return 0
@@ -168,7 +176,8 @@ def main() -> int:
     except Exception as e:  # before migration 005 the table doesn't exist yet
         print(f"requests skipped: {type(e).__name__}: {e}", file=sys.stderr)
         requests = []
-    subject, body = build(rows, reviewed=reviewed, requests=requests, reports=reader.open_report_count())
+    subject, body = build(rows, reviewed=reviewed, requests=requests, reports=reader.open_report_count(),
+                          people=reader.open_person_report_count())
     return send(subject, body)
 
 
