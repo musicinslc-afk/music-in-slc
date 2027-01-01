@@ -3,7 +3,7 @@
 Sent to the musicinslc inbox every Tuesday so emailed and submitted shows get approved
 before the weekend. Each upcoming pending show is listed by night with its venue, where it
 came from, who sent it and any notes, followed by a link to the admin review queue. Shows
-whose date has already passed are counted separately so they can be rejected in bulk.
+that already started today are counted separately; they are deleted once the date is over.
 
 Sent from the inbox to itself over Gmail SMTP with the same app password the inbox reader
 uses. It carries the digest header, so the inbox reader skips it.
@@ -84,7 +84,7 @@ def build(rows: list[dict], now: datetime | None = None, reviewed: list[dict] | 
         lines.append("Nothing is waiting for approval this week.")
         lines.append("")
     if past:
-        lines.append(f"{past} pending show{'s have' if past != 1 else ' has'} already passed and can be rejected.")
+        lines.append(f"{past} pending show{'s have' if past != 1 else ' has'} already started and will be deleted once the date is over.")
         lines.append("")
     if reports:
         lines.append(f"PROBLEM REPORTS ({reports} open)")
@@ -138,6 +138,8 @@ def main() -> int:
         print("SUPABASE_URL and SUPABASE_SERVICE_KEY are needed to build the approval email", file=sys.stderr)
         return 1
     reader = DB(dry_run=False)
+    if not settings.DRY_RUN:
+        reader.clear_past_pending()
     rows = reader._get("events", {
         "select": "title,venue_name,starts_at,source,source_url,ticket_url,"
                   "submitter_name,submitter_email,submitter_notes",

@@ -127,53 +127,126 @@
     return out;
   }
 
+  // Shows sent through the site's Submit page go after everything else in the queue
+  const isSubmitted = (e) => e.source === "submission";
+  function sentBy(e) {
+    if (isSubmitted(e)) return `Submitted by ${e.submitter_name || "?"} (${e.submitter_email || "no email"})`;
+    if (e.source === "email") return `Email from ${e.submitter_email || "unknown"}`;
+    if (e.source === "pasted") return "Pasted list";
+    return `Found by ${e.source}`;
+  }
+
+  // What the card shows before it is opened. Read from the form, so edits show here too.
+  function glanceHtml(f) {
+    const city = f.city && !f.venue.includes(f.city) ? `, ${f.city}` : "";
+    const starts = f.date && f.time ? S.mountainTime(f.date, ...f.time.split(":").map(Number)) : null;
+    const names = f.artists.split(",").map((s) => s.trim()).filter(Boolean);
+    const acts = names.filter((n) => n.toLowerCase() !== f.title.trim().toLowerCase()).join(", ");
+    const facts = [f.price === "" ? "No price" : Number(f.price) ? `$${Number(f.price).toFixed(2).replace(".00", "")}` : "Free", S.AGE[f.age] || "Ages not set",
+      ...(f.genres.length ? f.genres.map((g) => LABEL[g] || g) : ["No genre"])];
+    return `<p class="q-when">${starts ? `${S.esc(S.fmtLong(starts))}, ${S.esc(S.timeLabel(starts))}` : "Date or time missing"}</p>
+      <h3 class="q-title">${S.esc(f.title)}</h3>
+      <p class="q-where">${S.esc(f.venue)}${S.esc(city)}</p>
+      ${acts ? `<p class="q-acts">${S.esc(acts)}</p>` : ""}
+      <p class="tags">${facts.map((t) => `<span class="tag">${S.esc(t)}</span>`).join("")}</p>`;
+  }
+  const readForm = (form) => ({ ...Object.fromEntries(new FormData(form)),
+    genres: [...form.querySelectorAll('input[name="genre"]:checked')].map((b) => b.value) });
+
   function itemHtml(e) {
     queueRows.set(String(e.id), e);
     const { day, t } = localInput(e.starts_at);
     const head = (e.artists || [])[0] || e.title;
     const offered = e.artist_url || "";
     const known = mainLink(head);
-    const from = e.source === "email" ? `Email from ${e.submitter_email || "unknown"}`
-      : e.source === "pasted" ? "Pasted list" : `Submitted by ${e.submitter_name || "?"} (${e.submitter_email || "no email"})`;
-    return `<form class="card queue-item" data-id="${e.id}" data-image="${S.esc(e.image_url || "")}">
-      <header><strong>${S.esc(e.title)}</strong><span class="meta">${S.esc(from)}${e.submitter_notes ? ` · ${S.esc(e.submitter_notes)}` : ""}</span></header>
-      <div class="grid-2">
-        <div class="field"><label for="t-${e.id}">Title</label><input id="t-${e.id}" name="title" value="${S.esc(e.title)}" required></div>
-        <div class="field"><label for="a-${e.id}">Artists, headliner first</label><input id="a-${e.id}" name="artists" value="${S.esc((e.artists || []).join(", "))}"></div>
+    const flyer = S.safeUrl(e.image_url);
+    const source = S.safeUrl(e.ticket_url) || S.safeUrl(e.source_url);
+    const glance = glanceHtml({ title: e.title, date: day, time: t, venue: e.venue_name, city: e.city || "",
+      artists: (e.artists || []).join(", "), price: e.price_min ?? "", age: e.age_restriction || "", genres: e.genres || [] });
+    return `<form class="card queue-item review" data-id="${e.id}" data-group="${isSubmitted(e) ? "submitted" : "other"}" data-image="${S.esc(e.image_url || "")}">
+      <div class="q-top">
+        <div class="q-glance">${glance}</div>
+        ${flyer ? `<a class="q-flyer" href="${S.esc(flyer)}" target="_blank" rel="noopener noreferrer"><img src="${S.esc(flyer)}" alt="Open the flyer for ${S.esc(e.title)}" loading="lazy" referrerpolicy="no-referrer"></a>` : ""}
       </div>
-      <div class="grid-3">
-        <div class="field"><label for="d-${e.id}">Date</label><input id="d-${e.id}" name="date" type="date" value="${day}" required></div>
-        <div class="field"><label for="s-${e.id}">Show time</label><input id="s-${e.id}" name="time" type="time" value="${t}" required></div>
-        <div class="field"><label for="p-${e.id}">Cover $</label><input id="p-${e.id}" name="price" type="number" min="0" value="${e.price_min ?? ""}"></div>
+      <p class="meta">${S.esc(sentBy(e))}${e.submitter_notes ? ` · ${S.esc(e.submitter_notes)}` : ""}</p>
+      ${e.description ? `<p class="meta q-desc">${S.esc(e.description)}</p>` : ""}
+      ${source ? `<a class="q-source" href="${S.esc(source)}" target="_blank" rel="noopener noreferrer">Check the event page</a>` : ""}
+      <details class="q-edit">
+        <summary>Edit details</summary>
+        <div class="q-fields">
+          <div class="grid-2">
+            <div class="field"><label for="t-${e.id}">Title</label><input id="t-${e.id}" name="title" value="${S.esc(e.title)}" required></div>
+            <div class="field"><label for="a-${e.id}">Artists, headliner first</label><input id="a-${e.id}" name="artists" value="${S.esc((e.artists || []).join(", "))}"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="d-${e.id}">Date</label><input id="d-${e.id}" name="date" type="date" value="${day}" required></div>
+            <div class="field"><label for="s-${e.id}">Show time</label><input id="s-${e.id}" name="time" type="time" value="${t}" required></div>
+            <div class="field"><label for="p-${e.id}">Cover $</label><input id="p-${e.id}" name="price" type="number" inputmode="decimal" step="any" min="0" value="${e.price_min ?? ""}"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label for="v-${e.id}">Venue</label><input id="v-${e.id}" name="venue" value="${S.esc(e.venue_name)}" list="venue-names" required></div>
+            <div class="field"><label for="c-${e.id}">City</label><input id="c-${e.id}" name="city" value="${S.esc(e.city || "")}"></div>
+            <div class="field"><label for="g-${e.id}">Ages</label><select id="g-${e.id}" name="age">
+              ${[["", "Not sure"], ["all_ages", "All ages"], ["18_plus", "18+"], ["21_plus", "21+"]].map(([v, l]) => `<option value="${v}"${e.age_restriction === v ? " selected" : ""}>${l}</option>`).join("")}
+            </select></div>
+          </div>
+          <div class="field"><span class="label">Genres</span><div class="checks">${genres.map((g) =>
+            `<label><input type="checkbox" name="genre" value="${g.id}"${(e.genres || []).includes(g.id) ? " checked" : ""}> ${S.esc(g.label)}</label>`).join("")}</div></div>
+          <div class="field"><label for="u-${e.id}">Ticket link</label><input id="u-${e.id}" name="ticket" type="url" value="${S.esc(e.ticket_url || "")}"></div>
+          <div class="grid-2">
+            <div class="field"><label for="l-${e.id}">Headliner's link <span class="opt">${offered && offered !== known ? "(offered by the sender, check it)" : known ? "(already on file)" : "(optional)"}</span></label>
+              <input id="l-${e.id}" name="artist_link" type="url" value="${S.esc(offered || known)}" data-known="${S.esc(known)}"></div>
+            <div class="field"><label for="i-${e.id}">Flyer image link <span class="opt">(optional)</span></label>
+              <input id="i-${e.id}" name="image" type="url" value="${S.esc(flyer || "")}"></div>
+          </div>
+          <div class="field"><label for="n-${e.id}">Note <span class="opt">(optional, for you later)</span></label>
+            <input id="n-${e.id}" name="note" maxlength="500" placeholder="Anything worth remembering about this one"></div>
+        </div>
+      </details>
+      <div class="q-reject" hidden>
+        <div class="field" role="radiogroup" aria-labelledby="r-${e.id}"><span class="label" id="r-${e.id}">Why reject it?</span><div class="pills">${REJECT_REASONS.map(([v, l]) =>
+          `<label><input type="radio" name="reason" value="${v}"><span>${S.esc(l)}</span></label>`).join("")}</div></div>
+        <div class="field"><label for="m-${e.id}">Note <span class="opt">(optional)</span></label>
+          <input id="m-${e.id}" name="reject_note" maxlength="500"></div>
       </div>
-      <div class="grid-3">
-        <div class="field"><label for="v-${e.id}">Venue</label><input id="v-${e.id}" name="venue" value="${S.esc(e.venue_name)}" list="venue-names" required></div>
-        <div class="field"><label for="c-${e.id}">City</label><input id="c-${e.id}" name="city" value="${S.esc(e.city || "")}"></div>
-        <div class="field"><label for="g-${e.id}">Ages</label><select id="g-${e.id}" name="age">
-          ${[["", "Not sure"], ["all_ages", "All ages"], ["18_plus", "18+"], ["21_plus", "21+"]].map(([v, l]) => `<option value="${v}"${e.age_restriction === v ? " selected" : ""}>${l}</option>`).join("")}
-        </select></div>
-      </div>
-      <div class="field"><span class="label">Genres</span><div class="checks">${genres.map((g) =>
-        `<label><input type="checkbox" name="genre" value="${g.id}"${(e.genres || []).includes(g.id) ? " checked" : ""}> ${S.esc(g.label)}</label>`).join("")}</div></div>
-      <div class="field"><label for="u-${e.id}">Ticket link</label><input id="u-${e.id}" name="ticket" type="url" value="${S.esc(e.ticket_url || "")}"></div>
-      <div class="grid-2">
-        <div class="field"><label for="l-${e.id}">Headliner's link <span class="opt">${offered && offered !== known ? "(offered by the sender, check it)" : known ? "(already on file)" : "(optional)"}</span></label>
-          <input id="l-${e.id}" name="artist_link" type="url" value="${S.esc(offered || known)}" data-known="${S.esc(known)}"></div>
-        <div class="field"><label for="i-${e.id}">Flyer image link <span class="opt">(optional)</span></label>
-          <input id="i-${e.id}" name="image" type="url" value="${S.esc(S.safeUrl(e.image_url) || "")}"></div>
-      </div>
-      ${S.safeUrl(e.image_url) ? `<img class="queue-flyer" src="${S.esc(S.safeUrl(e.image_url))}" alt="Flyer for ${S.esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">` : ""}
-      ${e.description ? `<p class="meta">${S.esc(e.description)}</p>` : ""}
-      <div class="field"><span class="label">If rejecting, why?</span><div class="checks">${REJECT_REASONS.map(([v, l]) =>
-        `<label><input type="radio" name="reason" value="${v}"> ${S.esc(l)}</label>`).join("")}</div></div>
-      <div class="field"><label for="n-${e.id}">Note <span class="opt">(optional, for you later)</span></label>
-        <input id="n-${e.id}" name="note" maxlength="500" placeholder="Anything worth remembering about this one"></div>
-      <div class="notice err" hidden></div>
-      <div class="form-actions">
+      <div class="notice err" role="alert" hidden></div>
+      <div class="q-actions" data-step="decide">
         <button class="btn primary" type="submit" value="publish">Publish</button>
-        <button class="btn" type="submit" value="reject">Reject</button>
+        <button class="btn" type="button" data-open-reject>Reject</button>
+      </div>
+      <div class="q-actions" data-step="reject" hidden>
+        <button class="btn danger" type="submit" value="reject" formnovalidate>Reject show</button>
+        <button class="btn" type="button" data-cancel-reject>Cancel</button>
       </div>
     </form>`;
+  }
+
+  function wireItem(form) {
+    const err = form.querySelector(".notice.err");
+    const step = (rejecting) => {
+      form.querySelector(".q-reject").hidden = !rejecting;
+      form.querySelector('[data-step="decide"]').hidden = rejecting;
+      form.querySelector('[data-step="reject"]').hidden = !rejecting;
+      err.hidden = true;
+    };
+    form.addEventListener("submit", onDecision);
+    form.querySelector("[data-open-reject]").onclick = () => { step(true); form.querySelector('[name="reason"]').focus(); };
+    form.querySelector("[data-cancel-reject]").onclick = () => { step(false); form.querySelector("[data-open-reject]").focus(); };
+    form.querySelector(".q-edit").addEventListener("change", () => { form.querySelector(".q-glance").innerHTML = glanceHtml(readForm(form)); });
+    // A field that needs fixing can't be seen while the details are folded, so open them
+    form.addEventListener("invalid", () => { form.querySelector(".q-edit").open = true; }, true);
+  }
+
+  const showCount = (n) => `${n} show${n === 1 ? "" : "s"}`;
+  function countQueue() {
+    const left = document.querySelectorAll(".review").length;
+    $("queue-summary").textContent = (left ? `${showCount(left)} waiting for review.` : "Nothing waiting. Nice.")
+      + ($("queue-summary").dataset.warn ? " Reasons aren't being saved yet: run supabase/migrations/004_review_reasons.sql." : "");
+    document.querySelectorAll(".q-group").forEach((h) => {
+      const n = document.querySelectorAll(`.review[data-group="${h.dataset.for}"]`).length;
+      h.hidden = !n;
+      h.querySelector("span").textContent = n;
+    });
   }
 
   async function loadQueue() {
@@ -183,9 +256,15 @@
       ({ data, error } = await sb.from("events").select("*").eq("status", "pending").order("starts_at").limit(200));
     }
     if (error) { $("queue-summary").textContent = error.message; return; }
-    $("queue-summary").textContent = data.length ? `${data.length} show${data.length === 1 ? "" : "s"} waiting for review.` : "Nothing waiting. Nice.";
-    $("queue").innerHTML = `<datalist id="venue-names">${venues.map((v) => `<option value="${S.esc(v.name)}">`).join("")}</datalist>` + data.map(itemHtml).join("");
-    document.querySelectorAll(".queue-item").forEach((form) => form.addEventListener("submit", onDecision));
+    // The hourly job deletes shows once their date is over (delete_past_pending in db.py). Until it runs, leave them out.
+    const today = S.dayKey(Date.now());
+    const rows = data.filter((e) => S.dayKey(e.starts_at) >= today);
+    const group = (key, title, list) => `<h3 class="q-group" data-for="${key}">${title} <span></span></h3>${list.map(itemHtml).join("")}`;
+    $("queue").innerHTML = `<datalist id="venue-names">${venues.map((v) => `<option value="${S.esc(v.name)}">`).join("")}</datalist>`
+      + group("other", "Email, lists and venue sites", rows.filter((e) => !isSubmitted(e)))
+      + group("submitted", "Submitted on the site", rows.filter(isSubmitted));
+    document.querySelectorAll(".review").forEach(wireItem);
+    countQueue();
   }
 
   async function onDecision(ev) {
@@ -196,9 +275,10 @@
     const id = form.dataset.id;
     const f = Object.fromEntries(new FormData(form));
     const orig = queueRows.get(String(id)) || {};
-    const note = (f.note || "").trim() || null;
+    const rejecting = ev.submitter.value === "reject";
+    const note = ((rejecting && f.reject_note) || f.note || "").trim() || null;
     let update, review;
-    if (ev.submitter.value === "reject") {
+    if (rejecting) {
       if (!f.reason) { err.hidden = false; err.textContent = "Pick a reason for rejecting, so the patterns add up over time."; return; }
       update = { status: "rejected" };
       review = { review_reason: f.reason, review_notes: note, review_edits: [], reviewed_at: new Date().toISOString() };
@@ -249,9 +329,7 @@
       return;
     }
     form.remove();
-    const left = document.querySelectorAll(".queue-item").length;
-    $("queue-summary").textContent = (left ? `${left} show${left === 1 ? "" : "s"} waiting for review.` : "Nothing waiting. Nice.")
-      + ($("queue-summary").dataset.warn ? " Reasons aren't being saved yet: run supabase/migrations/004_review_reasons.sql." : "");
+    countQueue();
     if (update.status === "published") loadRecent();
   }
 

@@ -217,6 +217,7 @@ def main() -> int:
     db = DB()
     venues = list(load_venues())
     db.sync_venues(venues)
+    db.clear_past_pending()
 
     pasted_total = read_pasted_lists(db, venues)
     if not settings.INBOX_APP_PASSWORD:

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import sys
 import unicodedata
 from datetime import datetime, timedelta
 from typing import Iterable, Optional
@@ -217,6 +218,11 @@ def possible_duplicates(rows: Iterable[dict]) -> list[tuple[dict, dict]]:
             for i, a in enumerate(group) for b in group[i + 1:]
             if (_untimed(a) or _untimed(b) or _minutes_apart(a.get("starts_at"), b.get("starts_at")) <= SAME_SHOW_MINUTES)
             and not _own_calendar(a, b) and not same_show(a, b)]
+
+
+def _today(now: Optional[datetime] = None) -> datetime:
+    """Midnight at the start of today in Salt Lake."""
+    return (now or datetime.now(TZ)).astimezone(TZ).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def _night(fingerprint: str) -> str:
@@ -582,6 +588,32 @@ class DB:
             existing.pop(row.get("fingerprint"), None)
         return len(removed)
 
+    def delete_past_pending(self, now: Optional[datetime] = None) -> int:
+        """Delete shows still waiting for review once their date is over in Salt Lake. A show stays
+        in the queue through its own night. Published and rejected shows are never touched.
+        Returns how many were deleted."""
+        if self.dry_run:
+            return 0
+        r = self.s.delete(f"{self.base}/events", params={
+            "status": "eq.pending", "starts_at": f"lt.{_today(now).isoformat()}",
+        }, timeout=60)
+        if r.status_code >= 400:
+            raise RuntimeError(f"events delete failed: {r.status_code} {r.text[:300]}")
+        removed = r.json() if r.text else []
+        if self._existing is not None:
+            for row in removed:
+                self._existing.pop(row.get("fingerprint"), None)
+        return len(removed)
+
+    def clear_past_pending(self) -> None:
+        """delete_past_pending for the scheduled jobs: reports the result, and a failure never stops the job."""
+        try:
+            n = self.delete_past_pending()
+            if n:
+                print(f"ok   review queue: {n} past show{'s' if n != 1 else ''} deleted", file=sys.stderr)
+        except Exception as e:
+            print(f"FAIL review queue cleanup: {type(e).__name__}: {e}", file=sys.stderr)
+
     def drop_misread_years(self, source: str, latest: datetime) -> int:
         """Remove listings only this lineup poster reported that are further out than a poster reaches:
         last month's dates once read as next year's. Returns how many were removed."""
@@ -664,8 +696,10 @@ class DB:
         return bool(match and match.get("genres") and not is_venue_default(match, venue))
 
     def upsert_show(self, show: Show, venue: Optional[Venue] = None) -> str:
-        """Insert or merge one show. Returns 'inserted', 'updated' or 'unchanged'."""
+        """Insert or merge one show. Returns 'inserted', 'updated', 'unchanged' or 'past'."""
         match = self._find_match(show)
+        if not match and show.status == "pending" and show.starts_at < _today():
+            return "past"   # the queue drops shows once their date is over, so don't put one back
         row = show.to_row()
         row["last_seen_at"] = datetime.now(TZ).isoformat()
         if not match:
