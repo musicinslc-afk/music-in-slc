@@ -205,6 +205,12 @@ Profiles are stored only in the visitor's browser. Nothing about a visitor's lis
 
 Setup: run migration 003 in the Supabase SQL editor, and under **Authentication → URL Configuration → Redirect URLs** add `https://musicinslc.com/**` (your site address) so sign-in links return to the site.
 
+## The review queue
+
+Each waiting show is a card with the night, title, venue, price, ages, genres, flyer and sender, and Publish and Reject buttons. **Edit details** opens the fields. Shows from email, pasted lists and venue sites come first; shows sent through the Submit page come last. Each group runs soonest first.
+
+A show still waiting when its date is over in Salt Lake is deleted for good, whoever sent it. It stays in the queue through its own night. The page stops listing it at midnight, and the next inbox read, scrape or approval email deletes it (`delete_past_pending` in `ingest/slclive/db.py`). Published and rejected shows are never deleted by this rule, and a source that still lists the past date can't put it back.
+
 ## Review reasons and the sports filter
 
 Every show in the review queue gets a reason when you decide on it. **Reject** asks why (not music, outside the county, already listed, wrong or missing details, private event, spam or promo, other). **Publish** records on its own whether you published it as sent or fixed something first, and which fields you changed. Each show also has an optional note.

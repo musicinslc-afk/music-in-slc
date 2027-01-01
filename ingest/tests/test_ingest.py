@@ -941,6 +941,48 @@ class ConfirmUnchangedTests(unittest.TestCase):
         self.assertEqual(db.patched, [])
 
 
+class TestPastPending(unittest.TestCase):
+    NOW = datetime(2027, 1, 1, 15, 0, tzinfo=TZ)
+
+    def test_deletes_only_pending_shows_before_today(self):
+        db = DB(dry_run=True)
+        db.dry_run, db.base, db.s = False, "https://x/rest/v1", mock.MagicMock()
+        gone = {"fingerprint": "a|2026-12-31|b"}
+        db._existing = {gone["fingerprint"]: gone, "c|2027-01-01|d": {}}
+        db.s.delete.return_value = mock.MagicMock(status_code=200, text="[1]", json=lambda: [gone])
+        self.assertEqual(db.delete_past_pending(self.NOW), 1)
+        self.assertEqual(db.s.delete.call_args.kwargs["params"],
+                         {"status": "eq.pending", "starts_at": "lt.2027-01-01T00:00:00-07:00"})
+        self.assertEqual(list(db._existing), ["c|2027-01-01|d"])
+
+    def test_cutoff_is_salt_lake_midnight_not_utc(self):
+        from slclive.db import _today
+        utc = datetime.fromisoformat("2027-01-02T05:00:00+00:00")     # 10pm on January 1 in Salt Lake
+        self.assertEqual(_today(utc).isoformat(), "2027-01-01T00:00:00-07:00")
+
+    def test_dry_run_deletes_nothing(self):
+        db = DB(dry_run=True)
+        db.s = mock.MagicMock()
+        self.assertEqual(db.delete_past_pending(self.NOW), 0)
+        db.s.delete.assert_not_called()
+
+    def test_failure_does_not_stop_the_job(self):
+        db = DB(dry_run=True)
+        with mock.patch.object(db, "delete_past_pending", side_effect=RuntimeError("down")):
+            db.clear_past_pending()
+
+    def test_a_past_show_is_not_put_back_in_the_queue(self):
+        today = datetime.now(TZ).replace(hour=20, minute=0, second=0, microsecond=0)
+        def show(day, status):
+            return Show(title="Hex Lung", artists=["Hex Lung"], venue_name="Kilby Court", starts_at=day,
+                        source="mato", status=status, fingerprint=f"kilby-court|{day.date()}|hexlung")
+        for day, status, outcome in ((today - timedelta(days=1), "pending", "past"), (today, "pending", "inserted"),
+                                     (today - timedelta(days=1), "published", "inserted")):
+            db = DB(dry_run=True)
+            db._existing = {}
+            self.assertEqual(db.upsert_show(show(day, status)), outcome)
+
+
 if __name__ == "__main__":
     unittest.main()
 

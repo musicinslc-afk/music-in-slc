@@ -83,6 +83,7 @@ def main() -> int:
         print("DRY RUN: nothing will be written", file=sys.stderr)
     venues = list(load_venues())
     db.sync_venues(venues)
+    db.clear_past_pending()
     wanted = set(args.only or [])
     failures = 0
 
