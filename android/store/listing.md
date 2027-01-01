@@ -1,14 +1,14 @@
 # Google Play listing
 
 - App name: Music in SLC
-- Short description: Every live show in Salt Lake, Park City, Utah County and Ogden in one calendar.
+- Short description: Live shows in Salt Lake, Park City, Utah County and Ogden in one calendar.
 - Category: Music & Audio or Events (Events fits better)
 - Package name: com.musicinslc.app
 - Website: https://musicinslc.com
 - Privacy policy: https://musicinslc.com/privacy.html
 - Account deletion: https://musicinslc.com/delete-account.html
 - Icon: icon-512.png. Feature graphic: feature-graphic.png (1024 x 500)
-- Phone screenshots: the `phone-screens` download on any Android app workflow run (1080 x 1920)
+- Phone screenshots: phone-1 to phone-4 (1080 x 1920). Newer ones are in the `phone-screens` download on any Android app workflow run
 
 ## Full description
 
