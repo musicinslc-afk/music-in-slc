@@ -10,6 +10,9 @@ flags='_ --disable-fre --no-default-browser-check --no-first-run --disable-digit
 echo "$flags" > flags && adb push flags /data/local/tmp/chrome-command-line >/dev/null
 adb shell am set-debug-app --persistent com.android.chrome
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
+adb shell settings put global hide_error_dialogs 1    # the emulator's own home screen can stall and cover the app
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb install -r app-debug.apk
 adb logcat -c
 
@@ -25,7 +28,9 @@ adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 shot 0-splash 1
 shot 1-calendar 40
 echo "$top" | grep -qiE "chrome|musicinslc" || { echo "FAIL: the app isn't on screen"; fail=1; }
+adb shell input swipe 540 1500 540 420 600; shot 1b-tonight 4
 open "https://musicinslc.com/week.html?src=app"; shot 2-week 15
+adb shell input swipe 540 1500 540 700 600; shot 2b-week 4
 open "https://musicinslc.com/venues.html"; shot 3-venues 15
 open "https://musicinslc.com/me.html?src=app"; shot 4-plans 12
 open "https://musicinslc.com/show/not-a-real-show.html"; shot 5-missing 12

@@ -81,6 +81,7 @@ jobs:
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
           montage screens/*.png -geometry 360x+6+6 -tile x1 -quality 70 sheet.jpg
           echo "SHEET-BEGIN"; base64 -w 200 sheet.jpg; echo "SHEET-END"
+          for n in 1-calendar 1b-tonight 2b-week 3-venues; do convert screens/$n.png -quality 88 s.jpg; echo "SHOT-BEGIN $n"; base64 -w 200 s.jpg; echo "SHOT-END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phone-screens, path: screens }
