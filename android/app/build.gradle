@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId "com.musicinslc.app"
-        minSdk 23
+        minSdk 24
         targetSdk 36            // Google Play requires 36 or higher for new apps
         // Every upload to Play needs a higher number, so the Android app workflow passes its run number
         versionCode((System.getenv("APP_VERSION_CODE") ?: "1").toInteger())
