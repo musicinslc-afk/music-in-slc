@@ -74,6 +74,13 @@ jobs:
           profile: pixel
           disable-animations: true
           script: bash android/phone-test.sh
+      # One small contact sheet in the log, for reviewing a run without downloading the pictures
+      - name: Contact sheet
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
+          montage screens/*.png -geometry 360x+6+6 -tile x1 -quality 70 sheet.jpg
+          echo "SHEET-BEGIN"; base64 -w 200 sheet.jpg; echo "SHEET-END"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phone-screens, path: screens }
