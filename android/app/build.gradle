@@ -1,0 +1,48 @@
+plugins {
+    id "com.android.application"
+}
+
+def keystore = System.getenv("ANDROID_KEYSTORE_FILE")
+
+android {
+    namespace "com.musicinslc.app"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.musicinslc.app"
+        minSdk 23
+        targetSdk 36            // Google Play requires 36 or higher for new apps
+        // Every upload to Play needs a higher number, so the Android app workflow passes its run number
+        versionCode((System.getenv("APP_VERSION_CODE") ?: "1").toInteger())
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        if (keystore) {
+            upload {
+                storeFile file(keystore)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keystore) signingConfig signingConfigs.upload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}

@@ -48,6 +48,10 @@ async function page(request) {
       const name = new URL(request.url).pathname.replace(/^\//, "") || "index.html";
       cache.put(name, res.clone());
     }
+    if (res.status >= 500) throw new Error("site error");   // the saved copy is better than an error page
+    // The Android app treats a 404 as a crash, so an ended show's "Not found" page is passed on as a normal page.
+    // Search engines don't run service workers and still get the 404.
+    if (res.status === 404) return new Response(res.body, { status: 200, headers: res.headers });
     return res;
   } catch {
     const url = new URL(request.url);
