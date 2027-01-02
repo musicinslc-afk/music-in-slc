@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Press and hold the app icon. Keep in step with shortcuts in web/manifest.webmanifest -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="week" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_week">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://musicinslc.com/week.html?src=app"
+            android:targetClass="com.musicinslc.app.LauncherActivity"
+            android:targetPackage="com.musicinslc.app" />
+    </shortcut>
+    <shortcut android:shortcutId="plans" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_plans">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://musicinslc.com/me.html?src=app"
+            android:targetClass="com.musicinslc.app.LauncherActivity"
+            android:targetPackage="com.musicinslc.app" />
+    </shortcut>
+    <shortcut android:shortcutId="submit" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_submit">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://musicinslc.com/submit.html?src=app"
+            android:targetClass="com.musicinslc.app.LauncherActivity"
+            android:targetPackage="com.musicinslc.app" />
+    </shortcut>
+</shortcuts>
