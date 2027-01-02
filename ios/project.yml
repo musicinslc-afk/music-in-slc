@@ -1,0 +1,69 @@
+# XcodeGen turns this into the Xcode project, so no project file is committed. See ios/README.md.
+name: MusicInSLC
+options:
+  bundleIdPrefix: com.musicinslc
+  deploymentTarget: { iOS: "17.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "${APP_VERSION}"
+    CURRENT_PROJECT_VERSION: "${APP_BUILD}"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  MusicInSLC:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.musicinslc.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        # Links to musicinslc.com open in the app once web/.well-known/apple-app-site-association is added
+        com.apple.developer.associated-domains: ["applinks:musicinslc.com"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Music in SLC
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: { UIColorName: Splash, UIImageName: Logo }
+        NSPhotoLibraryAddUsageDescription: Saves the share cards you make to your photos.
+        # Lets the site's service worker run, which is what keeps the last loaded shows available offline
+        WKAppBoundDomains: [musicinslc.com]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Main
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        # Press and hold the app icon. scripts/check_apps.py keeps these the same as the site and Android
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: https://musicinslc.com/week.html?src=app
+            UIApplicationShortcutItemTitle: This week
+            UIApplicationShortcutItemIconSystemImageName: calendar
+          - UIApplicationShortcutItemType: https://musicinslc.com/me.html?src=app
+            UIApplicationShortcutItemTitle: My Plans
+            UIApplicationShortcutItemIconSystemImageName: star
+          - UIApplicationShortcutItemType: https://musicinslc.com/submit.html?src=app
+            UIApplicationShortcutItemTitle: Submit a show
+            UIApplicationShortcutItemIconSystemImageName: plus
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: MusicInSLC }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: "YES" }
+schemes:
+  MusicInSLC:
+    build: { targets: { MusicInSLC: all, AppTests: [test] } }
+    test: { targets: [AppTests] }

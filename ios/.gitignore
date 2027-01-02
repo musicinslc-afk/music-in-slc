@@ -1,0 +1,8 @@
+MusicInSLC.xcodeproj/
+App/Info.plist
+App/App.entitlements
+build/
+# Signing files never belong in this public repository
+*.p8
+*.p12
+*.mobileprovision

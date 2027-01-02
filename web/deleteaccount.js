@@ -33,15 +33,17 @@
     if (!sb) { note(msg, false, "Sign-in isn't available right now. Email us using the address below."); return; }
     const btn = ev.submitter;
     btn.disabled = true;
+    const email = $("signin-email").value.trim();
     const { error } = await sb.auth.signInWithOtp({
-      email: $("signin-email").value.trim(),
+      email,
       // shouldCreateUser: false so asking to delete never makes a new account
       options: { emailRedirectTo: new URL("delete-account.html", location.href).href, shouldCreateUser: false },
     });
     btn.disabled = false;
     note(msg, !error, error
       ? "We couldn't send a link. Check that this is the email you sign in with and try again in a minute, or email us using the address below."
-      : "Check your email and open the link in this browser.");
+      : SLCSignInCode.on ? "Check your email and type the code here." : "Check your email and open the link in this browser.");
+    if (!error && SLCSignInCode.on) SLCSignInCode.show(msg, (token) => sb.auth.verifyOtp({ email, token, type: "email" }));
   };
 
   $("delete-form").onsubmit = async (ev) => {

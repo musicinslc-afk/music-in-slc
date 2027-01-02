@@ -511,6 +511,7 @@
     const back = new URL("me.html", document.baseURI);
     return sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back.href } });
   }
+  const verifyCode = (email, token) => sb.auth.verifyOtp({ email, token, type: "email" });
   async function signOut() { if (sb) await sb.auth.signOut(); }
 
   async function saveProfile(fields) {
@@ -794,6 +795,6 @@
       for (const [id, s] of st.mine) if (find(id)) c[s]++;
       return c;
     },
-    signIn, signOut, saveProfile, shareUrl, shareLink, friends, follow, unfriend, unblock, openProfile, visibilityNote,
+    signIn, verifyCode, signOut, saveProfile, shareUrl, shareLink, friends, follow, unfriend, unblock, openProfile, visibilityNote,
   };
 })();

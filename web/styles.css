@@ -47,6 +47,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
 
 /* ---------- header ---------- */
+/* Room for an iPhone's notch. Zero everywhere else */
+body { padding-top: env(safe-area-inset-top, 0px); }
 body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
   z-index: 10; background: var(--surface);
@@ -455,7 +457,7 @@ td.err { white-space: normal; color: var(--danger); min-width: 240px; }
 .sd-map-dirs { font-weight: 600; color: var(--lake); white-space: nowrap; }
 @media (max-width: 720px) {
   .show-dialog {
-    width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: 0;
+    width: 100vw; max-width: 100vw; max-height: calc(100dvh - env(safe-area-inset-top, 0px)); margin: auto 0 0; border-radius: 0;
   }
   .sd-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .sd-art img.sd-img { max-height: 58dvh; }

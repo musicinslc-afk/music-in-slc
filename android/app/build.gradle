@@ -2,6 +2,8 @@ plugins {
     id "com.android.application"
 }
 
+// The ID, name and version both apps share
+def shared = new groovy.json.JsonSlurper().parse(rootProject.file("../app-shared.json"))
 def keystore = System.getenv("ANDROID_KEYSTORE_FILE")
 
 android {
@@ -14,7 +16,7 @@ android {
         targetSdk 36            // Google Play requires 36 or higher for new apps
         // Every upload to Play needs a higher number, so the Android app workflow passes its run number
         versionCode((System.getenv("APP_VERSION_CODE") ?: "1").toInteger())
-        versionName "1.0.0"
+        versionName shared.version
     }
 
     signingConfigs {

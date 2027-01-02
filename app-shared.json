@@ -1,0 +1,9 @@
+{
+  "id": "com.musicinslc.app",
+  "name": "Music in SLC",
+  "version": "1.0.0",
+  "host": "musicinslc.com",
+  "start": "https://musicinslc.com/?src=app",
+  "background": "#0B0614",
+  "splash": "#17102A"
+}

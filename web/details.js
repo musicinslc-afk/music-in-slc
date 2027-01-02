@@ -141,6 +141,7 @@
       }
     });
     file.addEventListener("click", () => {
+      if (/MusicInSLC-iOS/.test(navigator.userAgent)) { calDlg.close(); return; } // the app opens the event itself
       calDlg.querySelector(".sd-note").textContent = isIOS
         ? "If nothing opens, open this page in Safari and try again."
         : "Open the downloaded file to add the show.";

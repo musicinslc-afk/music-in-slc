@@ -290,12 +290,16 @@
     ev.preventDefault();
     const btn = ev.submitter;
     btn.disabled = true;
-    const { error } = await P.signIn($("signin-email").value.trim());
+    const email = $("signin-email").value.trim();
+    const { error } = await P.signIn(email);
     btn.disabled = false;
     const msg = $("signin-msg");
     msg.hidden = false;
     msg.className = `notice ${error ? "err" : "ok"}`;
-    msg.textContent = error ? error.message : "Check your email and open the link on this device. Your Maybe and Going picks come with you.";
+    msg.textContent = error ? error.message : SLCSignInCode.on
+      ? "Check your email and type the code here. Your Maybe and Going picks come with you."
+      : "Check your email and open the link on this device. Your Maybe and Going picks come with you.";
+    if (!error && SLCSignInCode.on) SLCSignInCode.show(msg, (code) => P.verifyCode(email, code));
   };
   $("profile-form").onsubmit = async (ev) => {
     ev.preventDefault();
