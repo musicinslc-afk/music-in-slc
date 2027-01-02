@@ -522,6 +522,35 @@ def show_page(e: dict, places: Places, artists: dict, more: list[dict], genres: 
         image=image, large_image=bool(image), head=head)
 
 
+def calendar_file(e: dict, now: datetime) -> str:
+    """One show as an .ics file. Keep in step with icsText() in web/details.js."""
+    def stamp(d: datetime) -> str:
+        return d.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    def text(value: str) -> str:
+        return re.sub(r"\r\n|\r|\n", r"\\n", re.sub(r"([\\;,])", r"\\\1", value))
+
+    def fold(line: str) -> str:
+        # Lines over 75 bytes continue on the next line after a space
+        out, size = "", 0
+        for ch in line:
+            n = len(ch.encode("utf-8"))
+            if size + n > 75:
+                out, size = out + "\r\n ", 1
+            out, size = out + ch, size + n
+        return out
+
+    start = when(e["starts_at"])
+    page = f"{SITE}/show/{e['id']}.html"
+    notes = [", ".join(a for a in e.get("artists") or [] if a), safe_url(e.get("ticket_url")) or "", page]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Music in SLC//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+             f"UID:{e['id']}@musicinslc", f"DTSTAMP:{stamp(now)}", f"DTSTART:{stamp(start)}",
+             f"DTEND:{stamp(start + timedelta(hours=3))}", f"SUMMARY:{text(e['title'])}",
+             f"LOCATION:{text(', '.join(p for p in (e['venue_name'], e.get('city')) if p))}",
+             f"DESCRIPTION:{text(chr(10).join(n for n in notes if n))}", f"URL:{page}", "END:VEVENT", "END:VCALENDAR"]
+    return "".join(fold(line) + "\r\n" for line in lines)
+
+
 # ---------------------------------------------------------------------------
 # Venue pages
 # ---------------------------------------------------------------------------
@@ -778,6 +807,7 @@ def build(web: Path, data: dict, now: datetime, version: str = "", min_upcoming:
         html = show_page(e, places, artists, more, genres, now, version)
         with_data += 'type="application/ld+json"' in html
         (web / "show" / f"{e['id']}.html").write_text(html, encoding="utf-8")
+        (web / "show" / f"{e['id']}.ics").write_bytes(calendar_file(e, now).encode("utf-8"))
     by_id = {str(e["id"]): e for e in events}
     forwards = 0
     for r in data.get("redirects") or []:

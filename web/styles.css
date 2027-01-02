@@ -1249,3 +1249,10 @@ body {
 .agree { flex: 1 1 100%; display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; }
 .agree input[type="checkbox"] { width: 20px; height: 20px; flex: none; min-height: 0; padding: 0; }
 .footer-links a + a { margin-left: 16px; }
+
+/* Add to calendar */
+.cal-dialog { width: min(380px, calc(100vw - 32px)); height: auto; max-height: calc(100dvh - 32px); margin: auto; inset: 0; }
+.cal-body { display: grid; gap: 12px; padding: 20px; }
+.cal-title { margin: 0; padding-right: 52px; font: 800 26px/1.05 var(--font-display); }
+.cal-show { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.cal-body .btn { min-height: 48px; display: flex; align-items: center; justify-content: center; }
