@@ -96,7 +96,7 @@ final class AppTests: XCTestCase {
 
         // Pop-ups clear the notch
         for (name, tap) in [("5a-details", "article.show [data-show]"), ("5b-filters", "#filters-btn")] {
-            await page("?src=app", has: "article.show")
+            await page("?src=app&t=\(name)", has: "article.show")   // a new address, so this waits for the new page
             _ = try await js("document.querySelector('\(tap)').click()")
             await shot(name)
             let top = try await js("return document.querySelector('dialog[open] .sd-close, dialog[open] button')?.getBoundingClientRect().top") as? Double
