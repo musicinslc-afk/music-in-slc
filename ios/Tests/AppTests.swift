@@ -32,6 +32,16 @@ final class AppTests: XCTestCase {
     }
     private func shot(_ name: String) async {
         try? await Task.sleep(for: .seconds(2))
+        // The pages are the live ones; put this branch's styles on them so a style change shows before it's published
+        if let css = env["STYLES"].flatMap({ try? String(contentsOfFile: $0, encoding: .utf8) }) {
+            _ = try? await app.webView.callAsyncJavaScript("""
+                if (!document.getElementById('branch')) {
+                  const s = Object.assign(document.createElement('style'), { id: 'branch', textContent: css });
+                  (document.querySelector('link[href*="styles.css"]') || document.head.lastChild).after(s);
+                }
+                """, arguments: ["css": css], contentWorld: .page)
+            try? await Task.sleep(for: .seconds(1))
+        }
         guard let folder = env["SHOTS"], let window = app.view.window else { return }
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
@@ -82,11 +92,21 @@ final class AppTests: XCTestCase {
         let event = (app.presentedViewController as? EKEventEditViewController)?.event
         XCTAssertFalse((event?.title ?? "").isEmpty)
         XCTAssertNotNil(event?.startDate)
-        await shot("5-calendar-event")
         await close()
+
+        // Pop-ups clear the notch
+        for (name, tap) in [("5a-details", "article.show [data-show]"), ("5b-filters", "#filters-btn")] {
+            await page("?src=app", has: "article.show")
+            _ = try await js("document.querySelector('\(tap)').click()")
+            await shot(name)
+            let top = try await js("return document.querySelector('dialog[open] .sd-close, dialog[open] button')?.getBoundingClientRect().top") as? Double
+            XCTAssertGreaterThanOrEqual(top ?? -1, app.view.safeAreaInsets.top - 1, "\(name): the close button is under the notch")
+        }
 
         await page("week.html?src=app", has: "main")
         await shot("2-week")
+        let gap = try await js("scrollTo(0, 0); return document.querySelector('main').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom") as? Double
+        XCTAssertGreaterThanOrEqual(gap ?? -99, -1, "the header covers the top of the page")
         await page("venues.html", has: "main")
         await shot("3-venues")
         await page("me.html?src=app", has: "main")

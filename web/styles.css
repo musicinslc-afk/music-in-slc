@@ -47,6 +47,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
 
 /* ---------- header ---------- */
+/* Room for an iPhone's notch. Zero everywhere else */
+body { padding-top: env(safe-area-inset-top, 0px); }
 body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
   z-index: 10; background: var(--surface);

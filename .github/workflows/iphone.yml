@@ -4,7 +4,7 @@ name: iPhone app
 # changes don't need a new build.
 on:
   push:
-    paths: ["ios/**", "app-shared.json", ".github/workflows/iphone.yml"]
+    paths: ["ios/**", "web/styles.css", "app-shared.json", ".github/workflows/iphone.yml"]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$PWD/screens"
-          export TEST_RUNNER_SHOTS="$PWD/screens"
+          export TEST_RUNNER_SHOTS="$PWD/screens" TEST_RUNNER_STYLES="$PWD/../web/styles.css"
           phone=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           d = json.load(sys.stdin)['devices']
