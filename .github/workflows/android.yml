@@ -3,7 +3,7 @@ name: Android app
 # Builds the Google Play app in android/. The app shows the live website, so site changes don't need a new build.
 on:
   push:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "app-shared.json", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:

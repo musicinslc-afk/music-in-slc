@@ -49,7 +49,8 @@
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
-  const installed = matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://");
+  const installed = matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://")
+    || /MusicInSLC-iOS/.test(navigator.userAgent);
   // The privacy page says ad personalization is off. It is also off in the Analytics property settings.
   // These must come before "config" so the first page view is covered too.
   gtag("consent", "default", { ad_personalization: "denied" });

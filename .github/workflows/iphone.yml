@@ -1,0 +1,77 @@
+name: iPhone app
+
+# Builds the App Store app in ios/ and tests it on a simulated iPhone. The app shows the live website, so site
+# changes don't need a new build.
+on:
+  push:
+    paths: ["ios/**", "app-shared.json", ".github/workflows/iphone.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: { group: "iphone-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+          export APP_VERSION=$(python3 -c "import json; print(json.load(open('app-shared.json'))['version'])")
+          export APP_BUILD=${{ github.run_number }}
+          cd ios && xcodegen generate
+      - name: Build for a real iPhone, unsigned
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project MusicInSLC.xcodeproj -scheme MusicInSLC -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee device.log | grep -E "error:|warning:.*\.swift|BUILD" 
+          plutil -p build/Build/Products/Release-iphoneos/MusicInSLC.app/Info.plist | grep -E "Identifier\"|ShortVersion|BundleVersion|DTPlatformVersion|MinimumOS"
+      - name: Test on a simulated iPhone
+        working-directory: ios
+        run: |
+          set -o pipefail
+          mkdir -p "$PWD/screens"
+          export TEST_RUNNER_SHOTS="$PWD/screens"
+          phone=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          names = [(r, p['name'], p['udid']) for r in d if 'iOS' in r for p in d[r] if p['name'].startswith('iPhone')]
+          last = max(r for r, _, _ in names)
+          pick = [n for n in names if n[0] == last]
+          print(next((u for _, n, u in pick if n == 'iPhone 17'), pick[0][2]))")
+          echo "PHONE=$phone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone"; xcrun simctl bootstatus "$phone" -b >/dev/null
+          test() { xcodebuild "$@" -project MusicInSLC.xcodeproj -scheme MusicInSLC -destination "id=$phone" \
+            -derivedDataPath build -parallel-testing-enabled NO 2>&1 | tee -a test.log | grep -E "error:|FACTS|Test Case|TEST|skipped" ; }
+          test test
+          echo "127.0.0.1 musicinslc.com bamrbmxakgdhczzcprzt.supabase.co" | sudo tee -a /etc/hosts >/dev/null
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder; sleep 3
+          if curl -sS -m 5 -o /dev/null https://musicinslc.com/; then echo "::error::The site wasn't cut off"; exit 1; fi
+          TEST_RUNNER_OFFLINE=1 test test-without-building -only-testing:AppTests/AppTests/test2Offline
+      # One small contact sheet in the log, for reviewing a run without downloading the pictures
+      - name: Contact sheet
+        if: always()
+        working-directory: ios
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          /tmp/v/bin/python - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          pics = [Image.open(p).convert("RGB") for p in sorted(glob.glob("screens/*.png"))]
+          if pics:
+              pics = [p.resize((390, round(p.height * 390 / p.width))) for p in pics]
+              sheet = Image.new("RGB", (400 * len(pics), max(p.height for p in pics)), "white")
+              for i, p in enumerate(pics): sheet.paste(p, (400 * i, 0))
+              out = io.BytesIO(); sheet.save(out, "JPEG", quality=72)
+              print("SHEET-BEGIN"); print(base64.encodebytes(out.getvalue()).decode().replace("\n", "\n"), end=""); print("SHEET-END")
+          PY
+          grep -hE "error:|XCTAssert|failed" device.log test.log | sort -u | head -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-screens, path: ios/screens }

@@ -1,0 +1,20 @@
+name: Apps match
+
+# Stops the Android and iPhone apps drifting apart. What people see is the live website in both; this covers
+# the few things that are built into each app. See scripts/check_apps.py.
+on:
+  push:
+    paths: ["app-shared.json", "web/manifest.webmanifest", "android/**", "ios/**", "scripts/check_apps.py", ".github/workflows/*.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyyaml
+      - run: python3 scripts/check_apps.py
