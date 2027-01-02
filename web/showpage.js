@@ -10,7 +10,7 @@
   const report = document.querySelector(".sp-report");
   if (report && window.SLCReport && !past) report.innerHTML = window.SLCReport.html(e);
 
-  document.querySelector('[data-act="ics"]')?.addEventListener("click", () => window.SLCDetails.downloadIcs(e));
+  document.querySelector('[data-act="ics"]')?.addEventListener("click", () => window.SLCDetails.addToCalendar(e));
   document.querySelector('[data-act="share"]')?.addEventListener("click",
     () => window.SLCShare.show(e, window.SLCPlans ? window.SLCPlans.status(e.id) : null));
 

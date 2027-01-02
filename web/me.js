@@ -249,12 +249,15 @@
     $("friends").innerHTML =
       group("Added you", f.requests, (p) => `<button class="btn lake" type="button" data-follow="${p.user_id}">Add back</button>`) +
       group(`Friends (${f.friends.length})`, f.friends, (p) => `<button class="linkish" type="button" data-unfriend="${p.user_id}">Remove</button>`) +
-      group("Waiting for them to add you back", f.waiting, (p) => `<button class="linkish" type="button" data-unfriend="${p.user_id}">Cancel</button>`);
+      group("Waiting for them to add you back", f.waiting, (p) => `<button class="linkish" type="button" data-unfriend="${p.user_id}">Cancel</button>`) +
+      group("Blocked", f.blocked, (p) => `<button class="linkish" type="button" data-unblock="${p.user_id}">Unblock</button>`);
+    $("acct-hidden").hidden = !P.hidden;
   }
   $("friends").addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-follow],[data-unfriend]");
+    const b = ev.target.closest("[data-follow],[data-unfriend],[data-unblock]");
     if (!b) return;
     b.disabled = true;
+    if (b.dataset.unblock) { if (!await P.unblock(b.dataset.unblock)) b.disabled = false; return; }
     if (b.dataset.follow) await P.follow(b.dataset.follow); else await P.unfriend(b.dataset.unfriend);
   });
 

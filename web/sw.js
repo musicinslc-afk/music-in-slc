@@ -4,7 +4,7 @@ const VERSION = "dev";
 const SHELL = `slc-shell-${VERSION}`;
 const DATA = "slc-data-v2";
 const LIBS = "slc-libs-v1";
-const PAGES = ["index.html", "week.html", "venues.html", "me.html", "submit.html", "privacy.html", "delete-account.html"];
+const PAGES = ["index.html", "week.html", "venues.html", "me.html", "submit.html", "privacy.html", "rules.html", "delete-account.html"];
 const EXTRA = ["manifest.webmanifest", "genres.json", "venues.json", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 const DATA_PATHS = /\/rest\/v1\/(events|venues|artists)\b/;
 const LIB_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -103,6 +103,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.origin === location.origin && url.pathname.endsWith(".ics")) return; // calendar files go straight to the browser
   if (request.mode === "navigate" && url.origin === location.origin) return event.respondWith(page(request));
   if (DATA_PATHS.test(url.pathname) && url.hostname.endsWith(".supabase.co")) return event.respondWith(data(request));
   if (url.origin === location.origin) return event.respondWith(staleWhileRevalidate(request, SHELL));

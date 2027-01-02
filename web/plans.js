@@ -24,6 +24,9 @@
     venues: new Set(S.store.get(VENUES, [])), // followed venue slugs
     venueSync: false,    // true when followed venues are saved to the account
     directory: null,     // the venue directory, for matching a show's venue name
+    blocked: new Map(),  // people you've blocked: user id -> { user_id, handle, display_name }
+    safety: false,       // true when blocking is set up (migration 014)
+    hidden: false,       // true when an admin has hidden your profile
     invite: null,        // { handle, eventId, user_id, name, done } from an invite link
   };
   let find = () => null;
@@ -73,6 +76,38 @@
       const { data: ps } = await sb.from("profiles").select("user_id,handle,display_name,visibility").in("user_id", ids);
       for (const p of ps || []) st.names.set(p.user_id, p);
     }
+  }
+
+  // ---------- blocked people ----------
+  async function loadSafety() {
+    st.blocked = new Map(); st.safety = false; st.hidden = false;
+    if (!st.user) return;
+    const [blocks, hidden] = await Promise.all([
+      sb.rpc("my_blocks"),
+      sb.from("hidden_people").select("user_id").eq("user_id", st.user.id).maybeSingle(),
+    ]);
+    if (blocks.error) return;
+    st.safety = true;
+    st.blocked = new Map((blocks.data || []).map((p) => [p.user_id, p]));
+    st.hidden = Boolean(hidden.data);
+  }
+  // The database ends the friendship and hides each person from the other (migration 014)
+  async function block(uid) {
+    const { error } = await sb.from("blocks").insert({ blocker: st.user.id, blocked: uid });
+    if (error && error.code !== "23505") { toast("That didn't go through. Try again."); return false; }
+    await afterBlocking();
+    return true;
+  }
+  async function unblock(uid) {
+    const { error } = await sb.from("blocks").delete().eq("blocker", st.user.id).eq("blocked", uid);
+    if (error) { toast("That didn't go through. Try again."); return false; }
+    await afterBlocking();
+    return true;
+  }
+  async function afterBlocking() {
+    await loadSafety(); await loadFollows(); await loadSocial();
+    if (st.invite && st.blocked.has(st.invite.user_id)) st.invite = null;
+    refreshAll(); emit();
   }
 
   // ---------- followed venues ----------
@@ -140,7 +175,7 @@
     if (!sb || !st.social || !eventId || !/^[a-z0-9_]{3,24}$/.test(handle || "")) return;
     const { data } = await sb.rpc("profile_by_handle", { h: handle });
     const p = data && data[0];
-    if (p) st.invite = { handle: p.handle, eventId, user_id: p.user_id, name: p.display_name, done: false };
+    if (p && !st.blocked.has(p.user_id)) st.invite = { handle: p.handle, eventId, user_id: p.user_id, name: p.display_name, done: false };
   }
 
   function inviteBox(id, cancelled) {
@@ -157,7 +192,7 @@
     const what = !st.user ? `Tap to mark Going, then sign in to send ${first} a friend request.`
       : isFriend(v.user_id) || st.out.has(v.user_id) ? "Tap to mark yourself Going."
       : `This marks you Going and sends ${first} a friend request.`;
-    return `<div class="invite-box"><p><strong>${name}</strong> invited you to this show.</p>
+    return `<div class="invite-box"><p><strong><a href="?u=${encodeURIComponent(v.handle)}" data-profile="${esc(v.handle)}">${name}</a></strong> invited you to this show.</p>
       <button type="button" class="btn primary" data-accept-invite>I'm going</button><p class="plans-hint">${what}</p></div>`;
   }
 
@@ -261,6 +296,7 @@
         await flushQueue().catch(() => null);
         await loadMine();
         await loadFollows();
+        await loadSafety();
         await loadVenueFollows();
         const pending = S.store.get(PENDING_FRIEND, null);
         if (pending) { S.store.remove(PENDING_FRIEND); await addFriendByHandle(pending); }
@@ -268,6 +304,7 @@
     } else {
       st.mine = new Map(Object.entries(S.store.get(LOCAL, {})));
       st.out = new Set(); st.in = new Set();
+      st.blocked = new Map(); st.safety = false; st.hidden = false;
       st.venueSync = false;
       st.venues = new Set(S.store.get(VENUES, []));
     }
@@ -523,6 +560,7 @@
       friends: by([...st.out].filter((id) => st.in.has(id))),
       requests: by([...st.in].filter((id) => !st.out.has(id))),
       waiting: by([...st.out].filter((id) => !st.in.has(id))),
+      blocked: [...st.blocked.values()],
     };
   }
 
@@ -553,6 +591,19 @@
     const p = data && data[0];
     if (!p) { body.innerHTML = `<h2 class="pd-name" id="pd-title">Not found</h2><p class="plans-hint">No one on Music in SLC goes by @${esc(handle)}.</p>`; return; }
     const me = st.user && st.user.id === p.user_id;
+    if (st.blocked.has(p.user_id)) {
+      body.innerHTML = `<p class="sd-when">@${esc(p.handle)}</p>
+        <h2 class="pd-name" id="pd-title">${esc(p.display_name)}</h2>
+        <p class="plans-hint">You blocked ${esc(p.display_name)}. While you're both signed in, you don't see each other's name, plans or page.</p>
+        <div class="pd-actions"><button class="btn" type="button" data-unblock>Unblock</button></div>${safetyHtml(p)}`;
+      body.querySelector("[data-unblock]").onclick = async (ev) => {
+        ev.currentTarget.disabled = true;
+        await unblock(p.user_id);
+        await renderProfile(handle);
+      };
+      wireSafety(body, p, handle);
+      return;
+    }
     const canSee = me || p.visibility === "public" || (p.visibility === "friends" && isFriend(p.user_id));
     let plans = [];
     if (canSee) {
@@ -580,7 +631,8 @@
     body.innerHTML = `<p class="sd-when">@${esc(p.handle)}</p>
       <h2 class="pd-name" id="pd-title">${esc(p.display_name)}</h2>
       <div class="pd-actions">${friendButton(p, me)}</div>
-      ${note}${list("going", "Going")}${list("maybe", "Maybe")}`;
+      ${note}${list("going", "Going")}${list("maybe", "Maybe")}${me ? "" : safetyHtml(p)}`;
+    if (!me) wireSafety(body, p, handle);
     body.querySelector("[data-friend]")?.addEventListener("click", async (ev) => {
       const act = ev.currentTarget.dataset.friend;
       ev.currentTarget.disabled = true;
@@ -592,6 +644,67 @@
         openYou();
         return;
       } else if (act === "share") { await shareLink(ev.currentTarget); ev.currentTarget.disabled = false; return; }
+      await renderProfile(handle);
+    });
+  }
+
+  // ---------- reporting and blocking ----------
+  const PERSON_REASONS = [["name", "Offensive name or handle"], ["harassment", "Harassment or threats"],
+    ["impersonation", "Pretending to be someone else"], ["spam", "Spam or a fake account"],
+    ["child_safety", "Puts a child at risk"], ["other", "Something else"]];
+
+  function safetyHtml(p) {
+    const name = esc(p.display_name);
+    const canBlock = st.safety && !st.blocked.has(p.user_id);
+    return `<div class="pd-safety">
+      <div class="pd-safety-row"><button type="button" class="linkish" data-open="report" aria-expanded="false">Report ${name}</button>
+        ${canBlock ? `<button type="button" class="linkish" data-open="block" aria-expanded="false">Block ${name}</button>` : ""}</div>
+      <form class="report-panel" data-panel="report" hidden>
+        <fieldset><legend>What's wrong?</legend>${PERSON_REASONS.map(([v, label]) =>
+          `<label><input type="radio" name="reason" value="${v}"> ${label}</label>`).join("")}</fieldset>
+        <label class="report-note">Details <span class="opt">(optional)</span><input name="note" type="text" maxlength="500" autocomplete="off"></label>
+        <p class="plans-hint">We review every report. ${name} isn't told who sent it. If someone is in danger, call 911.</p>
+        <button type="submit" class="btn">Send report</button>
+        <p class="report-msg" role="status"></p>
+      </form>
+      ${canBlock ? `<div class="report-panel" data-panel="block" hidden>
+        <p class="plans-hint">While you're both signed in, you won't see each other's name, plans or page, and any friendship ends. ${name} isn't told. Plans set to Everyone can still be seen by anyone who is signed out.</p>
+        <button type="button" class="btn danger" data-block>Block ${name}</button></div>` : ""}
+    </div>`;
+  }
+
+  function wireSafety(body, p, handle) {
+    const box = body.querySelector(".pd-safety");
+    const openers = [...box.querySelectorAll("[data-open]")];
+    openers.forEach((b) => { b.onclick = () => {
+      const opening = b.getAttribute("aria-expanded") !== "true";
+      openers.forEach((o) => {
+        const on = o === b && opening;
+        o.setAttribute("aria-expanded", String(on));
+        const panel = box.querySelector(`[data-panel="${o.dataset.open}"]`);
+        if (panel) panel.hidden = !on;
+      });
+      if (opening) box.querySelector(`[data-panel="${b.dataset.open}"]`)?.scrollIntoView({ block: "nearest" });
+    }; });
+    const form = box.querySelector("form");
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const f = new FormData(form), msg = form.querySelector(".report-msg"), send = form.querySelector("[type=submit]");
+      if (!f.get("reason")) { msg.textContent = "Pick what's wrong."; return; }
+      send.disabled = true;
+      msg.textContent = "Sending…";
+      const { error } = await sb.rpc("report_person", { p_handle: p.handle, p_reason: f.get("reason"), p_note: String(f.get("note") || "").trim() || null });
+      if (error) {
+        send.disabled = false;
+        msg.textContent = `That didn't send. Try again, or email ${S.cfg.inboxAddress || "musicinslc@gmail.com"}.`;
+        return;
+      }
+      form.outerHTML = `<p class="report-done" role="status">Thanks. We'll review this.</p>`;
+      box.querySelector('[data-open="report"]').hidden = true;
+    };
+    box.querySelector("[data-block]")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      await block(p.user_id);
       await renderProfile(handle);
     });
   }
@@ -652,6 +765,7 @@
     followedVenues: () => [...st.venues].map((slug) => st.directory?.bySlug.get(slug)).filter(Boolean)
       .sort((a, b) => a.name.localeCompare(b.name)),
     onChange: (f) => listeners.add(f),
+    get hidden() { return st.hidden; },
     get user() { return st.user; }, get profile() { return st.profile; },
     get social() { return Boolean(sb) && st.social; }, get ready() { return st.ready; },
     // Upcoming shows your friends marked, soonest first: [{ e, people: [{ user_id, name, handle, status }] }]
@@ -680,6 +794,6 @@
       for (const [id, s] of st.mine) if (find(id)) c[s]++;
       return c;
     },
-    signIn, signOut, saveProfile, shareUrl, shareLink, friends, follow, unfriend, openProfile, visibilityNote,
+    signIn, signOut, saveProfile, shareUrl, shareLink, friends, follow, unfriend, unblock, openProfile, visibilityNote,
   };
 })();

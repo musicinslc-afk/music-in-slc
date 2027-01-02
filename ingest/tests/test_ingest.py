@@ -983,6 +983,17 @@ class TestPastPending(unittest.TestCase):
             self.assertEqual(db.upsert_show(show(day, status)), outcome)
 
 
+class TestPeopleReports(unittest.TestCase):
+    def test_reports_about_people_lead_both_emails(self):
+        import run_approvals
+        now = datetime(2027, 1, 1, 9, 0, tzinfo=TZ)
+        subject, body = run_approvals.build([], now, people=2)
+        self.assertIn("2 reports about people", subject)
+        self.assertTrue(body.startswith("REPORTS ABOUT PEOPLE (2 open)"))
+        self.assertIn("1 open report about people", run_approvals.build_soon([], now, people=1)[1])
+        self.assertIsNone(run_approvals.build_soon([], now))
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -48,7 +48,7 @@
     adminEmail = session.user.email || "";
     venues = (await sb.from("venues").select("id,slug,name,aliases,city")).data || [];
     await loadArtistRows();
-    await Promise.all([loadQueue(), loadReports(), loadRequests(), loadPasted(), loadHealth(), loadRecent(), loadBandNames()]);
+    await Promise.all([loadQueue(), loadPeopleReports(), loadReports(), loadRequests(), loadPasted(), loadHealth(), loadRecent(), loadBandNames()]);
     listUtah();
   }
 
@@ -502,6 +502,66 @@
       el.remove();
       $("report-summary").textContent = count($("reports").children.length);
       if (b.dataset.do === "hide") loadRecent();
+    });
+  }
+
+  // ---------- reports about people ----------
+  const PERSON_REASONS = { name: "Offensive name or handle", harassment: "Harassment or threats", impersonation: "Pretending to be someone else",
+    spam: "Spam or a fake account", child_safety: "Puts a child at risk", other: "Something else" };
+
+  async function loadPeopleReports() {
+    const [reports, hidden] = await Promise.all([
+      sb.from("person_reports").select("id,reported,reporter,reason,note,handle,display_name,created_at,now:profiles!person_reports_reported_fkey(handle,display_name)")
+        .eq("status", "open").order("created_at").limit(500),
+      sb.from("hidden_people").select("user_id,profiles(handle,display_name)").order("created_at"),
+    ]);
+    if (reports.error) {
+      $("people-summary").textContent = /person_reports/.test(reports.error.message)
+        ? "Run supabase/migrations/014_report_and_block_people.sql to turn this on." : reports.error.message;
+      return;
+    }
+    const hiddenIds = new Set((hidden.data || []).map((h) => h.user_id));
+    const people = new Map();   // one card per person, however many reports
+    for (const r of reports.data) {
+      if (!people.has(r.reported)) people.set(r.reported, []);
+      people.get(r.reported).push(r);
+    }
+    const urgent = (rows) => rows.some((r) => r.reason === "child_safety");
+    const list = [...people.entries()].sort((a, b) => urgent(b[1]) - urgent(a[1]));
+    $("people-summary").textContent = list.length ? `${list.length} ${list.length === 1 ? "person" : "people"} to check.` : "Nobody reported.";
+    $("people-reports").innerHTML = list.map(([id, rows]) => {
+      const cur = rows[0].now || rows[0];
+      const was = [...new Set(rows.filter((r) => r.handle !== cur.handle || r.display_name !== cur.display_name).map((r) => `${r.display_name} (@${r.handle})`))];
+      return `<div class="card queue-item" data-person="${S.esc(id)}" data-ids="${rows.map((r) => r.id).join(",")}">
+        <header><strong>${S.esc(cur.display_name)}</strong><span class="meta">@${S.esc(cur.handle)} · ${rows.length} report${rows.length === 1 ? "" : "s"}${hiddenIds.has(id) ? " · Hidden" : ""}</span></header>
+        ${was.length ? `<p class="meta">When reported: ${S.esc(was.join(", "))}</p>` : ""}
+        ${rows.map((r) => `<p style="margin:0;overflow-wrap:anywhere"><strong>${S.esc(PERSON_REASONS[r.reason] || r.reason)}</strong>${r.note ? `: ${S.esc(r.note)}` : ""}
+          <span class="meta">${S.esc(S.fmtMon(r.created_at))} ${S.esc(S.fmtNum(r.created_at))}, ${r.reporter ? "signed in" : "signed out"}</span></p>`).join("")}
+        <div class="notice err" role="alert" hidden></div>
+        <div class="q-actions">
+          ${hiddenIds.has(id) ? "" : '<button class="btn danger" type="button" data-do="hide">Hide person</button>'}
+          <button class="btn" type="button" data-do="done">${hiddenIds.has(id) ? "Mark done" : "No action needed"}</button>
+        </div>
+      </div>`;
+    }).join("");
+    $("people-reports").querySelectorAll("[data-do]").forEach((b) => b.onclick = async () => {
+      const card = b.closest("[data-person]");
+      b.disabled = true;
+      let error = null;
+      if (b.dataset.do === "hide") ({ error } = await sb.from("hidden_people").insert({ user_id: card.dataset.person }));
+      if (error && error.code === "23505") error = null;   // already hidden
+      if (!error) ({ error } = await sb.from("person_reports").update({ status: "done" }).in("id", card.dataset.ids.split(",")));
+      if (error) { const n = card.querySelector(".notice"); n.hidden = false; n.textContent = error.message; b.disabled = false; return; }
+      loadPeopleReports();
+    });
+    $("hidden-people").innerHTML = (hidden.data || []).length ? `<p class="hint" style="margin-top:14px">Hidden people. Their name, plans and page show only to them.</p>
+      <ul class="you-people">${hidden.data.map((h) => `<li>${S.esc(h.profiles?.display_name || "")} <span class="mono">@${S.esc(h.profiles?.handle || "")}</span>
+        <span class="you-row-actions"><button class="btn" type="button" data-show-person="${S.esc(h.user_id)}">Show again</button></span></li>`).join("")}</ul>` : "";
+    $("hidden-people").querySelectorAll("[data-show-person]").forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      const { error } = await sb.from("hidden_people").delete().eq("user_id", b.dataset.showPerson);
+      if (error) { b.disabled = false; b.textContent = "Try again"; return; }
+      loadPeopleReports();
     });
   }
 
