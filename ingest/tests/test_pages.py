@@ -146,6 +146,17 @@ class TestPages(unittest.TestCase):
         for v in directory:
             self.assertTrue((self.web / "venue" / f"{v['slug']}.html").exists(), v["slug"])
 
+    def test_every_show_has_a_calendar_file(self):
+        e = event(1, title="Salt, Lake; Band\nLive " + "é" * 80, starts_at="2026-12-05T03:00:00+00:00")
+        self.build([e])
+        raw = (self.web / "show" / f"{e['id']}.ics").read_bytes()
+        self.assertTrue(all(len(line) <= 75 for line in raw.split(b"\r\n")))
+        self.assertNotIn(b"\n", raw.replace(b"\r\n", b""))
+        text = raw.decode().replace("\r\n ", "")
+        for line in ("DTSTART:20261205T030000Z", "DTEND:20261205T060000Z", "LOCATION:Kilby Court\\, Salt Lake City",
+                     "SUMMARY:Salt\\, Lake\\; Band\\nLive " + "é" * 80):
+            self.assertIn(line + "\r\n", text)
+
     def test_removed_shows_lose_their_pages(self):
         self.build([event(1), event(2)])
         self.build([event(1)])

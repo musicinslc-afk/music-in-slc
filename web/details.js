@@ -72,25 +72,80 @@
   // The calendar address of one show: works for every show, including ones added minutes ago
   const showAddress = (e) => new URL(`./#show-${encodeURIComponent(e.id)}`, document.baseURI).href;
 
-  function downloadIcs(e) {
-    const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const SHOW_LENGTH = 3 * 3600e3; // listings rarely give an end time
+  const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const calPlace = (e) => [e.venue_name, e.city].filter(Boolean).join(", ");
+  const calNotes = (e) => [(e.artists || []).join(", "), S.safeUrl(e.ticket_url) || "", showAddress(e)].filter(Boolean).join("\n");
+
+  // Opens a filled-in event in Google Calendar, in the app where it is installed. Nothing is downloaded.
+  function googleCalendar(e) {
+    const start = Date.parse(e.starts_at);
+    return `https://calendar.google.com/calendar/render?${new URLSearchParams({
+      action: "TEMPLATE", text: e.title, dates: `${stamp(start)}/${stamp(start + SHOW_LENGTH)}`,
+      details: calNotes(e), location: calPlace(e), ctz: "America/Denver",
+    })}`;
+  }
+
+  // Keep in step with calendar_file() in ingest/build_pages.py
+  function icsText(e) {
     const txt = (s) => String(s || "").replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
-    const start = new Date(e.starts_at);
-    const end = new Date(start.getTime() + 3 * 3600e3);
-    const lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Music in SLC//EN", "BEGIN:VEVENT",
-      `UID:${e.id}@musicinslc`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-      `SUMMARY:${txt(e.title)}`, `LOCATION:${txt([e.venue_name, e.city].filter(Boolean).join(", "))}`,
-      `DESCRIPTION:${txt([(e.artists || []).join(", "), S.safeUrl(e.ticket_url) || ""].filter(Boolean).join("\n"))}`,
-      `URL:${showAddress(e)}`, "END:VEVENT", "END:VCALENDAR",
-    ];
-    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "show"}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    const start = Date.parse(e.starts_at);
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Music in SLC//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      `UID:${e.id}@musicinslc`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + SHOW_LENGTH)}`,
+      `SUMMARY:${txt(e.title)}`, `LOCATION:${txt(calPlace(e))}`, `DESCRIPTION:${txt(calNotes(e))}`,
+      `URL:${showAddress(e)}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  }
+
+  // Shows with a published calendar file. iPhones only offer "Add to Calendar" for a file at a web address.
+  let filesPromise;
+  function calendarFiles() {
+    filesPromise ||= fetch("show/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : []))
+      .then((ids) => new Set(ids)).catch(() => { filesPromise = null; return new Set(); });
+    return filesPromise;
+  }
+
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  let calDlg, calBlob = null;
+  const dropBlob = () => { if (calBlob) { URL.revokeObjectURL(calBlob); calBlob = null; } };
+
+  // Both choices are ordinary links, ready before the tap, so phones and in-app browsers don't block them
+  function addToCalendar(e) {
+    if (!calDlg) {
+      calDlg = document.createElement("dialog");
+      calDlg.className = "show-dialog cal-dialog";
+      calDlg.setAttribute("aria-labelledby", "cal-title");
+      document.body.appendChild(calDlg);
+      calDlg.addEventListener("click", (ev) => { if (ev.target === calDlg) calDlg.close(); });
+      calDlg.addEventListener("close", () => setTimeout(() => { if (!calDlg.open) dropBlob(); }, 60e3));
+    }
+    dropBlob();
+    const name = `${String(e.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "show"}.ics`;
+    calBlob = URL.createObjectURL(new Blob([icsText(e)], { type: "text/calendar" }));
+    calDlg.innerHTML = `<form method="dialog" class="sd-close-row"><button class="sd-close" aria-label="Close">×</button></form>
+      <div class="cal-body">
+        <h2 class="cal-title" id="cal-title">Add to calendar</h2>
+        <p class="cal-show">${S.esc(e.title)}<br>${S.esc(S.fmtLong(e.starts_at))} · ${S.esc(S.timeLabel(e.starts_at))}</p>
+        <a class="btn primary" data-cal="google" href="${S.esc(googleCalendar(e))}" target="_blank" rel="noopener">Google Calendar</a>
+        <a class="btn" data-cal="file" href="${S.esc(calBlob)}" download="${S.esc(name)}">Apple, Outlook or other</a>
+        <p class="sd-note" aria-live="polite"></p>
+      </div>`;
+    const file = calDlg.querySelector('[data-cal="file"]');
+    const asked = calDlg.dataset.id = String(e.id);
+    calendarFiles().then((ids) => {
+      if (calDlg.dataset.id !== asked || !file.isConnected || !ids.has(asked)) return;
+      file.href = new URL(`show/${encodeURIComponent(asked)}.ics`, document.baseURI).href;
+      if (isIOS) {
+        file.removeAttribute("download"); // a download skips the iPhone's Add to Calendar screen
+        if (navigator.standalone) { file.target = "_blank"; file.rel = "noopener"; }
+      }
+    });
+    file.addEventListener("click", () => {
+      calDlg.querySelector(".sd-note").textContent = isIOS
+        ? "If nothing opens, open this page in Safari and try again."
+        : "Open the downloaded file to add the show.";
+    });
+    if (!calDlg.open) calDlg.showModal();
   }
 
   function create({ find, artists }) {
@@ -142,7 +197,7 @@
           <div class="sd-map-slot">${mapBlock(e, venueCache)}</div>
         </div>
       </div>`;
-      dlg.querySelector('[data-act="ics"]')?.addEventListener("click", () => downloadIcs(e));
+      dlg.querySelector('[data-act="ics"]')?.addEventListener("click", () => addToCalendar(e));
       dlg.querySelector('[data-act="share"]').addEventListener("click", () => share(e));
     }
 
@@ -182,7 +237,7 @@
     // Cards: any element with data-show opens that show
     document.addEventListener("click", (ev) => {
       const cal = ev.target.closest("[data-ics]");
-      if (cal) { const e = find(cal.dataset.ics); if (e) downloadIcs(e); return; }
+      if (cal) { const e = find(cal.dataset.ics); if (e) addToCalendar(e); return; }
       const el = ev.target.closest("[data-show]");
       if (!el || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       const e = find(el.dataset.show);
@@ -214,5 +269,5 @@
     return { open, fromHash, close: () => dlg.close() };
   }
 
-  window.SLCDetails = { create, art, cardLinks, downloadIcs };
+  window.SLCDetails = { create, art, cardLinks, addToCalendar };
 })();

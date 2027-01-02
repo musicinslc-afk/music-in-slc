@@ -99,6 +99,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.origin === location.origin && url.pathname.endsWith(".ics")) return; // calendar files go straight to the browser
   if (request.mode === "navigate" && url.origin === location.origin) return event.respondWith(page(request));
   if (DATA_PATHS.test(url.pathname) && url.hostname.endsWith(".supabase.co")) return event.respondWith(data(request));
   if (url.origin === location.origin) return event.respondWith(staleWhileRevalidate(request, SHELL));
