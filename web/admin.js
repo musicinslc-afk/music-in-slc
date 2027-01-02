@@ -418,7 +418,7 @@
       kind: "show_list",
       submitter_role: $("paste-role").value,
       name: from || "Admin",
-      email: adminEmail || "musicinslc@gmail.com",
+      email: adminEmail || "hello@musicinslc.com",
       subject: from ? `Pasted list from ${from}`.slice(0, 200) : "Pasted list",
       message: text,
       details: { pasted: "yes" },

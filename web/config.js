@@ -10,7 +10,7 @@ window.SLC_CONFIG = {
   // The weekly email signup. Turn on after running supabase/migrations/013_weekly_email_signups.sql
   // and choosing the service that sends the email (name it on the privacy page first).
   weeklyEmail: false,
-  inboxAddress: "musicinslc@gmail.com",
+  inboxAddress: "hello@musicinslc.com",
   // Google Analytics 4 measurement ID (G-XXXXXXXXXX). Leave empty to turn analytics off.
   gaMeasurementId: "G-3P13JG6X1J",
 };

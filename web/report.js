@@ -37,7 +37,7 @@
       } catch { ok = false; }
       if (!ok) {
         button.disabled = false;
-        msg.textContent = `That didn't send. Try again, or email ${S.cfg.inboxAddress || "musicinslc@gmail.com"}.`;
+        msg.textContent = `That didn't send. Try again, or email ${S.cfg.inboxAddress || "hello@musicinslc.com"}.`;
         return;
       }
     }
