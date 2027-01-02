@@ -10,7 +10,7 @@
   let events = null;            // null until the shows load, so a failed load is never shown as "no shows"
   let upcoming = new Map();     // venue name -> shows on the calendar, soonest first
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
 
   const AGE = { all_ages: "All ages", "21_plus": "21+", "18_plus": "18+", varies: "Age varies by show" };
   // Kinds grouped into a few filters people actually think in

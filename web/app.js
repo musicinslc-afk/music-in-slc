@@ -19,7 +19,7 @@
   const D = window.SLCDetails;
   const details = D.create({ find: (id) => events.find((e) => String(e.id) === String(id)), artists });
 
-  $("inbox-addr").textContent = S.cfg.inboxAddress || "musicinslc@gmail.com";
+  $("inbox-addr").textContent = S.cfg.inboxAddress || "hello@musicinslc.com";
   S.sampleNote();
 
   // ---------- date ranges in Salt Lake time ----------

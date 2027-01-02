@@ -696,7 +696,7 @@
       const { error } = await sb.rpc("report_person", { p_handle: p.handle, p_reason: f.get("reason"), p_note: String(f.get("note") || "").trim() || null });
       if (error) {
         send.disabled = false;
-        msg.textContent = `That didn't send. Try again, or email ${S.cfg.inboxAddress || "musicinslc@gmail.com"}.`;
+        msg.textContent = `That didn't send. Try again, or email ${S.cfg.inboxAddress || "hello@musicinslc.com"}.`;
         return;
       }
       form.outerHTML = `<p class="report-done" role="status">Thanks. We'll review this.</p>`;
